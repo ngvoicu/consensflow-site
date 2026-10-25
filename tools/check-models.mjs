@@ -52,6 +52,24 @@ async function withPage(catalogDir, check, { path = '/models/', viewport = { wid
   }
 }
 
+/** The agents the app lists, OpenCode's left out, each with its harness and tier. */
+const appAgents = () => Object.entries(goldens.catalog).filter(([h]) => h !== 'opencode').flatMap(([h, es]) => es.map((e) => ({ ...e, harness: h })))
+
+/** Every one of the app's agents is on the page, once, with its tier, model and effort, and OpenCode is not. */
+async function everyAgentAtItsTier(page, rows) {
+  const app = appAgents()
+  assert.equal(rows.length, app.length)
+  for (const e of app) {
+    const row = rows.find((r) => r.name.toLowerCase() === e.name)
+    assert.ok(row, `${e.name} is listed`)
+    assert.equal(row.harness, HARNESS_LABELS[e.harness], `${e.name}'s harness`)
+    assert.equal(row.tier, goldens.workTiers[e.profile.workTier].label, `${e.name}'s tier`)
+    assert.equal(row.model, e.model, `${e.name}'s model`)
+    assert.equal(row.effort, e.effort ?? 'none', `${e.name}'s effort`)
+  }
+  assert.ok(!/opencode/i.test(await page.locator('body').innerText()), 'OpenCode is nowhere on the page')
+}
+
 /** What the page lists: [{ harness, tier, name, model, effort }] in page order. */
 const listed = (page) => page.evaluate(() => [...document.querySelectorAll('.harness')].flatMap((h) =>
   [...h.querySelectorAll('.tier')].flatMap((t) => [...t.querySelectorAll('.agent')].map((a) => ({
@@ -78,17 +96,7 @@ async function main() {
 
     // Every agent, once, under the tier the app gives it; OpenCode's none.
     const rows = await listed(page)
-    const app = Object.entries(goldens.catalog).filter(([h]) => h !== 'opencode').flatMap(([h, es]) => es.map((e) => ({ ...e, harness: h })))
-    assert.equal(rows.length, app.length)
-    for (const e of app) {
-      const row = rows.find((r) => r.name.toLowerCase() === e.name)
-      assert.ok(row, `${e.name} is listed`)
-      assert.equal(row.harness, HARNESS_LABELS[e.harness], `${e.name}'s harness`)
-      assert.equal(row.tier, goldens.workTiers[e.profile.workTier].label, `${e.name}'s tier`)
-      assert.equal(row.model, e.model, `${e.name}'s model`)
-      assert.equal(row.effort, e.effort ?? 'none', `${e.name}'s effort`)
-    }
-    assert.ok(!/opencode/i.test(await page.locator('body').innerText()), 'OpenCode is nowhere on the page')
+    await everyAgentAtItsTier(page, rows)
     ok(`${rows.length} agents, each under the tier the app gives it, none of OpenCode's`)
 
     // The order: harnesses, tiers, efforts from the highest down.
@@ -108,10 +116,29 @@ async function main() {
     // A model carries the label the app gives it, wherever the catalog has that label to give.
     const labels = new Set(Object.values(sampleCatalogs(checkout).stable.modelLabels))
     for (const r of rows) {
-      const e = app.find((a) => a.name === r.name.toLowerCase())
+      const e = appAgents().find((a) => a.name === r.name.toLowerCase())
       assert.equal(r.label, labels.has(e.profile.modelLabel) ? e.profile.modelLabel : '', `${r.name}'s model label`)
     }
     ok(`${rows.filter((r) => r.label).length} of ${rows.length} models carry a label, each the app's, and the rest have none to carry`)
+  })
+
+  // A tier rule that names its harness as `kind` does is read the same.
+  const spelled = folder()
+  writeSamples(checkout, spelled, 'kind')
+  await withPage(spelled, async (page) => {
+    await everyAgentAtItsTier(page, await listed(page))
+    ok('tier rules naming their harness as `kind` give the same tiers')
+  })
+
+  // An image designer is light work, whatever a rule for its model says.
+  const designer = sampleCatalogs(checkout).stable
+  designer.tierRules.push({ harness: 'codex', model: 'codex-image', defaultTier: 'critical', efforts: {} })
+  const designerDir = folder()
+  put(designerDir, 'stable', designer)
+  await withPage(designerDir, async (page) => {
+    const row = (await listed(page)).find((r) => r.name === 'Pygmalion')
+    assert.equal(row.tier, 'Light work')
+    ok('an image designer is light work')
   })
 
   // The home page's The agents links to it.
@@ -152,8 +179,8 @@ async function main() {
   const evil = '<img src=x onerror="window.__pwned=1">'
   Object.assign(hostile.presets[0], { name: evil, model: '"><script>window.__pwned=1</script>', effort: 'max<b>x</b>' })
   hostile.presets.push(
-    { id: 'p1', name: 'Proto', label: 'x', harness: '__proto__', model: 'm', effort: 'high', description: 'x' },
-    { id: 'p2', name: '<u>Tier</u>', label: 'x', harness: '<svg onload=window.__pwned=1>', model: 'm2', effort: 'low', description: 'x' },
+    { id: 'p1', name: 'Proto', label: 'x', kind: '__proto__', model: 'm', effort: 'high', description: 'x' },
+    { id: 'p2', name: '<u>Tier</u>', label: 'x', kind: '<svg onload=window.__pwned=1>', model: 'm2', effort: 'low', description: 'x' },
   )
   hostile.tierRules.push({ harness: '<svg onload=window.__pwned=1>', model: 'm2', defaultTier: 'light', efforts: { low: '<u>tier</u>' } })
   hostile.modelLabels.m = '<i>L</i> &amp; <script>window.__pwned=1</script>'
@@ -186,6 +213,8 @@ async function main() {
     'no tier rules': without('tierRules'),
     'presets that are not a list': { ...stable, presets: {} },
     'more presets than the app takes': { ...stable, presets: Array.from({ length: 2049 }, () => stable.presets[0]) },
+    'a preset with no kind': { ...stable, presets: [{ ...stable.presets[0], kind: undefined }] },
+    'a preset that names its harness, not its kind': { ...stable, presets: [{ ...stable.presets[0], kind: undefined, harness: 'devin' }] },
     'a preset with no name': { ...stable, presets: [{ ...stable.presets[0], name: '' }] },
     'a preset with an effort and a thinking level': { ...stable, presets: [{ ...stable.presets[0], thinking: 'high' }] },
     'a designer that is not true or false': { ...stable, presets: [{ ...stable.presets[0], designer: 'yes' }] },

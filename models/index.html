@@ -249,12 +249,11 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
   // does not know is listed after the ones it does, as the file spells it.
   var HARNESSES = [
     { id: 'claude-code', label: 'Claude Code' },
-    { id: 'claude', label: 'Claude Code' },
     { id: 'codex', label: 'Codex' },
     { id: 'pi', label: 'Pi' },
     { id: 'devin', label: 'Devin' }
   ];
-  // OpenCode is being removed from ConsensFlow: the page lists none of its agents.
+  // The page lists none of OpenCode's agents; the format's own harnesses leave it out.
   var DROPPED = ['opencode'];
   // The app's work tiers and their wording (cf-catalog's work_tier_info).
   var TIERS = [
@@ -281,7 +280,11 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
   // The format, schema 1 (the signed file the app reads). This is the one place
   // that knows its field names; the page refuses a file that is not what it
   // expects, the whole of it, as the app does.
-  //   tierRules: [{ harness, model, defaultTier, efforts: { <effort>: <tier> } }]
+  //   presets:   [{ id, name, label, kind, model, effort | thinking, designer?, description }]
+  //   tierRules: [{ harness | kind, model, defaultTier, efforts: { <effort>: <tier> } }]
+  // A preset names its harness as `kind` (claude-code, codex, pi, devin). The
+  // name a tier rule gives its harness is not fixed yet (the app's evaluator
+  // says `claude` where a kind says `claude-code`): either spelling, either word.
   function read(doc, channel){
     if (!isObject(doc) || doc.type !== TYPE) refuse('not a catalog');
     if (doc.schemaVersion !== SCHEMA) refuse('schema ' + String(doc.schemaVersion));
@@ -293,21 +296,22 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
 
     var rules = Object.create(null);
     doc.tierRules.forEach(function(rule){
-      if (!isObject(rule) || !isText(rule.harness) || !isText(rule.model) || !isText(rule.defaultTier) || !isObject(rule.efforts)) refuse('tier rule');
+      var word = rule.harness !== undefined ? rule.harness : rule.kind;
+      if (!isObject(rule) || !isText(word) || !isText(rule.model) || !isText(rule.defaultTier) || !isObject(rule.efforts)) refuse('tier rule');
       Object.keys(rule.efforts).forEach(function(effort){ if (!isText(rule.efforts[effort])) refuse('tier rule effort'); });
-      rules[rule.harness + '\n' + rule.model] = rule;
+      rules[harnessWord(word) + '\n' + rule.model] = rule;
     });
 
     var rows = [];
     doc.presets.forEach(function(p){
-      if (!isObject(p) || !isText(p.name) || !isText(p.harness) || !isText(p.model)) refuse('preset');
+      if (!isObject(p) || !isText(p.name) || !isText(p.kind) || !isText(p.model)) refuse('preset');
       if (p.effort !== undefined && p.thinking !== undefined) refuse('preset with an effort and a thinking level');
       var level = p.effort !== undefined ? p.effort : p.thinking;
       if (level !== undefined && typeof level !== 'string') refuse('preset effort');
       if (p.designer !== undefined && typeof p.designer !== 'boolean') refuse('preset designer');
-      if (DROPPED.indexOf(p.harness) !== -1) return;
+      if (DROPPED.indexOf(p.kind) !== -1) return;
       rows.push({
-        name: p.name, harness: p.harness, model: p.model, effort: level || '',
+        name: p.name, harness: p.kind, model: p.model, effort: level || '',
         designer: p.designer === true,
         tier: tierOf(p, level || '', rules)
       });
@@ -315,11 +319,14 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
     return { channel: channel, revision: doc.revision, publishedAt: doc.publishedAt, minAppVersion: doc.minAppVersion, rows: rows, labels: doc.modelLabels };
   }
 
+  // The one word for a harness: a kind's claude-code is the evaluator's claude.
+  function harnessWord(word){ return word === 'claude-code' ? 'claude' : word; }
+
   // An image designer is light work; else the rule for this harness and model, at
   // this effort or its default; a model without a rule is light work.
   function tierOf(p, effort, rules){
     if (p.designer === true) return 'light';
-    var rule = rules[p.harness + '\n' + p.model];
+    var rule = rules[harnessWord(p.kind) + '\n' + p.model];
     if (!rule) return 'light';
     return effort && hasOwn.call(rule.efforts, effort) ? rule.efforts[effort] : rule.defaultTier;
   }

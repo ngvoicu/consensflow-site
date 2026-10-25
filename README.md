@@ -66,8 +66,11 @@ from The agents, and the app can link to a page of its own.
   tier (the app's four, critical down to light), in it each agent from the highest effort down: its
   name, its model (the catalog's label for it, and the model id the harness takes) and its effort.
   A tier is told by its heading, not by a colour: on this site a colour is a task's state.
-- **What it does with the file.** `read()` is the one place that knows the format's field names. It
-  refuses the whole file, as the app does, when the `type`, `schemaVersion` (1) or `channel` is not
+- **What it does with the file.** `read()` is the one place that knows the format's field names: a
+  preset names its harness as `kind` (`claude-code`, `codex`, `pi`, `devin`), and a tier rule is
+  `{ harness | kind, model, defaultTier, efforts }`. The format's tier rules are not in a signed
+  example yet, so a rule's harness is read as either word, `claude` or `claude-code`: trim it to the
+  one the app's catalog writes once its example file lands. It refuses the whole file, as the app does, when the `type`, `schemaVersion` (1) or `channel` is not
   the one asked for, a field is not what the format says, or there are more than 2,048 presets; the
   page then says one sentence, the same for a missing file. Everything the file says goes in with
   `textContent`.
@@ -76,14 +79,15 @@ from The agents, and the app can link to a page of its own.
   together), and the harnesses' display names. A model is never named in it. The tier of an agent is
   worked out from the file's `tierRules` as the format says: an image designer is light work, else
   the rule for its harness and model at its effort, else the rule's default, else light work.
-- **OpenCode** is being removed from the app, so the page lists none of its agents (`DROPPED`); drop
-  that line when the catalog has none.
+- **OpenCode** agents are not listed (`DROPPED`): the signed format's harnesses leave it out, so the
+  filter only matters for the samples made from the app's bundled presets, which still hold its rows;
+  drop it when they do not.
 - **Copy.** The channels are called by their names in the file, `stable` and `alpha`, as the app's
   updater does; the page never qualifies a release by its stage, and the minimum app version is shown
   as the file spells it.
 - **Check and preview.** The page is checked in Chromium against unsigned samples made from the app's
   own presets and the tier the app gives each (so a tier the page works out from the file is compared
-  with the app's own), a hostile catalog and fourteen kinds of broken file:
+  with the app's own), a hostile catalog and sixteen kinds of broken file:
 
   ```bash
   node tools/check-models.mjs ../../consensflow [folder for screenshots]   # 1280 and 390 px, light and dark
