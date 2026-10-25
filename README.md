@@ -13,7 +13,8 @@ same zero-build, single-file static stack.
 ## Stack
 
 - **One self-contained `index.html`**: HTML, inline CSS and a few lines of vanilla JS. No framework,
-  no build step, no CDN, no `node_modules`.
+  no build step, no CDN, no `node_modules`. The one other page, `models/index.html` (Supported models,
+  below), is self-contained the same way: its own inline CSS, the site's fonts and mark.
 - Fonts: **Archivo** (400, 500, 700, 800) and **IBM Plex Mono** (400, 500), self-hosted as woff2 in
   `assets/fonts/` (latin subsets).
 - Palette: the app's own. Ink `#08181D`, foam `#E9F1EF`, seafoam `#63C7B2`, amber `#E7B968`,
@@ -46,6 +47,55 @@ Project settings (beside the dialog), You stay in charge, and the staff's window
 data, and the source. Specs, History, Wake-up calls and Project settings are the groups added for
 3.0.4 to 3.0.6; The History viewer carries a "New in 3.0.6" mark (the chief's `cf history --find` is older, from 3.0.5 and before): the version, never its stage.
 
+## Supported models (`/models/`)
+
+The ready-made agents of the app's model catalog, **fetched and rendered in the browser**: the page
+has `fetch('../catalog/stable.json')` and no model name in its HTML, so it cannot become a second,
+hand-kept list. It is its own page, not a section of the landing page, because it is reference
+(about a hundred rows today, more later) with its own states (a channel, a file that may be missing)
+that do not belong in the middle of the story the landing page tells; the landing page links to it
+from The agents, and the app can link to a page of its own.
+
+- **The file.** `/catalog/stable.json` and `/catalog/alpha.json`, each with a `.sig`, are written into
+  `catalog/` by the app repo's `cargo xtask catalog publish` and by nothing else: **never write, edit
+  or commit a `catalog/*.json` by hand** (nor add `catalog/` to `.gitignore`: the signed pair is
+  committed). The page does not fetch the `.sig` and does not verify it; the app does, and the page
+  says so.
+- **What it shows.** The catalog's channel, revision, publication date and minimum app version; a
+  toggle between the two channels (`?channel=alpha` links to one); then each harness, in it each
+  tier (the app's four, critical down to light), in it each agent from the highest effort down: its
+  name, its model (the catalog's label for it, and the model id the harness takes) and its effort.
+  A tier is told by its heading, not by a colour: on this site a colour is a task's state.
+- **What it does with the file.** `read()` is the one place that knows the format's field names. It
+  refuses the whole file, as the app does, when the `type`, `schemaVersion` (1) or `channel` is not
+  the one asked for, a field is not what the format says, or there are more than 2,048 presets; the
+  page then says one sentence, the same for a missing file. Everything the file says goes in with
+  `textContent`.
+- **What it does not know.** The order of the words the format uses (harnesses, tiers, efforts), the
+  app's wording of the four tiers (`work_tier_info` in `crates/cf-catalog/src/profile.rs`: change both
+  together), and the harnesses' display names. A model is never named in it. The tier of an agent is
+  worked out from the file's `tierRules` as the format says: an image designer is light work, else
+  the rule for its harness and model at its effort, else the rule's default, else light work.
+- **OpenCode** is being removed from the app, so the page lists none of its agents (`DROPPED`); drop
+  that line when the catalog has none.
+- **Copy.** The channels are called by their names in the file, `stable` and `alpha`, as the app's
+  updater does; the page never qualifies a release by its stage, and the minimum app version is shown
+  as the file spells it.
+- **Check and preview.** The page is checked in Chromium against unsigned samples made from the app's
+  own presets and the tier the app gives each (so a tier the page works out from the file is compared
+  with the app's own), a hostile catalog and fourteen kinds of broken file:
+
+  ```bash
+  node tools/check-models.mjs ../../consensflow [folder for screenshots]   # 1280 and 390 px, light and dark
+  node tools/models-preview.mjs --sample ../../consensflow                 # http://localhost:4500/models/
+  node tools/models-preview.mjs --catalog some/folder                      # a folder's stable.json and alpha.json
+  node tools/models-preview.mjs                                            # the site alone: the missing-file sentence
+  ```
+
+  The preview serves `/catalog/` from the folder it is given, never from a copy in this repo, and
+  `tools/models-sample.mjs` refuses to write into `catalog/`. Playwright comes from the app repo, as
+  below.
+
 ## Copy
 
 The page says what the app's README and its releases support, from the user's side. "A software
@@ -75,6 +125,9 @@ README for the rest. On what the agents can do, it says:
 ```bash
 python3 -m http.server 4500   # then open http://localhost:4500
 ```
+
+The Supported models page needs a catalog to show: `node tools/models-preview.mjs --sample
+../../consensflow` serves the site with unsigned samples (see Supported models above).
 
 ## Assets
 
