@@ -25,7 +25,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { servePreview } from './models-preview.mjs'
+import { serveSite } from './serve-site.mjs'
 
 const SITE = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const checkout = resolve(process.argv[2] ?? '../../consensflow')
@@ -141,7 +141,7 @@ function theLinks() {
 }
 
 async function withPage(check, { viewport = { width: 1280, height: 900 }, colorScheme = 'dark', route } = {}) {
-  const server = await servePreview({})
+  const server = await serveSite()
   const context = await browser.newContext({ viewport, colorScheme })
   const page = await context.newPage()
   const problems = []

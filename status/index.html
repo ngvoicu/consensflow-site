@@ -321,7 +321,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
           "date": "2026-10-28",
           "suites": ["asks", "close-early", "commands-at-rest", "compact-cancelled", "door", "escape-unsent", "finish", "first-message", "held-typed", "image-paste", "input-box", "interrupt", "monitor-wait", "notes", "paste", "paste-screen", "reopened", "restart-cut", "resume-cut", "stops", "task-working", "unsent-box", "wake-ups"],
           "issues": [
-            { "text": "After you tell a working agent something, its reply doesn't always reach the chief as a message of its own. What it said last still arrives when the task is finished.", "state": "looking" }
+            { "text": "On Windows, a task whose agent started a background monitor may not finish on its own; finishing it by hand works.", "state": "fixing" }
           ]
         }
       }
@@ -359,9 +359,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
           "version": "0.164.0",
           "date": "2026-10-28",
           "suites": ["finish", "first-message", "folder-trust", "harnesses", "restart-cut", "tell"],
-          "issues": [
-            { "text": "In one test run, a Codex window reopened on an earlier conversation never started work on its message. Not yet explained." }
-          ]
+          "issues": []
         }
       }
     },
@@ -386,7 +384,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
           "date": "2026-10-28",
           "suites": ["escape-unsent", "first-message", "folder-trust", "reopened", "restart-cut", "resume-cut", "resume-fresh", "stops", "task-working"],
           "issues": [
-            { "text": "A command the agent starts detached from its shell is not tracked, so it can keep running after the task is finished." }
+            { "text": "A command the agent starts detached from its shell is not tracked, so it can keep running after the task is finished.", "state": "looking" }
           ]
         },
         "windows": {
@@ -418,16 +416,14 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
           "date": "2026-10-28",
           "suites": ["devin-resume", "devin-wire", "first-message", "folder-trust", "reopened", "restart-cut", "resume-cut", "stops", "task-working", "tell"],
           "issues": [
-            { "text": "A command the agent starts detached from its shell is not tracked, so it can keep running after the task is finished." }
+            { "text": "A command the agent starts detached from its shell is not tracked, so it can keep running after the task is finished.", "state": "looking" }
           ]
         },
         "windows": {
           "version": "3000.11.205",
           "date": "2026-10-28",
           "suites": ["devin-resume", "devin-wire", "door", "escape-unsent", "first-message", "folder-trust", "harnesses", "interrupt", "paste", "restart-cut", "resume-cut", "resume-fresh", "stops", "terminal", "unsent-box"],
-          "issues": [
-            { "text": "After you tell a working agent something, its reply doesn't always reach the chief as a message of its own. What it said last still arrives when the task is finished." }
-          ]
+          "issues": []
         }
       },
       "notes": [

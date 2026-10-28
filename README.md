@@ -106,8 +106,8 @@ from The agents, and the app can link to a page of its own.
 Which version of each harness (Claude Code, Codex, Pi, Devin and Muse Code) ConsensFlow works with on
 Mac and Windows, the newest version it has been tested on, what is known to go wrong, and which newer
 versions it has not been tested on yet. Linked from the home page where the harnesses are named (the
-agents group and Install), and listed in `sitemap.xml`. It is a page of its own for the same reason as
-`/models/`: it is reference, and it changes on its own clock, not the story's.
+agents group and Install), and listed in `sitemap.xml`. It is a page of its own because it is
+reference, and it changes on its own clock, not the story's.
 
 - **One table.** A row for each harness and platform, grouped by harness, with the columns Harness (and
   the vendor's link), Platform, Oldest supported (marked "checked at launch" when the app refuses an
@@ -153,7 +153,7 @@ agents group and Install), and listed in `sitemap.xml`. It is a page of its own 
 
   ```bash
   node tools/check-status.mjs ../../consensflow [folder for screenshots]   # 1280 and 390 px, light and dark
-  node tools/models-preview.mjs                                            # then http://localhost:4500/status/
+  node tools/serve-site.mjs                                                # then http://localhost:4500/status/
   ```
 
 ## Copy
