@@ -128,10 +128,10 @@ reference, and it changes on its own clock, not the story's.
   and **computes each status from the block** by one rule, written out in the legend: no tested
   version on that platform, "Not yet measured"; `vendor.verdict: "broken"`, "Not supported"; the
   vendor's newest newer than the newest tested, "Newer than tested"; issues listed, "Supported, with
-  known issues"; else "Supported". Nothing in the presentation names a version. The harness-window
-  spec (HWN-24 in the app repo) has a tool write the block from the app's `window.rs` and the canary's
-  verdicts, and `--check` it against the page; until then the block is written by hand from evidence,
-  and each figure has its source in the task that wrote it.
+  known issues"; else "Supported". Nothing in the presentation names a version. The app's
+  harness-window plan has a tool write the block from the app's code (each harness's oldest supported
+  and newest tested versions) and from a check that watches each vendor's new versions, and `--check`
+  it against the page; until then the block is written by hand from the live runs.
 - **Known issues** are what a person would notice going wrong on the newest tested version, in plain
   words, never suite names. They leave out the test kit's own failures (a `ps` that cannot start on
   Windows, an OpenCode that is not installed, a suite's premise about a harness's record). An issue

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Checks the Supported versions page (status/index.html) in Chromium (Playwright
- * comes from a ConsensFlow checkout, as check-models.mjs has it):
+ * comes from a ConsensFlow checkout, as capture-screenshots.mjs has it):
  *
  *   node tools/check-status.mjs ../../consensflow [folder for screenshots]
  *
