@@ -13,8 +13,9 @@ same zero-build, single-file static stack.
 ## Stack
 
 - **One self-contained `index.html`**: HTML, inline CSS and a few lines of vanilla JS. No framework,
-  no build step, no CDN, no `node_modules`. The one other page, `models/index.html` (Supported models,
-  below), is self-contained the same way: its own inline CSS, the site's fonts and mark.
+  no build step, no CDN, no `node_modules`. The two other pages, `models/index.html` (Supported models)
+  and `status/index.html` (Supported versions), both below, are self-contained the same way: their own
+  inline CSS, the site's fonts and mark.
 - Fonts: **Archivo** (400, 500, 700, 800) and **IBM Plex Mono** (400, 500), self-hosted as woff2 in
   `assets/fonts/` (latin subsets).
 - Palette: the app's own. Ink `#08181D`, foam `#E9F1EF`, seafoam `#63C7B2`, amber `#E7B968`,
@@ -99,6 +100,41 @@ from The agents, and the app can link to a page of its own.
   The preview serves `/catalog/` from the folder it is given, never from a copy in this repo, and
   `tools/models-sample.mjs` refuses to write into `catalog/`. Playwright comes from the app repo, as
   below.
+
+## Supported versions (`/status/`)
+
+Which version of each harness (Claude Code, Codex, Pi, Devin and Muse Code) ConsensFlow works with on
+Mac and Windows, and which newer ones it has not been tested on yet. Linked from the home page where
+the harnesses are named (the agents group and Install), and listed in `sitemap.xml`. It is a page of
+its own for the same reason as `/models/`: it is reference, and it changes on its own clock, not the
+story's.
+
+- **Built to be generated.** Everything the page says about a version is in one block, the
+  `<script type="application/json" id="status-data">` between the `status-data:begin` and
+  `status-data:end` comments: the page's date, the releases (`app`), and per harness its oldest accepted
+  version (and whether the app checks it when a window opens or only states it), the vendor's newest
+  release with its date and where it was read, and per platform the newest tested version, its date and
+  the live suites that passed. The rest of the file is presentation: it reads the block, builds the page
+  with `textContent`, and **computes each status from the block** by one rule, written out on the page:
+  the vendor's newest is not newer than the newest tested, so Supported; newer, so "Newer than we've
+  tested"; no tested version on that platform, so "Not yet measured"; `vendor.verdict: "broken"`, so
+  "Not supported". Nothing in the presentation names a version. The harness-window spec (HWN-24 in
+  the app repo) has a tool write the block from the app's `window.rs` and the canary's verdicts, and
+  `--check` it against the page; until then the block is written by hand from evidence, and each
+  figure has its source in the task that wrote it.
+- **Copy.** Releases are named by the version and the channel the app's updater names (`Stable`,
+  `Alpha`), never by their stage, as everywhere on this site: the check fails on `alpha.N`, `rc.N` or
+  "pre-release" in the data or on the page. A colour on this site is a task's state, so a status is told by
+  its words and the shape of its border. A suite is listed only if it passed; "Not yet measured" is
+  said where no figure exists, never a guess.
+- **Check and preview.** The page is checked in Chromium (the data's shape and dates; each status
+  against the rule; nothing loaded from another origin; hostile data shown as text; an unreadable block;
+  the links; nothing scrolling sideways), and the check starts no harness:
+
+  ```bash
+  node tools/check-status.mjs ../../consensflow [folder for screenshots]   # 1280 and 390 px, light and dark
+  node tools/models-preview.mjs                                            # then http://localhost:4500/status/
+  ```
 
 ## Copy
 
