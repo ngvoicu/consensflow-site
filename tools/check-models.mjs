@@ -8,7 +8,7 @@
  *
  * It serves the site with unsigned samples (tools/models-sample.mjs) and checks
  * that the page lists the harnesses, tiers and efforts in order, gives every
- * agent the tier the app gives it, lists no OpenCode agent, switches channel,
+ * agent the tier the app gives it, switches channel,
  * puts a hostile catalog on the page as text and nothing else, and says its one
  * sentence for a missing or unreadable file. With a folder, it also takes the
  * page at 1280 and 390 px, light and dark. Exits 1 on the first failure.
@@ -52,10 +52,10 @@ async function withPage(catalogDir, check, { path = '/models/', viewport = { wid
   }
 }
 
-/** The agents the app lists, OpenCode's left out, each with its harness and tier. */
-const appAgents = () => Object.entries(goldens.catalog).filter(([h]) => h !== 'opencode').flatMap(([h, es]) => es.map((e) => ({ ...e, harness: h })))
+/** The agents the app lists, each with its harness and tier. */
+const appAgents = () => Object.entries(goldens.catalog).flatMap(([h, es]) => es.map((e) => ({ ...e, harness: h })))
 
-/** Every one of the app's agents is on the page, once, with its tier, model and effort, and OpenCode is not. */
+/** Every one of the app's agents is on the page, once, with its tier, model and effort. */
 async function everyAgentAtItsTier(page, rows) {
   const app = appAgents()
   assert.equal(rows.length, app.length)
@@ -67,7 +67,6 @@ async function everyAgentAtItsTier(page, rows) {
     assert.equal(row.model, e.model, `${e.name}'s model`)
     assert.equal(row.effort, e.effort ?? 'none', `${e.name}'s effort`)
   }
-  assert.ok(!/opencode/i.test(await page.locator('body').innerText()), 'OpenCode is nowhere on the page')
 }
 
 /** What the page lists: [{ harness, tier, name, model, effort }] in page order. */
@@ -90,14 +89,14 @@ async function main() {
     // The page reads the file and says what it says of itself.
     assert.equal(await page.locator('h1').count(), 1)
     assert.deepEqual(await metaOf(page), {
-      Channel: 'stable', Revision: '12', Published: '25 October 2026', 'Needs ConsensFlow': '3.0.6-alpha.3 or later', Agents: '87',
+      Channel: 'stable', Revision: '12', Published: '25 October 2026', 'Needs ConsensFlow': '3.0.6-alpha.3 or later', Agents: String(appAgents().length),
     })
     ok('channel, revision, publication date, minimum app version and agent count')
 
-    // Every agent, once, under the tier the app gives it; OpenCode's none.
+    // Every agent, once, under the tier the app gives it.
     const rows = await listed(page)
     await everyAgentAtItsTier(page, rows)
-    ok(`${rows.length} agents, each under the tier the app gives it, none of OpenCode's`)
+    ok(`${rows.length} agents, each under the tier the app gives it`)
 
     // The order: harnesses, tiers, efforts from the highest down.
     const order = (list, key) => [...new Set(list.map((r) => r[key]))]

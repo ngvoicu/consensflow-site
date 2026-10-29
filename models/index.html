@@ -253,8 +253,6 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
     { id: 'pi', label: 'Pi' },
     { id: 'devin', label: 'Devin' }
   ];
-  // The page lists none of OpenCode's agents; the format's own harnesses leave it out.
-  var DROPPED = ['opencode'];
   // The app's work tiers and their wording (cf-catalog's work_tier_info).
   var TIERS = [
     { id: 'critical', label: 'Critical work', description: 'Important reviews, architecture, hard problems and important questions. No coding or routine advice.' },
@@ -309,7 +307,6 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
       var level = p.effort !== undefined ? p.effort : p.thinking;
       if (level !== undefined && typeof level !== 'string') refuse('preset effort');
       if (p.designer !== undefined && typeof p.designer !== 'boolean') refuse('preset designer');
-      if (DROPPED.indexOf(p.kind) !== -1) return;
       rows.push({
         name: p.name, harness: p.kind, model: p.model, effort: level || '',
         designer: p.designer === true,
