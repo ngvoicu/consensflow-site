@@ -80,18 +80,31 @@ from The agents, and the app can link to a page of its own.
   together), and the harnesses' display names. A model is never named in it. The tier of an agent is
   worked out from the file's `tierRules` as the format says: an image designer is light work, else
   the rule for its harness and model at its effort, else the rule's default, else light work.
+- **A model's label.** The catalog's `modelLabels` name a model by one key (`kimi-k2.6`, `claude-fable-5`),
+  and a harness spells the same model its own way (`kimi-k2-6`, Devin's `claude-5-fable`, Pi's
+  `openrouter/anthropic/claude-fable-5.1`). The page finds a model's label by the key its id spells
+  exactly, else by the model the id names: the same words in the same order and the same numbers in the
+  same order, whether a version is dotted or dashed, whether the generation comes before the family or
+  after it, and whatever provider's path leads to it. It lists no family. Two keys naming one model leave
+  its other spellings with no label (a guess could be the wrong model's), and a model with no label
+  shows its id alone. The app works out its keys family by family (`curated_key` in
+  `crates/cf-catalog/src/profile.rs`), so the check holds the page to the app's label for every agent
+  and names every model where the two differ.
 - **Copy.** The channels are called by their names in the file, `stable` and `alpha`, as the app's
   updater does; the page never qualifies a release by its stage, and the minimum app version is shown
   as the file spells it.
 - **Check and preview.** The page is checked in Chromium against unsigned samples made from the app's
-  own presets and the tier the app gives each (so a tier the page works out from the file is compared
-  with the app's own), a hostile catalog and sixteen kinds of broken file:
+  own presets and the tier and label the app gives each (so what the page works out from the file is
+  compared with the app's own), thirteen made-up spellings of models, a hostile catalog and sixteen
+  kinds of broken file. It runs every check and says every failure, each model with a wrong label by
+  name:
 
   ```bash
   node tools/check-models.mjs ../../consensflow [folder for screenshots]   # 1280 and 390 px, light and dark
   node tools/models-preview.mjs --sample ../../consensflow                 # http://localhost:4500/models/
   node tools/models-preview.mjs --catalog some/folder                      # a folder's stable.json and alpha.json
   node tools/models-preview.mjs                                            # the site alone: the missing-file sentence
+  node tools/plant-models.mjs ../../consensflow                            # breaks the label rule six ways in a copy: the check must go red each time
   ```
 
   The preview serves `/catalog/` from the folder it is given, never from a copy in this repo, and

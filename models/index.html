@@ -313,7 +313,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
         tier: tierOf(p, level || '', rules)
       });
     });
-    return { channel: channel, revision: doc.revision, publishedAt: doc.publishedAt, minAppVersion: doc.minAppVersion, rows: rows, labels: doc.modelLabels };
+    return { channel: channel, revision: doc.revision, publishedAt: doc.publishedAt, minAppVersion: doc.minAppVersion, rows: rows, labels: labelsFrom(doc.modelLabels) };
   }
 
   // The one word for a harness: a kind's claude-code is the evaluator's claude.
@@ -328,17 +328,46 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
     return effort && hasOwn.call(rule.efforts, effort) ? rule.efforts[effort] : rule.defaultTier;
   }
 
-  // The model's name in the catalog's labels, if it has one: the id as given,
-  // then without its provider path, each also with its version dotted (the
-  // labels spell 5.1 where a harness may spell 5-1).
+  // A model is the same model however a harness spells it: with the same words
+  // in the same order and the same numbers in the same order, whatever a harness
+  // does besides. Dotting a version (kimi-k2.6) or dashing it (kimi-k2-6), putting
+  // the generation before the family (claude-5-fable) or after it (claude-fable-5),
+  // and the provider's path in front (openrouter/anthropic/...) are spellings, not
+  // other models. This is no list of families: the app works out its model keys
+  // family by family (cf-catalog's curated_key), and the page's check holds this
+  // rule to the app's label for every agent.
+  function modelOf(id){
+    var words = [], numbers = [];
+    id.slice(id.lastIndexOf('/') + 1).toLowerCase().split(/[-.]/).forEach(function(part){
+      if (part !== '') (/^[0-9]+$/.test(part) ? numbers : words).push(part);
+    });
+    return words.join('-') + '|' + numbers.join('.');
+  }
+
+  // The catalog's labels, by key as the catalog gives it and by the model that
+  // key names. A model two keys name has no label by its spelling (null): of two
+  // names, a guess may be the wrong model's.
+  function labelsFrom(modelLabels){
+    var byModel = Object.create(null);
+    Object.keys(modelLabels).forEach(function(key){
+      if (!isText(modelLabels[key])) return;
+      var model = modelOf(key);
+      byModel[model] = model in byModel ? null : modelLabels[key];
+    });
+    return { given: modelLabels, byModel: byModel };
+  }
+
+  // The model's name in the catalog's labels, if it has one: the key the id
+  // spells exactly (as given, then without its provider's path), else the one
+  // model it spells another way.
   function labelOf(model, labels){
     var tail = model.slice(model.lastIndexOf('/') + 1);
-    var tries = [model, tail];
-    [model, tail].forEach(function(id){ tries.push(id.replace(/-(\d+)-(\d+)(?=-|$)/, '-$1.$2')); });
-    for (var n = 0; n < tries.length; n++) {
-      if (hasOwn.call(labels, tries[n]) && isText(labels[tries[n]])) return labels[tries[n]];
+    var keys = [model, tail];
+    for (var n = 0; n < keys.length; n++) {
+      if (hasOwn.call(labels.given, keys[n]) && isText(labels.given[keys[n]])) return labels.given[keys[n]];
     }
-    return '';
+    var same = modelOf(model);
+    return hasOwn.call(labels.byModel, same) && isText(labels.byModel[same]) ? labels.byModel[same] : '';
   }
 
   function rank(order, word){
