@@ -3,7 +3,7 @@
 The website of **ConsensFlow**, a desktop app for Mac and Windows that runs a software factory on
 your project, staffed by AI coding agents: you give the goal to a Chief of Staff, it plans the work
 on a board, and its staff (workers, advisors, reviewers, testers and an image designer) take the tasks, each in its own terminal
-of Claude Code, Codex, Pi or Devin. Served at
+of Claude Code, Codex, Pi, Devin or Muse Code. Served at
 [consensflow.ngvoicu.dev](https://consensflow.ngvoicu.dev); the app itself is
 [ngvoicu/consensflow](https://github.com/ngvoicu/consensflow).
 
@@ -44,9 +44,36 @@ One page, top to bottom: the hero and its capture of the window; **A software fa
 whom, and one goal from start to finish); **How it works** (a task across the board's columns);
 **What it does**, a group of items beside or under the captures that show them: The staff, The
 agents, switching the chief, The board, Specs (its viewer under it), History, Wake-up calls and
-Project settings (beside the dialog), You stay in charge, and the staff's windows; then Install, Your
-data, and the source. Specs, History, Wake-up calls and Project settings are the groups added for
-3.0.4 to 3.0.6; The History viewer carries a "New in 3.0.6" mark (the chief's `cf history --find` is older, from 3.0.5 and before): the version, never its stage.
+Project settings (beside the dialog), You stay in charge, and the staff's windows; then **The
+harnesses**, **New in 3.0.7**, Install, Your data, and the source. Specs, History, Wake-up calls and Project settings are the groups added for
+3.0.4 to 3.0.6; New in 3.0.7 is a section of its own, three groups (Muse Code, a meeting with the
+chief, and what is steadier everywhere), whose words come from the landings of 3.0.7's first release in the app repo: D1
+(`fb3037412`), the removal of a harness (`4d9c0fe9c`), D2a (`0db267189`), chief-meeting's paced
+delivery (`f1500dc7c`), and D2b and the Muse Code reader fix once they land; it names what a user
+notices, never a task or a branch, and never the removed harness. Muse Code's card carries a "New in
+3.0.7" mark. The History viewer carries a "New in 3.0.6" mark (the chief's `cf history --find` is older, from 3.0.5 and before): the version, never its stage.
+
+## The harnesses (`#harnesses`)
+
+A card for each harness the app runs, in the app's order (`Harness::ALL` in `cf-proto/src/agents.rs`):
+Claude Code, Codex, Pi, Devin, Muse Code. Each card has the harness's mark in a box the same size as
+the others' (64 px, the mark itself about 40 px), its name, the roles it can hold as words (never a
+colour: on this page a colour is a task's state), and the platforms. Under the cards, three lines say
+why the roles differ. The roles are the app's, never more:
+
+- **chief:** Claude Code, Codex, Pi and Devin. New project and Switch the chief offer a chief only on
+  the harnesses of `HARNESS_NAMES` (`app/ui/core/dialogs.js`, `fillChiefs`), which has no Muse Code; the
+  engine refuses an image agent as chief (`require_chief`, `crates/cf-engine/src/dispatcher.rs`).
+- **worker, advisor, reviewer, tester:** every harness. A member's roles are `MEMBER_ROLES`
+  (`crates/cf-ledger/src/model.rs`), which any agent that is not an image agent fits (`fits_role`),
+  on any harness with an adapter (`crates/cf-harness/src/launch.rs`: all five).
+- **image designer:** Codex alone. An image agent is a Codex agent (`crates/cf-catalog/src/roster/add.rs`
+  refuses one on another harness: "Codex's image tool draws"), and it can be nothing else (`fits_role`).
+- **Muse Code** has no ready-made agents in the catalog (`crates/cf-catalog/data/presets.json`): its
+  agents are the human's own, from Settings → Agents. Its card says Mac: its Windows work is not in a
+  release yet.
+
+Change a card when the app changes one of these, and `tools/check-site.mjs` with it (`HARNESSES`).
 
 ## Supported models (`/models/`)
 
@@ -139,7 +166,6 @@ changes on its own clock, not the story's.
       platforms.*   from, to, status, issue? { text, state? }     status: supported, issues, newer,
                                                                   unsupported, unmeasured
   harnesses[]  (the facts behind the table)   id, name, link, oldest, vendor, tested { mac, windows }
-  removed      name, text     the one line under the table about a harness the app no longer runs
   ```
 
   Adding a release is adding one entry to `releases` (newest last); a release that is no longer
@@ -175,16 +201,38 @@ changes on its own clock, not the story's.
   node tools/serve-site.mjs                                                # then http://localhost:4500/status/
   ```
 
+## The installers (`/install.sh`, `/install.ps1`)
+
+`curl -fsSL https://consensflow.ngvoicu.dev/install.sh | sh` and
+`irm https://consensflow.ngvoicu.dev/install.ps1 | iex`, shown in the Install section ("Or from a
+terminal") with the update key they pin. Both files are copies of `install/install.sh` and
+`install/install.ps1` in the app's repository, where they are written and tested: never edit them
+here. Copy them with `npm run site:installers -- <this folder>` from the app's repository, which
+refuses while this page shows another key than the scripts pin, onto the `installers` branch, then
+bring the two files onto `main` as they are; `npm run site:installers -- --check <this folder>`
+compares the `installers` branch with the app's. They install releases from 3.0.7 on, the first
+whose SHA256SUMS is signed.
+
 ## Every page opens clean (`tools/check-site.mjs`)
 
 The home page, Supported models and Supported versions are each opened at 1280 and 390 px, light and
 dark, in Chromium: nothing logged, thrown, failed or loaded from another origin, no sideways scroll,
 every image loaded and shown at the shape of its file (a screenshot remade at another height needs its
-`height` changed too), and no page naming a harness the app has removed, but the one line of Supported
-versions about it. Supported models is given the unsigned samples of `tools/models-sample.mjs`.
+`height` changed too), no page naming a harness the app has removed (in its text or its markup), and
+none naming a release by its stage. Supported models is given the unsigned samples of
+`tools/models-sample.mjs`. On the home page, every list of the harnesses (the description, the
+share and X descriptions, both JSON-LD descriptions and the software it needs, the lede and Install)
+names all five, and the harnesses section has a card for each, in the app's order: its logo shown
+(the vendor's file, loaded and at least 32 px, with no badge or words in its place), every mark's box
+one size,
+its name, and exactly the roles `HARNESSES` gives it. Each of those rules is then broken once on a copy
+of the page (a mark gone, hidden, missing, small or of another size, a badge in a logo's place, words beside a
+logo, an empty box, a card with
+no roles or one role too many, a harness left out, a list or the JSON-LD leaving one out, the removed
+harness named, a stage named), and the check must see it.
 
 ```bash
-node tools/check-site.mjs ../../consensflow [folder for screenshots]   # 12 openings; a folder gets each page whole
+node tools/check-site.mjs ../../consensflow [folder for screenshots]   # 12 openings and 15 broken copies; a folder gets each page whole and the harnesses section
 ```
 
 ## Copy
@@ -226,6 +274,45 @@ The Supported models page needs a catalog to show: `node tools/models-preview.mj
   ConsensFlow mark, resized from the app's own icons (`app/src-tauri/icons/` in the app repo).
 - `assets/screenshots/*.webp`: the app, captured fresh (lossless WebP). Remake them with
   `tools/capture-screenshots.mjs` (below).
+- `assets/harnesses/`: the harnesses' logos, each the vendor's own file, byte for byte as it was
+  downloaded (2026-11-01), never redrawn or recoloured, shown whole in its box (a file with a margin
+  round its mark is shown larger, so every mark is about 40 px). **Gabriel chose on 2026-11-01 to show
+  the five marks as the products ConsensFlow works with.**
+  - `claude-code.svg`: the Claude mark, `https://claude.com/icon.svg`, the icon Anthropic's own page
+    for Claude Code, [claude.com/product/claude-code](https://claude.com/product/claude-code), is
+    served with. Anthropic publishes no mark of Claude Code's own; its docs site
+    ([code.claude.com](https://code.claude.com/docs/en/overview)) has the same mark on a dark tile, only
+    as raster favicons. One file for both themes. Terms: Anthropic's
+    [trademark guidelines](https://www.anthropic.com/legal/trademark-guidelines) (effective
+    2024-08-01): "You may only use our trademarks as specifically permitted by us and only in materials
+    we approve beforehand", no alterations of colour, font or proportion, no trademark symbol, a
+    reasonable space round the mark; for a website, marketing@anthropic.com.
+  - `codex.png` (250×250): the app icon at the head of Codex's own pages,
+    [chatgpt.com/codex](https://chatgpt.com/codex/) and [openai.com/codex](https://openai.com/codex/)
+    (`Blossom_4k_Icon_1.png`, the same bytes on both): OpenAI's Blossom on its tile. OpenAI publishes no
+    other Codex mark that we found. One file for both themes. Terms: OpenAI's
+    [brand guidelines](https://openai.com/brand/): a logo only where it relates directly to OpenAI's
+    services, as provided, never more prominent than your own name nor part of your branding, and not
+    without permission; requests to partnercomms@openai.com. (The page answers a browser only; its rules
+    were read from its indexed text.)
+  - `muse-code.svg`: the Muse mark (the stroke "M"), `https://muse.ai/images/favicon/app-squiggle.svg`,
+    the icon of Meta's Muse site, [muse.ai](https://muse.ai/), which Meta's
+    [ai.meta.com/muse](https://ai.meta.com/muse/) leads to (the same mark is `muse-logo.svg` there and
+    the icon of [introducing.muse.ai](https://introducing.muse.ai/)). **Meta publishes no mark of Muse
+    Code's own:** its page, [dev.meta.ai/products/muse-code](https://dev.meta.ai/products/muse-code),
+    shows none and is served with Meta's own logo as its icon. So Muse Code shows the mark of Muse, the
+    family it is Meta's coding agent of. One file for both themes. Terms: Meta's
+    [brand resources](https://www.meta.com/brand/resources/meta/company-brand/): "Meta's trademarks are
+    owned by Meta and may only be used as provided in these guidelines or with Meta's permission",
+    through its Brand Review.
+  - `pi.svg`: Pi's primary logo from its press kit, [pi.dev/press-kit](https://pi.dev/press-kit)
+    (`https://pi.dev/logo.svg`), "vector logo for light/dark usage and editorial placements": one file
+    for both themes. The kit states no other terms; Pi is MIT-licensed, by Earendil Inc. & Contributors.
+  - `devin-on-light.svg` and `devin-on-dark.svg`: Devin's square avatar, white and black
+    (`DEVIN_AVATAR_SQUARE_WHITE.svg`, `DEVIN_AVATAR_SQUARE_BLACK.svg`), from the Devin › SVG folder of
+    "Brand Logos 2026", the Google Drive folder [cognition.ai/brand](https://cognition.ai/brand)
+    opens. The folder states no terms. A `<picture>` shows the white one in the light theme and the
+    black one in the dark.
 - `assets/og-image.png`: the share card (1200×630), rendered from `tools/og-image.html` by
   `tools/og-image.mjs`.
 
