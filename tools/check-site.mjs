@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Checks that the three pages (the home page, Supported models and Supported
- * versions) open clean,
+ * Checks that the two pages (the home page and Supported versions) open clean,
  * at 1280 and 390 px, light and dark, in Chromium (Playwright comes from a
  * ConsensFlow checkout, as capture-screenshots.mjs has it):
  *
@@ -10,10 +9,7 @@
  * Each page logs no error or warning, throws nothing, fails no request, loads
  * nothing from another origin, and does not scroll sideways. Every image on it
  * loads, and shows at the shape of its file (a screenshot remade at another
- * height must change its `height` too). Supported models is given the unsigned
- * samples of tools/models-sample.mjs, made from the checkout's own presets, in
- * place of the signed file only the app's publisher writes. No page names a
- * harness the app has
+ * height must change its `height` too). No page names a harness the app has
  * removed, in its text or its markup, and none qualifies a release by its stage.
  *
  * The home page names the five harnesses wherever it lists them (its meta and
@@ -37,7 +33,6 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { sampleCatalogs } from './models-sample.mjs'
 import { serveSite } from './serve-site.mjs'
 
 const checkout = resolve(process.argv[2] ?? '../../consensflow')
@@ -47,8 +42,6 @@ const HOME = readFileSync(fileURLToPath(new URL('../index.html', import.meta.url
 
 const PAGES = [
   { path: '/', name: 'home', ready: 'h1' },
-  // Supported models shows the catalog's minimum app version as the file spells it, stage and all.
-  { path: '/models/', name: 'models', ready: '.harness', stage: false },
   { path: '/status/', name: 'status', ready: '.matrix' },
 ]
 const VIEWPORTS = [
@@ -92,7 +85,6 @@ const LISTS = [
 const SMALLEST = 32
 
 const ok = (what) => console.log(`ok  ${what}`)
-const catalogs = sampleCatalogs(checkout)
 
 /** What is wrong with the home page's harnesses: none when it is right. */
 async function harnessProblems(tab) {
@@ -231,13 +223,6 @@ async function openPage(context, url, route) {
   tab.on('request', (r) => {
     if (!r.url().startsWith(server.url) && !r.url().startsWith('data:')) problems.push(`left the site: ${r.url()}`)
   })
-  if (url.endsWith('/models/')) {
-    for (const channel of ['stable', 'alpha']) {
-      await tab.route(`**/catalog/${channel}.json`, (r) =>
-        r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(catalogs[channel]) }),
-      )
-    }
-  }
   if (route) await tab.route(url, (r) => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: route }))
   await tab.goto(url)
   // A lazy image loads as it nears the screen: ask for every one, and wait for each to end.
