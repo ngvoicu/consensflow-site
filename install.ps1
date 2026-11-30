@@ -2,11 +2,14 @@
 #
 #     irm https://consensflow.ngvoicu.dev/install.ps1 | iex
 #
-# It reads the release from the update feed the app reads (feed-stable, or
-# feed-alpha with $env:CONSENSFLOW_CHANNEL = 'alpha'), or takes the one
+# It reads the release from the update feed the app reads (stable/latest.json,
+# or alpha/latest.json on the feeds branch of the repository, with $env:CONSENSFLOW_CHANNEL = 'alpha'), or takes the one
 # $env:CONSENSFLOW_VERSION names, and installs nothing until every check below
 # has passed:
 #
+# - this PC's Windows is at least the oldest the release runs on, as its
+#   latest.json declares it (the release's own file, which its signed SHA256SUMS lists, never the feed's copy):
+#   the floor the app holds its own updates to;
 # - the release's SHA256SUMS carries a minisign signature by ConsensFlow's
 #   update key (the key below, the one the app's updater holds), whose trusted
 #   comment names that release: ConsensFlow_<version>_SHA256SUMS;
@@ -24,11 +27,12 @@
 # release, and one installed for all users of the PC is never joined by a
 # second, per-user one. The installer is held open from before its hash is
 # taken until it has run, so nothing can write or delete it in between. An open
-# ConsensFlow is asked to close its window, as closing it by hand would, and
-# the install waits for it; one that stays open is never stopped, and nothing
-# is installed. Right before the installer starts, nothing may run from the
-# app's folder; Tauri's quiet installer itself closes a ConsensFlow that is
-# opened in that last moment. `cf` comes inside the app: nothing else is set
+# ConsensFlow stops the install, with words that ask the person to quit it:
+# the installer asks no window to close and ends no process, because Windows
+# gives it no way to ask one particular running copy without a gap. Right before the installer starts, nothing may run from the
+# app's folder. If you open ConsensFlow in the moment between the installer's
+# last check and the setup's copy, the setup closes it (Tauri's quiet installer
+# itself closes a ConsensFlow that is opened in that last moment). `cf` comes inside the app: nothing else is set
 # up. ConsensFlow is made for x64 Windows and Apple silicon Macs only.
 #
 # Options, as variables set before the command (irm | iex takes no arguments):
@@ -37,6 +41,8 @@
 #     $env:CONSENSFLOW_VERSION = '3.0.7'      that release ('v3.0.7' works too)
 #     $env:CONSENSFLOW_RELEASES_URL = '...'   where the releases are, by default
 #                                             https://github.com/ngvoicu/consensflow/releases
+#     $env:CONSENSFLOW_FEEDS_URL = '...'      where the update feeds are, by default
+#                                             https://raw.githubusercontent.com/ngvoicu/consensflow/refs/heads/feeds
 #
 # or as arguments to the script itself:
 #
@@ -67,7 +73,6 @@
     # ConsensFlow's update key (minisign, as app/src-tauri/tauri.conf.json
     # holds it inside its own base64).
     $key = 'RWTirTrEjU6epgN2c8yV2aIfRHzcCHVBi9zddieRVM5SahwhDFJlFd7Q'
-    $quitWait = 120
 
     # Refuses: `$why` written as words, then the error that stops the run, which
     # says `$last` alone.
@@ -95,6 +100,8 @@ Environment (each the same as its option):
   $env:CONSENSFLOW_VERSION = 'VERSION'
   $env:CONSENSFLOW_RELEASES_URL = 'URL'   where the releases are, by default
                                           https://github.com/ngvoicu/consensflow/releases
+  $env:CONSENSFLOW_FEEDS_URL = 'URL'      where the update feeds are, by default
+                                          https://raw.githubusercontent.com/ngvoicu/consensflow/refs/heads/feeds
 
 Uninstall: Settings > Apps > Installed apps > ConsensFlow > Uninstall, or run
 "$env:LOCALAPPDATA\ConsensFlow\uninstall.exe". Your projects, boards and
@@ -104,6 +111,7 @@ remove everything.
 
     $official = 'https://github.com/ngvoicu/consensflow/releases'
     $releases = if ($env:CONSENSFLOW_RELEASES_URL) { $env:CONSENSFLOW_RELEASES_URL.TrimEnd('/') } else { $official }
+    $feeds = if ($env:CONSENSFLOW_FEEDS_URL) { $env:CONSENSFLOW_FEEDS_URL.TrimEnd('/') } else { 'https://raw.githubusercontent.com/ngvoicu/consensflow/refs/heads/feeds' }
     $channel = if ($env:CONSENSFLOW_CHANNEL) { $env:CONSENSFLOW_CHANNEL } else { 'stable' }
     $version = if ($env:CONSENSFLOW_VERSION) { $env:CONSENSFLOW_VERSION } else { '' }
     $asked = $version
@@ -410,10 +418,12 @@ remove everything.
             })
     }
 
-    # Asks the ConsensFlow that runs from $dir to close, as closing its window
-    # does, and waits for every process of it to end. It is never stopped: one
-    # that stays open ends the install.
-    function Close-CfOpen([string]$dir) {
+    # Stops the install, saying so, while any program runs from the folder $dir.
+    # Windows gives an installer no way to ask one particular running copy to
+    # quit without a gap (a window's handle or a process number can pass to
+    # another program between the look and the request), so it asks the person
+    # to quit ConsensFlow, and closes and stops nothing itself.
+    function Stop-IfCfOpen([string]$dir) {
         $open = Get-CfOpen $dir
         if ($open.Count -eq 0) { return }
         $parents = @{}
@@ -423,22 +433,13 @@ remove everything.
         $seen = @{}
         while ($at -and -not $seen.ContainsKey($at)) {
             if ($ids -contains $at) {
-                Stop-CfInstall "this PowerShell runs inside the ConsensFlow in $dir, and closing it to upgrade would end the install too. Run this from Windows Terminal or another PowerShell window."
+                Stop-CfInstall "this PowerShell runs inside the ConsensFlow in $dir, and quitting it to upgrade would end the install too. Run this from Windows Terminal or another PowerShell window."
             }
             $seen[$at] = $true
             $at = $parents[$at]
         }
-        Write-Host 'consensflow: ConsensFlow is open: asking it to close, as closing its window would...'
-        foreach ($process in $open) {
-            if ($process.MainWindowHandle -ne [IntPtr]::Zero) { [void]$process.CloseMainWindow() }
-        }
-        $deadline = (Get-Date).AddSeconds($quitWait)
-        while ((Get-CfOpen $dir).Count -gt 0) {
-            if ((Get-Date) -gt $deadline) {
-                Stop-CfInstall "ConsensFlow in $dir is still open after $($quitWait)s. Close it and run this again."
-            }
-            Start-Sleep -Seconds 1
-        }
+        $names = ($open | ForEach-Object { $_.Path } | Sort-Object -Unique) -join ', '
+        Stop-CfInstall "ConsensFlow is open. Quit it, then run this installer again. Running from ${dir}: $names"
     }
 
     # version order: begin
@@ -484,6 +485,79 @@ remove everything.
     }
     function Test-CfNewer([string]$a, [string]$b) { (CfVersionOrder $a $b) -gt 0 }
     # version order: end
+
+    # system floor: begin
+    # A release's latest.json (the feed's document is a copy of it), as JSON reads it: an
+    # object, or $null where the file is none. Its text is looked at first: ConvertFrom-Json
+    # takes an array for its items, and a property of those would be read as the document's.
+    function Read-CfDocument([string]$path) {
+        try { $text = [IO.File]::ReadAllText($path) } catch { return $null }
+        if (-not $text.TrimStart().StartsWith('{')) { return $null }
+        try { ConvertFrom-Json -InputObject $text } catch { $null }
+    }
+
+    # The field $name of the JSON object $object, by its exact name, as @{ Value = ... } (so that a
+    # null is told from no field, and an array is not taken apart); $null where $object is no
+    # object or has no such field.
+    function Get-CfField($object, [string]$name) {
+        if ($object -isnot [System.Management.Automation.PSCustomObject]) { return $null }
+        foreach ($field in $object.PSObject.Properties) {
+            if ([string]::Equals($field.Name, $name, [StringComparison]::Ordinal)) { return @{ Value = $field.Value } }
+        }
+        $null
+    }
+
+    # The version the document names at its top, as text; '' where it names none there.
+    function Get-CfDocumentVersion($document) {
+        $field = Get-CfField $document 'version'
+        if ($null -ne $field -and $field.Value -is [string]) { return $field.Value }
+        ''
+    }
+
+    # A system version as its numbers, as the app reads one (app/src-tauri/src/updates/floor.rs):
+    # a minimum is one to three parts of one to nine digits, as the release tools write it; of
+    # the version a system names, the dotted digits it begins with count (10.0.26100-beta is
+    # 10.0.26100). $null where it is not one.
+    function Get-CfSystemNumbers([string]$text, [bool]$minimum) {
+        if (-not $minimum) { $text = [regex]::Match($text, '\A[0-9.]*').Value }
+        $parts = $text.Split([char]'.')
+        if ($minimum -and $parts.Count -gt 3) { return $null }
+        foreach ($part in $parts) { if ($part -cnotmatch '\A[0-9]{1,9}\z') { return $null } }
+        , [long[]]$parts
+    }
+
+    # Why the release $version cannot go on this PC, whose Windows is $running, by what its
+    # latest.json $document (read from $where) declares as the oldest Windows it runs on,
+    # consensflow.minimum_system.windows, as the app holds an update to it: words, or $null where
+    # it can, or where it declares no minimum (a release from before the field). A minimum that
+    # cannot be read refuses, and so does a Windows whose version cannot be: a release that would
+    # not run here is worse than one refused.
+    function Get-CfFloorProblem($document, [string]$version, [string]$where, [string]$running, [string]$page) {
+        $unreadable = "the oldest Windows ConsensFlow $version runs on could not be read from $where. See $page to check that this PC can run it."
+        $section = Get-CfField $document 'consensflow'
+        if ($null -eq $section) { return $null }
+        if ($section.Value -isnot [System.Management.Automation.PSCustomObject]) { return $unreadable }
+        $systems = Get-CfField $section.Value 'minimum_system'
+        if ($null -eq $systems) { return $null }
+        if ($systems.Value -isnot [System.Management.Automation.PSCustomObject]) { return $unreadable }
+        $declared = Get-CfField $systems.Value 'windows'
+        if ($null -eq $declared) { return $null }
+        $minimum = $declared.Value
+        $need = if ($minimum -is [string]) { Get-CfSystemNumbers $minimum $true } else { $null }
+        if ($null -eq $need) { return $unreadable }
+        $have = Get-CfSystemNumbers $running $false
+        if ($null -eq $have) {
+            return "ConsensFlow $version needs Windows $minimum or later, as $where says, and this PC's Windows version could not be read ('$running'). See $page to check that this PC can run it."
+        }
+        for ($k = 0; $k -lt [Math]::Max($have.Count, $need.Count); $k++) {
+            $a = if ($k -lt $have.Count) { $have[$k] } else { 0 }
+            $b = if ($k -lt $need.Count) { $need[$k] } else { 0 }
+            if ($a -gt $b) { return $null }
+            if ($a -lt $b) { return "ConsensFlow $version needs Windows $minimum or later, as $where says. This PC has Windows $running." }
+        }
+        $null
+    }
+    # system floor: end
 
     # Where the per-user installer put ConsensFlow, by its uninstall entry, and
     # a ConsensFlow installed for every user of the PC, by its own.
@@ -583,9 +657,10 @@ remove everything.
             Stop-CfInstall "ConsensFlow $($machine.DisplayVersion) is installed for every user of this PC, in $where. This installer installs for your user only, and would put a second ConsensFlow beside it. Uninstall that one first (Settings > Apps > Installed apps > ConsensFlow), or keep updating it from the app."
         }
         if (-not $version) {
-            $feed = "$releases/download/feed-$channel/latest.json"
+            $feed = "$feeds/$channel/latest.json"
             try { Get-CfDownload $feed (Join-Path $tmp 'latest.json') } catch { Stop-CfInstall "could not read the $channel update feed at ${feed}: $($_.Exception.Message)" }
-            try { $version = [string](Get-Content -Raw (Join-Path $tmp 'latest.json') | ConvertFrom-Json).version } catch { $version = '' }
+            # The document's own version, at its top: never one inside another of its fields.
+            $version = Get-CfDocumentVersion (Read-CfDocument (Join-Path $tmp 'latest.json'))
             if ($version -cnotmatch '\A[0-9][0-9A-Za-z.+-]*\z') { Stop-CfInstall "the $channel update feed at $feed names no version." }
         }
         Write-Host "consensflow: ConsensFlow $version"
@@ -594,6 +669,19 @@ remove everything.
             Stop-CfInstall "ConsensFlow $($before.DisplayVersion) is installed, newer than $version, which the $channel channel names. To go back to $version, run this with --version $version (or `$env:CONSENSFLOW_VERSION = '$version')."
         }
         $release = "$releases/download/v$version"
+        # The oldest Windows the release runs on is judged from the release's own latest.json,
+        # which the signed SHA256SUMS lists: never from the feed's copy, which could say less of a
+        # release it names. Nothing is downloaded of the app for a PC it would not run on.
+        $document = Join-Path $tmp 'release.json'
+        $where = "$release/latest.json"
+        try { Get-CfDownload $where $document } catch {
+            Stop-CfInstall "could not download ${where}, which says the oldest Windows $version runs on: is $version a release of ConsensFlow?"
+        }
+        $said = Get-CfDocumentVersion (Read-CfDocument $document)
+        if (-not [string]::Equals($said, $version, [StringComparison]::Ordinal)) {
+            $named = if ($said) { $said } else { 'no version' }
+            Stop-CfInstall "$where names $named, not $version."
+        }
         $signed = "ConsensFlow_${version}_SHA256SUMS"
         $installer = "ConsensFlow_${version}_x64-setup.exe"
         $sums = Join-Path $tmp 'SHA256SUMS'
@@ -601,14 +689,24 @@ remove everything.
         try { Get-CfDownload "$release/SHA256SUMS.sig" "$sums.sig" } catch {
             Stop-CfInstall "ConsensFlow $version has no signed SHA256SUMS, so its files cannot be checked here: releases before 3.0.7-alpha.1 have none. Download it from $releases/tag/v$version; releases from 3.0.7-alpha.1 on install from here."
         }
-        # SHA256SUMS is read once: the hash of the installer comes from the very
-        # bytes whose signature was checked.
+        # SHA256SUMS is read once: the hashes of latest.json and of the installer come from the
+        # very bytes whose signature was checked.
         $sumsBytes = [IO.File]::ReadAllBytes($sums)
         $problem = Test-CfMinisign $key (Get-Content -Raw "$sums.sig") $sumsBytes $signed
         if ($problem) { Stop-CfInstall "the signature of $version's SHA256SUMS does not hold: $problem" }
         Write-Host "consensflow: SHA256SUMS is signed by ConsensFlow's update key, for $version"
+        $listedDocument = Get-CfListedHash $sumsBytes 'latest.json'
+        if (-not $listedDocument) { Stop-CfInstall "$version's SHA256SUMS lists no latest.json." }
+        $documentHash = -join ([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($document)) | ForEach-Object { $_.ToString('x2') })
+        if (-not [string]::Equals($documentHash, $listedDocument, [StringComparison]::Ordinal)) {
+            Stop-CfInstall "latest.json is not the file $version's SHA256SUMS lists: its SHA-256 is $documentHash, and the signed list says $listedDocument."
+        }
         $expected = Get-CfListedHash $sumsBytes $installer
         if (-not $expected) { Stop-CfInstall "$version's SHA256SUMS lists no $installer." }
+        # This PC's Windows version, as the app reads it: major.minor.build.
+        $running = try { [string](Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).Version } catch { '' }
+        $floor = Get-CfFloorProblem (Read-CfDocument $document) $version $where $running "$releases/tag/v$version"
+        if ($floor) { Stop-CfInstall $floor }
 
         Write-Host "consensflow: downloading $installer"
         $setup = Join-Path $tmp $installer
@@ -625,7 +723,7 @@ remove everything.
             Write-Host "consensflow: $installer has the SHA-256 the signed SHA256SUMS lists"
 
             $dir = if ($before -and $before.InstallLocation) { $before.InstallLocation.Trim('"') } else { Join-Path $env:LOCALAPPDATA 'ConsensFlow' }
-            Close-CfOpen $dir
+            Stop-IfCfOpen $dir
             if ((Get-CfOpen $dir).Count -gt 0) {
                 Stop-CfInstall "ConsensFlow in $dir was opened again while the install waited. Close it and run this again."
             }
