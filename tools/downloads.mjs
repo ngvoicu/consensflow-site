@@ -6,8 +6,8 @@
  *   node tools/downloads.mjs           # write the two links into index.html
  *   node tools/downloads.mjs --check   # refuse (1) while they are not the feed's, or do not answer 200
  *
- * The feed is `feed-alpha/latest.json` on the app's GitHub releases; its
- * `version` names the release, and the release's own assets give the Mac's DMG
+ * The feed is `alpha/latest.json` on the `feeds` branch of the app's
+ * repository, read raw; its `version` names the release, and the release's own assets give the Mac's DMG
  * (`_aarch64.dmg`) and Windows' installer (`_x64-setup.exe`). A static page can
  * read neither at run time (GitHub sends no CORS headers, and the site loads
  * nothing from another origin), so the links are written here, from the feed,
@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const REPO = 'ngvoicu/consensflow'
-const FEED = `https://github.com/${REPO}/releases/download/feed-alpha/latest.json`
+const FEED = `https://raw.githubusercontent.com/${REPO}/refs/heads/feeds/alpha/latest.json`
 const PAGE = fileURLToPath(new URL('../index.html', import.meta.url))
 const ASSETS = { mac: /_aarch64\.dmg$/, windows: /_x64-setup\.exe$/ }
 const BUTTON = (platform) => new RegExp(`(<a [^>]*data-download="${platform}"[^>]*href=")([^"]*)(")`)
