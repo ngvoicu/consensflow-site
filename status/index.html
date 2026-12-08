@@ -225,7 +225,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
      that watches each new version). The page below draws the table from it. -->
 <script type="application/json" id="status-data">
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "releases": [
     {
       "version": "3.0.5",
@@ -964,7 +964,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 040b1f31f."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -1595,7 +1595,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 040b1f31f."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -2202,7 +2202,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 040b1f31f."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -2782,7 +2782,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 040b1f31f."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -3353,7 +3353,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 040b1f31f."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -3366,7 +3366,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
           }
         }
       ],
-      "coverage": "This update keeps the ledger at schema 53 and adds the roster’s news to coordinators, the coordinators in cf staff and a lead’s cf whoami, and projects with no chief in the ledger and engine; the app’s New project still makes a chief alone. Coordinator removal or handover, changing a lead’s harness, model or effort, the Leads choice in New project and Project settings, the app’s actions for a project with no chief, and a UI list and removal for kept worktree copies are not yet built. Each feature task keeps its worktree and branch until removed. A first message that a just-opened window’s host turns back unsent can hold that recipient’s later messages while the window stays open, on every harness; a fix is planned. No live run of these five harnesses was made for this update; live seat checks in feature and task worktrees on real harnesses on Mac are still owed before relying on them in the trial. agy now opens with no prompt of ConsensFlow’s; it was checked on Mac at 1.5.25 for this update, and last on Windows at 1.5.22; the five harnesses in this table were last checked in an earlier 3.0.7 update."
+      "coverage": "This update moves the ledger to schema 54; once it has opened a ledger, earlier builds refuse that ledger, so keep a copy of your ConsensFlow home before updating if you may want to go back. It adds projects with no chief to the app: New project asks for a chief, leads, or both, and a project with no chief can add a chief, send a feature back and answer its questions in For you. It adds removal as handover in the ledger and engine, while the app’s Remove for a coordinator stays closed. A first message that a just-opened window’s host turns back unsent no longer holds that recipient’s later messages, on every harness; agy is no longer told after a restart that it stopped in the middle of a turn that had ended. The rest of the handover, changing a lead’s harness, model or effort, the Leads section of Project settings, and a UI list and removal for kept worktree copies are not yet built. Each feature task keeps its worktree and branch until removed. An agy paste that agy has not drawn can still get its Enter at the two-second limit and be lost; a fix is designed. No live LLM harness run was made for this update; live seat checks in feature and task worktrees on real harnesses on Mac are still owed before relying on them in the trial. agy was last checked on Mac at 1.5.25 and on Windows at 1.5.22; the five harnesses in this table were last checked in an earlier 3.0.7 update."
     }
   ],
   "harnesses": [
