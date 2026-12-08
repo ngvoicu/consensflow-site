@@ -648,6 +648,9 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "While you have unsent typing in a window, nothing is pasted or pressed there. If you erase your typing with the mouse, with Ctrl+W followed by an answer to a dialog, or leave a dialog or list ConsensFlow does not recognize with Escape, ConsensFlow cannot tell that your typing is gone: the message waits until you press Ctrl+U in that window. A window that prints faster than ConsensFlow can draw it, or whose page is hidden or busy, gets no new message until it pauses or the app takes its output. A Muse Code window whose screen changes every second gets no message; in a Claude Code or Devin window such a screen holds back only a message that waits on your typing."
                 },
                 {
+                  "text": "Ctrl+U erases only the line the cursor is on in Claude Code, Devin and agy, but ConsensFlow counts it as emptying the whole input box, and its note that a message waits on your typing still says to press Ctrl+U. After a draft of several lines and one Ctrl+U, a message that waited can go in behind the lines still there, and the next Enter sends both. Until this is fixed, check that a draft of several lines is wholly gone after Ctrl+U."
+                },
+                {
                   "text": "A window where you once pressed a key, and where ConsensFlow's own put-back sits in a box no reader reads, holds until you press Enter there. Keys typed between the put-back and the first look that saw it are not seen."
                 },
                 {
@@ -946,6 +949,9 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "While you have unsent typing in a window, nothing is pasted or pressed there. If you erase your typing with the mouse, with Ctrl+W followed by an answer to a dialog, or leave a dialog or list ConsensFlow does not recognize with Escape, ConsensFlow cannot tell that your typing is gone: the message waits until you press Ctrl+U in that window. A window that prints faster than ConsensFlow can draw it, or whose page is hidden or busy, gets no new message until it pauses or the app takes its output. A Muse Code window whose screen changes every second gets no message; in a Claude Code or Devin window such a screen holds back only a message that waits on your typing."
                 },
                 {
+                  "text": "Ctrl+U erases only the line the cursor is on in Claude Code, Devin and agy, but ConsensFlow counts it as emptying the whole input box, and its note that a message waits on your typing still says to press Ctrl+U. After a draft of several lines and one Ctrl+U, a message that waited can go in behind the lines still there, and the next Enter sends both. Until this is fixed, check that a draft of several lines is wholly gone after Ctrl+U."
+                },
+                {
                   "text": "A window where you once pressed a key, and where ConsensFlow's own put-back sits in a box no reader reads, holds until you press Enter there. Keys typed between the put-back and the first look that saw it are not seen."
                 },
                 {
@@ -964,7 +970,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit df4b690c7."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -1595,7 +1601,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit df4b690c7."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -2202,7 +2208,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit df4b690c7."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -2464,6 +2470,9 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                 },
                 {
                   "text": "While you have unsent typing in a window, nothing is pasted or pressed there. If you erase your typing with the mouse, with Ctrl+W followed by an answer to a dialog, or leave a dialog or list ConsensFlow does not recognize with Escape, ConsensFlow cannot tell that your typing is gone: the message waits until you press Ctrl+U in that window. A window that prints faster than ConsensFlow can draw it, or whose page is hidden or busy, gets no new message until it pauses or the app takes its output. A Muse Code window whose screen changes every second gets no message; in a Claude Code or Devin window such a screen holds back only a message that waits on your typing."
+                },
+                {
+                  "text": "Ctrl+U erases only the line the cursor is on in Claude Code, Devin and agy, but ConsensFlow counts it as emptying the whole input box, and its note that a message waits on your typing still says to press Ctrl+U. After a draft of several lines and one Ctrl+U, a message that waited can go in behind the lines still there, and the next Enter sends both. Until this is fixed, check that a draft of several lines is wholly gone after Ctrl+U."
                 },
                 {
                   "text": "A window where you once pressed a key, and where ConsensFlow's own put-back sits in a box no reader reads, holds until you press Enter there. Keys typed between the put-back and the first look that saw it are not seen."
@@ -2761,6 +2770,9 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "While you have unsent typing in a window, nothing is pasted or pressed there. If you erase your typing with the mouse, with Ctrl+W followed by an answer to a dialog, or leave a dialog or list ConsensFlow does not recognize with Escape, ConsensFlow cannot tell that your typing is gone: the message waits until you press Ctrl+U in that window. A window that prints faster than ConsensFlow can draw it, or whose page is hidden or busy, gets no new message until it pauses or the app takes its output. A Muse Code window whose screen changes every second gets no message; in a Claude Code or Devin window such a screen holds back only a message that waits on your typing."
                 },
                 {
+                  "text": "Ctrl+U erases only the line the cursor is on in Claude Code, Devin and agy, but ConsensFlow counts it as emptying the whole input box, and its note that a message waits on your typing still says to press Ctrl+U. After a draft of several lines and one Ctrl+U, a message that waited can go in behind the lines still there, and the next Enter sends both. Until this is fixed, check that a draft of several lines is wholly gone after Ctrl+U."
+                },
+                {
                   "text": "A window where you once pressed a key, and where ConsensFlow's own put-back sits in a box no reader reads, holds until you press Enter there. Keys typed between the put-back and the first look that saw it are not seen."
                 },
                 {
@@ -2782,7 +2794,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit df4b690c7."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -3353,7 +3365,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
                   "text": "No long run was made for this update."
                 },
                 {
-                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit 1c1898067."
+                  "text": "GitHub's hosted Windows machine does not bring up the packaged app's smoke test (its debugging port does not open); on our own Windows machine all 16 checks passed at commit df4b690c7."
                 },
                 {
                   "text": "The board bridge has a finite 16 MiB frame ceiling; a larger board response can still fail to open."
@@ -3366,7 +3378,7 @@ footer{padding:clamp(56px,8vw,96px) 0 56px}
           }
         }
       ],
-      "coverage": "This update moves the ledger to schema 54; once it has opened a ledger, earlier builds refuse that ledger, so keep a copy of your ConsensFlow home before updating if you may want to go back. It adds projects with no chief to the app: New project asks for a chief, leads, or both, and a project with no chief can add a chief, send a feature back and answer its questions in For you. It adds removal as handover in the ledger and engine, while the app’s Remove for a coordinator stays closed. A first message that a just-opened window’s host turns back unsent no longer holds that recipient’s later messages, on every harness; agy is no longer told after a restart that it stopped in the middle of a turn that had ended. The rest of the handover, changing a lead’s harness, model or effort, the Leads section of Project settings, and a UI list and removal for kept worktree copies are not yet built. Each feature task keeps its worktree and branch until removed. An agy paste that agy has not drawn can still get its Enter at the two-second limit and be lost; a fix is designed. No live LLM harness run was made for this update; live seat checks in feature and task worktrees on real harnesses on Mac are still owed before relying on them in the trial. agy was last checked on Mac at 1.5.25 and on Windows at 1.5.22; the five harnesses in this table were last checked in an earlier 3.0.7 update."
+      "coverage": "This update keeps the ledger at schema 54 and adds no migration. Updating from an older build whose ledger is at schema 53 still moves it to schema 54; once it has opened a ledger, earlier builds refuse that ledger, so keep a copy of your ConsensFlow home before updating if you may want to go back. An agy paste that agy has not drawn no longer gets its Enter: the window's host waits up to 5 seconds for agy to draw it, then ConsensFlow pastes it again at agy's next rest, with no key before it, only while the window's screen is as it was and you have pressed no key there; otherwise, and after three pastes with no Enter, the window is held for you rather than sent a blind Enter. The reports of lost agy notes stay open until real use on this update confirms the fix. Removal as handover now moves a coordinator's features, tasks and mail to its inheritor in the ledger, while the app’s Remove for a coordinator stays closed. Changing a lead’s harness, model or effort, the Leads section of Project settings, and a UI list and removal for kept worktree copies are not yet built. Each feature task keeps its worktree and branch until removed. A named answer you decline at the gate stays readable by its recipient. No live LLM harness run was made for this update; live seat checks in feature and task worktrees on real harnesses on Mac are still owed before relying on them in the trial. agy was last checked on Mac at 1.5.25 and on Windows at 1.5.22; the five harnesses in this table were last checked in an earlier 3.0.7 update."
     }
   ],
   "harnesses": [
