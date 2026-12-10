@@ -1,0 +1,466 @@
+{
+  "schema": 1,
+  "tools": {
+    "cf4": {
+      "name": "ConsensFlow 4",
+      "homepage": "https://consensflow.ngvoicu.dev/",
+      "repository": "https://github.com/ngvoicu/consensflow-4"
+    },
+    "orca": {
+      "name": "Orca",
+      "homepage": "https://orca.dev",
+      "repository": "https://github.com/stablyai/orca"
+    },
+    "t3code": {
+      "name": "T3 Code",
+      "homepage": "https://t3.codes",
+      "repository": "https://github.com/pingdotgg/t3code"
+    },
+    "bb": {
+      "name": "bb",
+      "homepage": "https://getbb.app",
+      "repository": "https://github.com/get-bb/bb"
+    },
+    "cmux": {
+      "name": "cmux",
+      "homepage": "https://cmux.com",
+      "repository": "https://github.com/manaflow-ai/cmux"
+    }
+  },
+  "rows": [
+    {
+      "id": "license",
+      "label": "License",
+      "cells": {
+        "cf4": {
+          "value": "MIT",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/LICENSE",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "MIT",
+          "source": "https://github.com/stablyai/orca/blob/main/LICENSE",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "MIT",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/LICENSE",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "MIT",
+          "source": "https://github.com/get-bb/bb/blob/main/LICENSE",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "GPL-3.0-or-later; server software BUSL-1.1",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/LICENSE",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "primary-model",
+      "label": "Primary model",
+      "cells": {
+        "cf4": {
+          "value": "A coordinated team of coding agents on a shared task board",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Agent IDE with parallel worktree workspaces, a coordinator agent, and bots",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "One interface for the coding agents on your machine",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Agentic IDE built around threads you follow, steer, or hand off",
+          "source": "https://github.com/get-bb/bb/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Native macOS terminal with vertical tabs and agent notifications",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "supported-agents",
+      "label": "Supported agents",
+      "cells": {
+        "cf4": {
+          "value": "Claude Code, Codex, Pi, Devin, Muse Code, Antigravity",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Any CLI agent; 30+ listed, including Claude Code, Codex, and Pi",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md#supported-agents",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and ACP agents",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Claude Code, Codex, Pi, OpenCode, Grok Build, Hermes Agent, Antigravity, fx, and ACP agents",
+          "source": "https://github.com/get-bb/bb/blob/main/packages/bb-app/README.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Any agent that runs in a terminal",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "real-terminals",
+      "label": "Real, unmodified terminal UIs",
+      "cells": {
+        "cf4": {
+          "value": "Yes — each agent runs its own interactive terminal UI",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Yes — run any agent as its raw CLI, or in Orca's chat UI",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Agents run in T3 Code's thread interface; shell terminals sit alongside",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/terminal.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Agents run in bb's thread interface",
+          "source": "https://github.com/get-bb/bb/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Yes — Ghostty-based terminal panes",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "task-board",
+      "label": "Task board & roles",
+      "cells": {
+        "cf4": {
+          "value": "Yes — a Chief, optional Counsel and Leads, and role-based teammates share one board",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#workspace--team-model",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "A coordinator agent splits work across worker agents; GitHub and Linear task views",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Threads delegate tasks to child agent threads",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Optional Tasks plugin: a Linear-style tracker for delegating work to agents",
+          "source": "https://github.com/get-bb/bb/blob/main/plugins/tasks/README.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Runs Claude Code's own teammate mode in native splits",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "worktrees",
+      "label": "Project folder & worktrees",
+      "cells": {
+        "cf4": {
+          "value": "One shared project folder; ConsensFlow creates no worktrees and orders overlapping work with task dependencies",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "An isolated git worktree per workspace",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Optional git worktree per thread",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Your checkout, or a managed git worktree per thread",
+          "source": "https://github.com/get-bb/bb/blob/main/docs/worktrees.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Workspaces open any directory; the sidebar shows each one's git branch",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "remote-machines",
+      "label": "Remote machines",
+      "cells": {
+        "cf4": {
+          "value": "Yes — macOS, Linux, or Windows hosts over SSH, with no inbound ports",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Yes — SSH hosts, Remote Orca Servers, or a cloud VM per worktree",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Yes — SSH, LAN, Tailscale, or T3 Connect",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Yes — enrolled machines run a bb host daemon",
+          "source": "https://github.com/get-bb/bb/blob/main/docs/multiple-devices.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Yes — cmux ssh opens a workspace on a remote machine",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "desktop-os",
+      "label": "Desktop OS",
+      "cells": {
+        "cf4": {
+          "value": "macOS, Windows (Linux headless host)",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#requirements--downloads",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "macOS, Windows, and Linux",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md#install",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "macOS, Windows, and Linux, plus a web app",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/README.md#install",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "macOS on Apple Silicon; Windows and Linux builds in alpha",
+          "source": "https://github.com/get-bb/bb/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "macOS",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "phone-control",
+      "label": "Control from a phone",
+      "cells": {
+        "cf4": {
+          "value": "No",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Yes — companion app for alerts and replies",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Yes — approve steps and reply from a phone app",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Yes — a phone client for a bb server",
+          "source": "https://github.com/get-bb/bb/blob/main/docs/platform-support.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Beta phone and tablet app, per its privacy policy",
+          "source": "https://cmux.com/privacy-policy",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "embedded-browser",
+      "label": "Embedded browser",
+      "cells": {
+        "cf4": {
+          "value": "No",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Yes — built-in browser with Design Mode",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Yes — built-in preview browser beside each thread",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/browser.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Optional browser-automation plugin, off by default",
+          "source": "https://github.com/get-bb/bb/blob/main/plugins/browser-automation/README.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Yes — in-app browser with a scriptable API",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "diff-review",
+      "label": "Built-in diff review",
+      "cells": {
+        "cf4": {
+          "value": "No",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Yes — notes on changed lines go back to the agent",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Yes — Diff pane with inline review comments",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/diffs.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Yes — Diff tab from the bundled Git plugin",
+          "source": "https://github.com/get-bb/bb/blob/main/plugins/git/README.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Not listed in its README",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "signed-releases",
+      "label": "Signed releases",
+      "cells": {
+        "cf4": {
+          "value": "Notarized macOS builds; Ed25519-signed updates and host archives",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/docs/CODE_SIGNING_POLICY.md",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Windows builds signed through SignPath Foundation",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md#signed-builds",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Release workflow signs macOS and Windows builds",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/.github/workflows/release-desktop.yml",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Signed and notarized macOS app",
+          "source": "https://github.com/get-bb/bb/blob/main/docs/bb-release-process.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "macOS app from an identified developer; Sparkle auto-updates",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "telemetry",
+      "label": "App telemetry",
+      "cells": {
+        "cf4": {
+          "value": "None",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/docs/PRIVACY.md",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Product-usage telemetry, with an opt-out",
+          "source": "https://orca.dev/docs/telemetry",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Product usage events, with an opt-out",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/telemetry.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Anonymous usage telemetry, with an opt-out",
+          "source": "https://github.com/get-bb/bb/blob/main/README.md#telemetry",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Crash reports and product analytics, per its privacy policy",
+          "source": "https://cmux.com/privacy-policy",
+          "checked": "2026-12-10"
+        }
+      }
+    },
+    {
+      "id": "price",
+      "label": "Price",
+      "cells": {
+        "cf4": {
+          "value": "Free and open source; no account",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/docs/PRIVACY.md",
+          "checked": "2026-12-10"
+        },
+        "orca": {
+          "value": "Free and open source",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md#license",
+          "checked": "2026-12-10"
+        },
+        "t3code": {
+          "value": "Free and open source",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "bb": {
+          "value": "Open source; runs locally from the desktop app or npx",
+          "source": "https://github.com/get-bb/bb/blob/main/README.md",
+          "checked": "2026-12-10"
+        },
+        "cmux": {
+          "value": "Free, GPL-licensed app; production use of its server software needs a commercial license",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md#license",
+          "checked": "2026-12-10"
+        }
+      }
+    }
+  ]
+}

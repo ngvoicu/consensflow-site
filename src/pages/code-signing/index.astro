@@ -1,0 +1,59 @@
+---
+import { RELEASES_URL } from "../../core/product-agents.ts";
+import { renderPinnedMarkdown } from "../../core/render-pin-md.ts";
+import { parseRelease, RELEASE_REPO_URL } from "../../core/release-schema.ts";
+import codeSigningMarkdown from "../../data/code-signing.pin.md?raw";
+import releaseJson from "../../data/release.json";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const title = "Code signing — ConsensFlow 4";
+const description =
+  "How ConsensFlow 4 releases are signed: Apple notarization on macOS, Ed25519 release signatures, and the current Windows Authenticode status.";
+
+const release = parseRelease(releaseJson);
+const sourceUrl = `${RELEASE_REPO_URL}/blob/${release.tag}/docs/CODE_SIGNING_POLICY.md`;
+const policyHtml = renderPinnedMarkdown(codeSigningMarkdown);
+const windowsSigned = release.windowsSigned;
+---
+
+<BaseLayout path="/code-signing/" title={title} description={description}>
+  <div class="site-wrap band-tight">
+    <div class="stack-lg">
+      <p class="meta">
+        Published from{" "}
+        <a href={sourceUrl}><code>docs/CODE_SIGNING_POLICY.md</code> at <span data-release>{release.tag}</span></a>{" "}
+        in the ConsensFlow 4 repository.
+      </p>
+
+      <div class="surface prose" role="note" aria-label="Signing status of the current downloads">
+        <ul>
+          <li>
+            <strong>macOS:</strong> releases are signed with an Apple Developer ID and notarized by Apple.{" "}
+            <span class="pill pill-ok">Signed</span>
+          </li>
+          {
+            windowsSigned ? (
+              <li>
+                <strong>Windows:</strong> the setup and portable <code>.exe</code> downloads are Authenticode-signed.{" "}
+                <span class="pill pill-ok">Signed</span>
+              </li>
+            ) : (
+              <li>
+                <strong>Windows:</strong> the current <code>.exe</code> downloads are{" "}
+                <strong>not Authenticode-signed yet</strong>. The native installers verify ConsensFlow's Ed25519
+                release signatures instead. <span class="pill pill-amber">Unsigned</span>
+              </li>
+            )
+          }
+          <li>
+            <strong>Portable Windows builds</strong> are manual downloads from{" "}
+            <a href={RELEASES_URL}>GitHub Releases</a> only: <code>install.ps1</code> refuses them until their checksums
+            are Ed25519-signed.
+          </li>
+        </ul>
+      </div>
+
+      <article class="prose" set:html={policyHtml} />
+    </div>
+  </div>
+</BaseLayout>

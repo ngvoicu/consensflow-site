@@ -1,0 +1,46 @@
+---
+import { renderPinnedMarkdown } from "../../core/render-pin-md.ts";
+import { parseRelease, RELEASE_REPO_URL } from "../../core/release-schema.ts";
+import privacyMarkdown from "../../data/privacy.pin.md?raw";
+import releaseJson from "../../data/release.json";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const title = "Privacy — ConsensFlow 4";
+const description =
+  "The ConsensFlow 4 privacy policy: zero app telemetry, local-first storage, and user-directed network use, plus how this website counts visits.";
+
+const release = parseRelease(releaseJson);
+const sourceUrl = `${RELEASE_REPO_URL}/blob/${release.tag}/docs/PRIVACY.md`;
+const policyHtml = renderPinnedMarkdown(privacyMarkdown);
+---
+
+<BaseLayout path="/privacy/" title={title} description={description}>
+  <div class="site-wrap band-tight">
+    <div class="stack-lg">
+      <p class="meta">
+        Published from <a href={sourceUrl}><code>docs/PRIVACY.md</code> at <span data-release>{release.tag}</span></a>{" "}
+        in the ConsensFlow 4 repository.
+      </p>
+
+      <article class="prose" set:html={policyHtml} />
+
+      <section class="prose" aria-labelledby="this-website">
+        <h2 id="this-website">This website</h2>
+        <p>
+          <code>consensflow.ngvoicu.dev</code> uses{" "}
+          <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to count aggregate page
+          metrics such as page views, referrers, and load times. It is cookie-free: the site sets no advertising
+          cookies, does no cross-site tracking, and has no user accounts or forms.
+        </p>
+        <p>
+          The site is served through Cloudflare, which processes the connection data needed to deliver each page.
+          Download links lead to GitHub Releases, where GitHub's own privacy statement applies.
+        </p>
+        <p>
+          This is separate from the ConsensFlow 4 desktop app, which collects zero telemetry, as the policy above
+          describes.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>

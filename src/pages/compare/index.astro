@@ -1,0 +1,136 @@
+---
+import {
+  COMPARE_DATA_URL,
+  COMPARE_TOOL_KEYS,
+  lastChecked,
+  parseCompare,
+  type CompareToolKey,
+} from "../../core/compare-schema.ts";
+import { parseRelease } from "../../core/release-schema.ts";
+import compareJson from "../../data/compare.json";
+import releaseJson from "../../data/release.json";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const title = "Compare — ConsensFlow 4";
+const description =
+  "How ConsensFlow 4 compares with Orca, T3 Code, bb, and cmux on terminals, task boards, worktrees, remote machines, and platforms, with sources.";
+
+const compare = parseCompare(compareJson);
+const release = parseRelease(releaseJson);
+const checked = lastChecked(compare);
+const checkedLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(
+  new Date(`${checked}T00:00:00Z`),
+);
+
+/** One fair paragraph per alternative: what it does better, from its own README, docs, or site. */
+const alternatives: readonly { key: Exclude<CompareToolKey, "cf4">; text: string }[] = [
+  {
+    key: "orca",
+    text: "Choose Orca if you want every agent isolated in its own git worktree, diff review with notes on changed lines, a built-in browser, bots you can ask from Slack, Linear, or GitHub, and desktop builds for Linux as well as macOS and Windows.",
+  },
+  {
+    key: "t3code",
+    text: "Choose T3 Code if you prefer one fast chat-style interface to terminal panes, want to change models in the middle of a thread, approve the next step from your phone, and review diffs, commit, and push from the same window.",
+  },
+  {
+    key: "bb",
+    text: "Choose bb if you want a programmable agent workspace you can drive from a desktop app, web app, CLI, or HTTP API, extend with plugins such as a Linear-style task tracker, and run in a managed git worktree per thread.",
+  },
+  {
+    key: "cmux",
+    text: "Choose cmux if you want a fast, native macOS terminal for many parallel agent sessions without a coordinator: notification rings when an agent waits, vertical tabs with each workspace's git branch and ports, an in-app browser, and SSH workspaces, as primitives you shape into your own workflow.",
+  },
+];
+
+const cf4Class = (key: CompareToolKey): string | undefined => (key === "cf4" ? "is-cf4" : undefined);
+---
+
+<BaseLayout path="/compare/" title={title} description={description}>
+  <div class="site-wrap band-tight">
+    <div class="stack-lg">
+      <header class="stack">
+        <h1 class="page-title">How ConsensFlow 4 compares</h1>
+        <p class="lede">
+          ConsensFlow 4 runs a coordinated team of coding agents, each in its own real terminal, around a shared task
+          board. Here is how it compares with four other open-source tools for working with coding agents, including
+          where they go further.
+        </p>
+      </header>
+
+      <div class="table-wrap" role="region" aria-labelledby="compare-caption" tabindex="0">
+        <table class="data-table">
+          <caption id="compare-caption">
+            ConsensFlow 4, Orca, T3 Code, bb, and cmux, compared from each project's own README, docs, or site. Every
+            cell links to its source.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Feature</th>
+              {
+                COMPARE_TOOL_KEYS.map((key) => (
+                  <th scope="col" class={cf4Class(key)}>
+                    <a href={compare.tools[key].homepage}>{compare.tools[key].name}</a>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              compare.rows.map((row) => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  {COMPARE_TOOL_KEYS.map((key) => (
+                    <td class={cf4Class(key)}>
+                      {row.cells[key].value}{" "}
+                      <a
+                        class="meta"
+                        href={row.cells[key].source}
+                        aria-label={`Source for ${compare.tools[key].name}, ${row.label} (checked ${row.cells[key].checked})`}
+                      >
+                        [source]
+                      </a>
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      {
+        !release.windowsSigned && (
+          <p class="meta">
+            ConsensFlow 4's Windows <code>.exe</code> downloads are not Authenticode-signed yet; see{" "}
+            <a href="/code-signing/">Code signing</a>.
+          </p>
+        )
+      }
+
+      <section class="stack" aria-labelledby="choose-instead">
+        <h2 class="section-title" id="choose-instead">When to choose them instead</h2>
+        <p class="section-intro">
+          Each tool makes different trade-offs. These are the cases where another tool is the better fit.
+        </p>
+        <ul class="split">
+          {
+            alternatives.map((item) => (
+              <li class="surface stack-sm">
+                <h3 class="item-title">
+                  <a href={compare.tools[item.key].homepage}>{compare.tools[item.key].name}</a>
+                </h3>
+                <p>{item.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <p class="meta">
+        Last checked <time datetime={checked}>{checkedLabel}</time>. Spot something outdated?{" "}
+        <a href={COMPARE_DATA_URL}>Open a pull request to update <code>src/data/compare.json</code>.</a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>

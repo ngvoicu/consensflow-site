@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const pages: readonly { label: string; href: string }[] = [
+  { label: "Home", href: "/" },
+  { label: "Compare", href: "/compare/" },
+  { label: "Code signing", href: "/code-signing/" },
+  { label: "Privacy", href: "/privacy/" },
+];
+---
+
+<BaseLayout
+  path="/404.html"
+  title="Page not found — ConsensFlow 4"
+  description="The page you asked for is not on consensflow.ngvoicu.dev. Choose one of the four pages below."
+  noindex
+  includeGraph={false}
+>
+  <section class="site-wrap band" aria-labelledby="not-found-heading">
+    <div class="stack">
+      <h1 class="page-title" id="not-found-heading">Page not found</h1>
+      <p class="lede">
+        There is nothing at this address. Older pages of this site have been retired, and everything about
+        ConsensFlow 4 now lives on these four pages.
+      </p>
+      <nav aria-label="Site pages">
+        <ul class="cluster">
+          {
+            pages.map((page, index) => (
+              <li>
+                <a class={index === 0 ? "btn btn-primary" : "btn btn-secondary"} href={page.href}>
+                  {page.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
