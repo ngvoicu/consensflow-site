@@ -1,27 +1,368 @@
 ---
-// A placeholder for `/` until WEB-06 builds the page (SPEC §6.1). No inline script or style.
-import { canonicalUrl, PRODUCT_NAME } from "../core/product-agents.ts";
+import CompanionStrip from "../components/CompanionStrip.astro";
+import InstallBlock from "../components/InstallBlock.astro";
+import Relay from "../components/Relay.astro";
+import Screen from "../components/Screen.astro";
+import WorkspaceToggle from "../components/WorkspaceToggle.astro";
+import RealTerminals from "../components/schematics/RealTerminals.astro";
+import WhoTalksToWhom from "../components/schematics/WhoTalksToWhom.astro";
+import { PRODUCT_NAME, REPOSITORY_URL } from "../core/product-agents.ts";
+import { parseRelease } from "../core/release-schema.ts";
+import releaseJson from "../data/release.json";
+import storeJson from "../data/store.json";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/home.css";
 
-const title = PRODUCT_NAME;
-const description = "ConsensFlow 4 orchestrates a team of coding agents, each inside its own real terminal.";
+const title = `${PRODUCT_NAME} — Coding agent teams in real terminals`;
+const description =
+  "Orchestrate Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity inside their own interactive terminals behind a shared task board. macOS and Windows.";
+
+const release = parseRelease(releaseJson);
+const storeRecord: { status: string; url?: string } = storeJson;
+const storeLive = storeRecord.status === "live";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl("/")} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  </head>
-  <body>
-    <main>
-      <h1>{PRODUCT_NAME}</h1>
-      <p>Orchestrate a team of coding agents inside their real terminals.</p>
-    </main>
-  </body>
-</html>
+<BaseLayout path="/" title={title} description={description}>
+  {/* Band 1: Hero */}
+  <section class="band-hero" aria-labelledby="hero-heading">
+    <div class="site-wrap">
+      <div class="hero-header">
+        <h1 class="display" id="hero-heading">Orchestrate a team of coding agents inside their real terminals.</h1>
+        <p class="lede">
+          Coordinate <strong>Claude Code</strong>, <strong>Codex</strong>, <strong>Pi</strong>, <strong>Devin</strong>,{" "}
+          <strong>Muse Code</strong>, and <strong>Antigravity</strong> (<code>agy</code>) through a shared task board —
+          each running in its own unmodified interactive terminal UI with your existing logins and setup.
+        </p>
+
+        <ul class="harness-strip" aria-label="Supported coding agent harnesses">
+          <li class="harness-item">
+            <img
+              class="harness-icon"
+              src="/harness-icons/claude-code.svg"
+              alt=""
+              width="19"
+              height="19"
+              decoding="async"
+            />
+            <span>Claude Code</span>
+          </li>
+          <li class="harness-item">
+            <img
+              class="harness-icon harness-icon-tile"
+              src="/harness-icons/codex.png"
+              alt=""
+              width="19"
+              height="19"
+              decoding="async"
+            />
+            <span>Codex</span>
+          </li>
+          <li class="harness-item">
+            <img class="harness-icon" src="/harness-icons/pi.svg" alt="" width="19" height="19" decoding="async" />
+            <span>Pi</span>
+          </li>
+          <li class="harness-item">
+            <picture>
+              <source srcset="/harness-icons/devin-on-light.svg" media="(prefers-color-scheme: light)" />
+              <img
+                class="harness-icon harness-icon-tile"
+                src="/harness-icons/devin-on-dark.svg"
+                alt=""
+                width="19"
+                height="19"
+                decoding="async"
+              />
+            </picture>
+            <span>Devin</span>
+          </li>
+          <li class="harness-item">
+            <img
+              class="harness-icon"
+              src="/harness-icons/muse-code.svg"
+              alt=""
+              width="19"
+              height="19"
+              decoding="async"
+            />
+            <span>Muse Code</span>
+          </li>
+          <li class="harness-item">
+            <img
+              class="harness-icon"
+              src="/harness-icons/antigravity.svg"
+              alt=""
+              width="19"
+              height="19"
+              decoding="async"
+            />
+            <span>Antigravity <span class="harness-alias">agy</span></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-install">
+        <InstallBlock release={release} storeLive={storeLive} storeUrl={storeRecord.url} />
+      </div>
+
+      <div class="hero-screen">
+        <Screen
+          slot="hero-team"
+          ratio="16/10"
+          priority={true}
+          alt="ConsensFlow 4 workspace showing the Chief pane, the shared task board, and multiple coding agent CLIs running inside their own terminals."
+          summary="Main multi-harness desktop workspace: Chief thread, shared task board, and live unmodified terminal panes side by side."
+        />
+      </div>
+    </div>
+  </section>
+
+  {/* Band 2: Pure-CSS workspace toggle */}
+  <section class="band band-ruled" id="workspace" aria-labelledby="workspace-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="workspace-heading">Open only the columns you want in front of you</h2>
+      <p class="section-intro">
+        Start compact while planning with the Chief, pull live terminals alongside the board when watching work run, or
+        bring read-only Counsel advisors into view beside both.
+      </p>
+      <WorkspaceToggle />
+    </div>
+  </section>
+
+  {/* Band 3: Why real terminals */}
+  <section class="band band-ruled" id="real-terminals" aria-labelledby="real-terminals-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="real-terminals-heading">Keep every harness&rsquo;s real terminal</h2>
+      <p class="section-intro">
+        Most multi-agent setups force a trade between keeping the CLI you already know and giving agents real structure.
+        ConsensFlow 4 leaves every terminal interface intact and puts coordination beside it.
+      </p>
+
+      <ul class="contrast-row">
+        <li class="contrast-col">
+          <h3 class="item-title">Terminal multiplexers</h3>
+          <p>
+            Real TUIs across split panes, with no team roles, shared task board, or structured handoffs. Keeping agents
+            aligned stays manual.
+          </p>
+        </li>
+        <li class="contrast-col">
+          <h3 class="item-title">Wrapper and chat orchestrators</h3>
+          <p>
+            Structured task coordination, but each harness&rsquo;s interface is replaced or narrowed behind a separate
+            chat feed when native features move ahead.
+          </p>
+        </li>
+        <li class="contrast-col contrast-col-featured">
+          <h3 class="item-title">{PRODUCT_NAME}</h3>
+          <p>
+            A coordinated team <strong>and</strong> each harness&rsquo;s own terminal UI — slash commands, settings,
+            extensions, and logins work the way their authors shipped them.
+          </p>
+        </li>
+      </ul>
+
+      <RealTerminals
+        caption="Terminal multiplexers preserve native UIs without coordination; wrappers add coordination by replacing the terminal. ConsensFlow 4 keeps both."
+      />
+    </div>
+  </section>
+
+  {/* Band 4: Board-to-Terminal Relay */}
+  <section class="band band-ruled" id="how-it-works" aria-labelledby="relay-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="relay-heading">Follow one task from prompt to finish</h2>
+      <p class="section-intro">
+        Every request travels through the same six lanes: <strong>Backlog</strong>, <strong>Queued</strong>,{" "}
+        <strong>Working</strong>, <strong>Waiting</strong>, <strong>Done</strong>, and <strong>Finished</strong>.
+      </p>
+      <Relay />
+    </div>
+  </section>
+
+  {/* Band 5: Roles in plain English */}
+  <section class="band band-ruled" id="roles" aria-labelledby="roles-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="roles-heading">Roles with plain boundaries</h2>
+      <p class="section-intro">
+        Mix harnesses and models across the workspace so each role does one clear job without talking past you or each
+        other.
+      </p>
+
+      <dl class="role-list">
+        <div class="role-row">
+          <dt class="role-name">Chief</dt>
+          <dd class="role-count">Always 1</dd>
+          <dd>
+            Your main workspace coordinator. Turns goals into tasks, reviews reports, and replies to you — with an
+            optional <em>own hands</em> setting when direct edits are faster.
+          </dd>
+        </div>
+
+        <div class="role-row">
+          <dt class="role-name">Counsel</dt>
+          <dd class="role-count">0–2</dd>
+          <dd>
+            Read-only private advisors for second opinions and reviews. Sibling Counsels stay isolated from each other,
+            and any message a Counsel drafts for the Chief waits for your approval first.
+          </dd>
+        </div>
+
+        <div class="role-row">
+          <dt class="role-name">Leads</dt>
+          <dd class="role-count">0–5</dd>
+          <dd>
+            Feature coordinators that track larger streams of work and guide assigned teammates without bypassing the
+            Chief.
+          </dd>
+        </div>
+
+        <div class="role-row">
+          <dt class="role-name">8 taking roles</dt>
+          <dd class="role-count tabular">1×–5× each</dd>
+          <dd>
+            Worker, frontend designer, architect, researcher, advisor, reviewer, tester, and integrator. Each role and
+            tier can run 1×–5× teammates at once.
+          </dd>
+        </div>
+
+        <div class="role-row">
+          <dt class="role-name">Image designer</dt>
+          <dd class="role-count">0–1</dd>
+          <dd>Dedicated visual asset role invoked when a task calls for generating or editing images.</dd>
+        </div>
+      </dl>
+
+      <p class="roles-backup">
+        Give a role an optional backup on another harness or model to take over when its primary can&rsquo;t continue.
+      </p>
+
+      <WhoTalksToWhom
+        caption="You talk directly to the Chief and privately to each Counsel advisor. Draft messages from Counsel wait at your approval gate before reaching the Chief."
+      />
+    </div>
+  </section>
+
+  {/* Band 6: Capability rows */}
+  <section class="band band-ruled" id="capabilities" aria-labelledby="capabilities-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="capabilities-heading">Built for direct, everyday engineering work</h2>
+
+      <div class="capability-list">
+        <article class="capability-row">
+          <div class="capability-copy">
+            <h3>Direct edits, ordered by task dependencies</h3>
+            <p>
+              ConsensFlow itself runs zero git commands and creates no worktrees; teammates work directly in your
+              project, and overlapping work is ordered through task dependencies.
+            </p>
+          </div>
+          <div class="capability-media">
+            <Screen
+              slot="board-dependencies"
+              ratio="16/10"
+              alt="Task board displaying queued and active tasks linked by dependency ordering."
+              summary="Shared task board with queued work ordered through explicit task dependencies inside one project folder."
+            />
+          </div>
+        </article>
+
+        <article class="capability-row capability-row-reverse">
+          <div class="capability-copy">
+            <h3>Built-in Specs and cross-harness History</h3>
+            <p>
+              Read project specifications right beside the board and search prior conversations across every connected
+              harness inside one unified History view.
+            </p>
+          </div>
+          <div class="capability-media">
+            <Screen
+              slot="specs-history"
+              ratio="16/10"
+              alt="Built-in specifications reader and cross-harness conversation history inside ConsensFlow 4."
+              summary="Integrated Specs viewer beside unified cross-harness session History."
+            />
+          </div>
+        </article>
+
+        <article class="capability-row">
+          <div class="capability-copy">
+            <h3>Zero-port SSH Remote Machines</h3>
+            <p>
+              Point the desktop app at a macOS, Windows, or headless Linux host over SSH — keeping terminals running on
+              the remote machine with no inbound ports opened.
+            </p>
+          </div>
+          <div class="capability-media">
+            <Screen
+              slot="remote-machines"
+              ratio="16/10"
+              alt="Remote Machines panel showing an SSH-connected workspace host."
+              summary="Remote Machines workspace connected over SSH without opening inbound network ports."
+            />
+          </div>
+        </article>
+
+        <article class="capability-row capability-row-reverse">
+          <div class="capability-copy">
+            <h3>Switch a member&rsquo;s harness or model and resume</h3>
+            <p>
+              Move any active seat onto a different configured harness or model and pick back up in the same task
+              conversation instead of resetting the thread.
+            </p>
+          </div>
+          <div class="capability-media">
+            <Screen
+              slot="switch-harness"
+              ratio="16/10"
+              alt="Team member controls switching harness and model selection before resuming a conversation."
+              summary="In-place harness and model switch keeping the member's task thread ready to resume."
+            />
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {/* Band 7: Before you start */}
+  <section class="band band-ruled" id="before-you-start" aria-labelledby="before-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="before-heading">Before you start</h2>
+      <div class="prereq-grid">
+        <div class="prereq-item">
+          <h3 class="item-title">System requirements</h3>
+          <p>
+            macOS 11.0+ (Apple Silicon and Intel), or Windows 10 build 19041+ / 11 (x64), with at least one supported
+            harness CLI installed. Linux is supported as a headless remote host only.
+          </p>
+        </div>
+
+        <div class="prereq-item">
+          <h3 class="item-title">Permissions and safety</h3>
+          <p>
+            Team members launch unattended with full permissions and inherit each harness&rsquo;s tools and MCP servers.
+            Use version control, and run untrusted repos on an isolated host over SSH.
+          </p>
+        </div>
+
+        <div class="prereq-item">
+          <h3 class="item-title">Privacy and analytics</h3>
+          <p>
+            The app sends zero telemetry — see the <a href="/privacy/">privacy policy</a> for local-first storage and
+            network details. This website uses Cloudflare Web Analytics (cookie-free, aggregate).
+          </p>
+        </div>
+
+        <div class="prereq-item">
+          <h3 class="item-title">License</h3>
+          <p>
+            Released under the <a href={`${REPOSITORY_URL}/blob/main/LICENSE`}>MIT License</a>. Source code is hosted on{" "}
+            <a href={REPOSITORY_URL}>GitHub</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Band 8: Companion strip */}
+  <CompanionStrip />
+</BaseLayout>

@@ -7,5 +7,9 @@ export default defineConfig({
   output: "static",
   trailingSlash: "always",
   build: { format: "directory", inlineStylesheets: "never" },
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // Keep small hoisted scripts and assets external so strict CSP (`script-src 'self'`) never blocks them.
+    build: { assetsInlineLimit: 0 },
+  },
 });

@@ -1,0 +1,205 @@
+---
+import { type Download, type Release } from "../core/release-schema.ts";
+
+export interface Props {
+  release: Release;
+  storeLive?: boolean;
+  storeUrl?: string;
+}
+
+const { release, storeLive = false, storeUrl } = Astro.props;
+
+const unixCommand = "curl -fsSL https://consensflow.ngvoicu.dev/install.sh | sh";
+const windowsCommand = "irm https://consensflow.ngvoicu.dev/install.ps1 | iex";
+
+function formatMegabytes(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+const macDownloads: readonly { label: string; item: Download }[] = [
+  { label: "Apple Silicon (.dmg)", item: release.downloads.macosArm64Dmg },
+  { label: "Intel (.dmg)", item: release.downloads.macosX64Dmg },
+];
+
+const windowsDownloads: readonly { label: string; item: Download }[] = [
+  { label: "Setup (.exe)", item: release.downloads.windowsX64Setup },
+  { label: "Portable (.exe)", item: release.downloads.windowsX64PortableExe },
+  { label: "Portable (.zip)", item: release.downloads.windowsX64PortableZip },
+];
+
+const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current release";
+---
+
+<section class="install" id="install" aria-label="Install ConsensFlow 4" data-install>
+  <div class="install-box">
+    <div class="install-tabs" role="tablist" aria-label="Operating system" hidden data-install-tablist data-md-skip>
+      <button
+        type="button"
+        id="install-tab-unix"
+        class="install-tab"
+        role="tab"
+        aria-selected="true"
+        data-install-tab="unix"
+      >
+        macOS &amp; Linux
+      </button>
+      <button
+        type="button"
+        id="install-tab-windows"
+        class="install-tab"
+        role="tab"
+        aria-selected="false"
+        tabindex="-1"
+        data-install-tab="windows"
+      >
+        Windows
+      </button>
+    </div>
+
+    <div class="install-panels">
+      <div
+        id="install-panel-unix"
+        class="install-panel"
+        role="tabpanel"
+        aria-labelledby="install-tab-unix"
+        data-install-panel="unix"
+      >
+        <div class="install-panel-inner">
+          <p class="install-panel-label">macOS &amp; Linux</p>
+          <div class="cmd-block">
+            <code data-install-code="unix">{unixCommand}</code>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm copy"
+              hidden
+              data-copy-target="unix"
+              data-copy-label="macOS and Linux install command"
+              data-md-skip
+            >
+              Copy
+            </button>
+          </div>
+          <p class="install-panel-note">
+            Installs the desktop app on macOS {release.minimumSystem.macos}+ or the headless remote host on Linux.
+          </p>
+        </div>
+      </div>
+
+      <div
+        id="install-panel-windows"
+        class="install-panel"
+        role="tabpanel"
+        aria-labelledby="install-tab-windows"
+        data-install-panel="windows"
+      >
+        <div class="install-panel-inner">
+          <p class="install-panel-label">Windows (PowerShell)</p>
+          <div class="cmd-block">
+            <code data-install-code="windows">{windowsCommand}</code>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm copy"
+              hidden
+              data-copy-target="windows"
+              data-copy-label="Windows PowerShell install command"
+              data-md-skip
+            >
+              Copy
+            </button>
+          </div>
+          <p class="install-panel-note">
+            Per-user installer for Windows 10 (build 19041+) and Windows 11 (x64).
+            {!release.windowsSigned && (
+              <>
+                {" "}
+                Verified with ConsensFlow 4&rsquo;s Ed25519 signature; the executable is currently unsigned (
+                <a href="/code-signing/">code signing details</a>).
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <p class="sr-only" role="status" aria-live="polite" data-install-status data-md-skip></p>
+  </div>
+
+  <p class="install-verify meta">
+    Both commands verify ConsensFlow 4&rsquo;s Ed25519 release signature and checksums before installing.
+  </p>
+
+  <div class="install-downloads" data-release>
+    <div class="install-downloads-head">
+      <span class="install-downloads-title">Direct downloads</span>
+      <span class="pill tabular" data-release>{channelNote} · {release.tag}</span>
+      <a class="install-all-link" href={release.releaseUrl}>All assets on GitHub</a>
+    </div>
+
+    <dl class="download-groups">
+      <div class="download-group">
+        <dt>macOS <span class="download-qualifier">signed &amp; notarized</span></dt>
+        <dd>
+          <ul class="download-list">
+            {
+              macDownloads.map(({ label, item }) => (
+                <li>
+                  <a href={item.url}>{label}</a>
+                  <span class="download-size tabular">{formatMegabytes(item.size)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+
+      <div class="download-group">
+        <dt>
+          Windows x64
+          {
+            !release.windowsSigned && (
+              <a class="pill pill-amber download-unsigned" href="/code-signing/">
+                unsigned
+              </a>
+            )
+          }
+        </dt>
+        <dd>
+          <ul class="download-list">
+            {
+              windowsDownloads.map(({ label, item }) => (
+                <li>
+                  <a href={item.url}>
+                    {label}
+                    {!release.windowsSigned && item.filename.endsWith(".exe") ? " (unsigned)" : ""}
+                  </a>
+                  <span class="download-size tabular">{formatMegabytes(item.size)}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+    </dl>
+
+    {
+      !release.windowsSigned && (
+        <p class="download-footnote meta">
+          Windows setup and portable executables are not Authenticode-signed yet. See{" "}
+          <a href="/code-signing/">Code signing</a> to verify SHA-256 checksums and track signing status.
+        </p>
+      )
+    }
+
+    {
+      storeLive && storeUrl && (
+        <p class="download-store">
+          <a class="btn btn-secondary btn-sm" href={storeUrl}>
+            Get it from Microsoft Store
+          </a>
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<script src="../scripts/install-tabs.ts"></script>

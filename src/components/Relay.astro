@@ -1,0 +1,158 @@
+---
+/**
+ * Board-to-Terminal Relay — the home page's single focal animation.
+ * Without JS or under `prefers-reduced-motion: reduce`, displays the static lane strip
+ * and complete 6-step ordered list with zero hidden content or dead controls.
+ */
+const lanes = [
+  { id: "backlog", label: "Backlog" },
+  { id: "queued", label: "Queued" },
+  { id: "working", label: "Working" },
+  { id: "waiting", label: "Waiting" },
+  { id: "done", label: "Done" },
+  { id: "finished", label: "Finished" },
+] as const;
+
+const steps = [
+  {
+    num: 1,
+    lane: "Backlog",
+    state: "backlog",
+    actor: "Chief",
+    title: "You ask the Chief",
+    body: "Describe the goal once in plain English inside the Chief's own terminal.",
+    line: "Goal received: fix cache key lookup before tagging.",
+    caption: "Step 1 of 6, Backlog: You ask the Chief. Goal received in the Chief's terminal.",
+  },
+  {
+    num: 2,
+    lane: "Queued",
+    state: "queued",
+    actor: "Board",
+    title: "The Chief adds a task",
+    body: "The Chief writes a focused brief with role, tier, and any task dependencies.",
+    line: "T-4 queued for worker — waiting for an open terminal slot.",
+    caption: "Step 2 of 6, Queued: The Chief adds task T-4 to the shared board.",
+  },
+  {
+    num: 3,
+    lane: "Working",
+    state: "working",
+    actor: "worker terminal",
+    title: "The Board hands it to a terminal",
+    body: "The board assigns the task and launches an available teammate inside its real terminal UI.",
+    line: "T-4 claimed in worker terminal — reading lookup module.",
+    caption: "Step 3 of 6, Working: The Board hands task T-4 to an available worker terminal.",
+  },
+  {
+    num: 4,
+    lane: "Waiting",
+    state: "waiting",
+    actor: "worker terminal",
+    title: "The terminal works, asks, reports",
+    body: "It works directly in your folder; a question moves the task to Waiting until an answer arrives, then it reports back.",
+    line: "Question sent to Chief on empty key handling — answered, finishing report.",
+    caption: "Step 4 of 6, Waiting: The terminal works, pauses in Waiting for a question, and reports back.",
+  },
+  {
+    num: 5,
+    lane: "Done",
+    state: "done",
+    actor: "Chief",
+    title: "The Chief reviews",
+    body: "The Chief checks the reported result in place and either asks for a follow-up in the same terminal or accepts it.",
+    line: "Reviewing T-4 summary and verified test output from worker.",
+    caption: "Step 5 of 6, Done: The Chief reviews the finished report for task T-4.",
+  },
+  {
+    num: 6,
+    lane: "Finished",
+    state: "finished",
+    actor: "Board",
+    title: "Finished",
+    body: "The accepted task closes into Finished with its notes and transcript kept for later lookup.",
+    line: "T-4 finished and archived on the board.",
+    caption: "Step 6 of 6, Finished: Task T-4 is accepted and marked Finished.",
+  },
+] as const;
+---
+
+<div class="relay" data-relay data-step="6">
+  <div class="relay-stage">
+    <div class="relay-board" aria-hidden="true" data-md-skip>
+    <div class="relay-lanes">
+      {
+        lanes.map((lane, index) => (
+          <div class:list={["relay-lane-head", `relay-lane-head-${index + 1}`]}>
+            <span class:list={["relay-lane-dot", `relay-dot-${lane.id}`]} />
+            <span>{lane.label}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="relay-track">
+      {lanes.map((lane) => <div class:list={["relay-slot", `relay-slot-${lane.id}`]} />)}
+
+      <div class="relay-card">
+        <div class="relay-card-bar">
+          <span class="relay-card-id">T-4</span>
+          <span class="relay-card-badge">
+            {
+              steps.map((step) => (
+                <span class:list={["relay-state-word", `relay-state-word-${step.num}`]}>{step.lane}</span>
+              ))
+            }
+          </span>
+        </div>
+        <p class="relay-card-title">Fix cache key lookup</p>
+      </div>
+    </div>
+
+    <div class="relay-terminal">
+      <div class="relay-terminal-lines">
+        {
+          steps.map((step) => (
+            <p class:list={["relay-terminal-line", `relay-terminal-line-${step.num}`]}>
+              <span class:list={["relay-actor", `relay-actor-${step.state}`]}>{step.actor}</span>
+              <span class="relay-line-text">{step.line}</span>
+            </p>
+          ))
+        }
+      </div>
+    </div>
+    </div>
+
+    <div class="relay-controls" hidden data-relay-controls data-md-skip>
+      <div class="relay-controls-group">
+        <button type="button" class="relay-btn" data-relay-prev>Prev</button>
+        <button type="button" class="relay-btn" data-relay-next>Next</button>
+        <button type="button" class="relay-btn relay-btn-replay" data-relay-replay>Replay</button>
+      </div>
+      <p class="relay-counter tabular" data-relay-counter>Step 1 of 6</p>
+    </div>
+  </div>
+
+  <p class="sr-only" role="status" aria-live="polite" data-relay-live data-md-skip></p>
+
+  <ol class="relay-steps">
+    {
+      steps.map((step) => (
+        <li
+          class:list={["relay-step", `relay-step-${step.num}`]}
+          data-relay-step={step.num}
+          data-relay-caption={step.caption}
+        >
+          <div class="relay-step-head">
+            <span class="relay-step-num tabular">{step.num}</span>
+            <span class:list={["relay-step-lane", `relay-step-lane-${step.state}`]}>{step.lane}</span>
+          </div>
+          <h3 class="relay-step-title">{step.title}</h3>
+          <p class="relay-step-body">{step.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script src="../scripts/relay.ts"></script>

@@ -1,0 +1,111 @@
+---
+/**
+ * Zero-JS workspace layout selector driven purely by native radio inputs and CSS `:has()`.
+ * Shows labeled workspace columns only — no pixel measurements or layout math.
+ */
+const modes = [
+  {
+    id: "ws-focused",
+    key: "focused",
+    label: "Focused",
+    columns: "Chief | Board",
+    summary: "Keep your Chief thread right beside the board while terminals run out of the way.",
+    checked: false,
+  },
+  {
+    id: "ws-standard",
+    key: "standard",
+    label: "Standard",
+    columns: "Chief | Board | Terminals",
+    summary: "Open the live terminal pane beside the board to inspect or steer any active harness.",
+    checked: true,
+  },
+  {
+    id: "ws-full",
+    key: "full",
+    label: "Full Team",
+    columns: "Counsel | Chief | Board | Terminals",
+    summary: "Add read-only private Counsel advisors on the left for architecture review and second opinions.",
+    checked: false,
+  },
+] as const;
+---
+
+<div class="ws">
+  <fieldset class="ws-picker" data-md-skip>
+    <legend class="sr-only">Choose a workspace arrangement</legend>
+    <div class="ws-stops">
+      {
+        modes.map((mode) => (
+          <label class="ws-stop" for={mode.id}>
+            <input
+              class="sr-only ws-radio"
+              type="radio"
+              name="workspace-layout"
+              id={mode.id}
+              value={mode.key}
+              checked={mode.checked}
+              aria-describedby={`${mode.id}-desc`}
+            />
+            <span class="ws-stop-label">{mode.label}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="ws-caption-bar" aria-hidden="true" data-md-skip>
+    {
+      modes.map((mode) => (
+        <p class:list={["ws-caption", `ws-caption-${mode.key}`]}>
+          <span class="ws-caption-cols mono">{mode.columns}</span>
+          <span class="ws-caption-text">{mode.summary}</span>
+        </p>
+      ))
+    }
+  </div>
+
+  <div class="ws-stage" aria-hidden="true" data-md-skip>
+    <div class="ws-col ws-col-counsel">
+      <div class="ws-col-head">
+        <span class="ws-col-name">Counsel</span>
+        <span class="ws-col-tag">read-only</span>
+      </div>
+      <p class="ws-col-desc">0–2 private advisors. Drafts wait for your approval.</p>
+    </div>
+
+    <div class="ws-col ws-col-chief">
+      <div class="ws-col-head">
+        <span class="ws-col-name">Chief</span>
+        <span class="ws-col-tag">coordinator</span>
+      </div>
+      <p class="ws-col-desc">Your main thread for goals, plans, and review.</p>
+    </div>
+
+    <div class="ws-col ws-col-board">
+      <div class="ws-col-head">
+        <span class="ws-col-name">Board</span>
+        <span class="ws-col-tag">shared state</span>
+      </div>
+      <p class="ws-col-desc">Tasks, lanes, dependencies, and open questions.</p>
+    </div>
+
+    <div class="ws-col ws-col-terminals">
+      <div class="ws-col-head">
+        <span class="ws-col-name">Terminals</span>
+        <span class="ws-col-tag">on demand</span>
+      </div>
+      <p class="ws-col-desc">Unmodified interactive CLI panes for active roles.</p>
+    </div>
+  </div>
+
+  <ul class="sr-only">
+    {
+      modes.map((mode) => (
+        <li id={`${mode.id}-desc`}>
+          <strong>{mode.label}</strong> ({mode.columns}): {mode.summary}
+        </li>
+      ))
+    }
+  </ul>
+</div>

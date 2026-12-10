@@ -1,0 +1,86 @@
+---
+/**
+ * Screenshot frame contract shared between WEB-06 (honest static placeholder)
+ * and WEB-09 (responsive AVIF/WebP <picture> integration keyed by `slot`).
+ * Zero inline styles; fixed aspect ratio prevents layout shift (CLS).
+ */
+export type ScreenSlot =
+  | "hero-team"
+  | "board-dependencies"
+  | "specs-history"
+  | "remote-machines"
+  | "switch-harness";
+
+export interface ScreenMedia {
+  avifSrcSet: string;
+  webpSrc: string;
+  width: number;
+  height: number;
+  sizes?: string;
+}
+
+export interface Props {
+  slot: ScreenSlot;
+  alt: string;
+  summary: string;
+  caption?: string;
+  ratio?: "16/10" | "16/9";
+  priority?: boolean;
+  media?: ScreenMedia;
+  class?: string;
+}
+
+const {
+  slot,
+  alt,
+  summary,
+  caption,
+  ratio = "16/10",
+  priority = false,
+  media,
+  class: className,
+} = Astro.props;
+
+const ratioClass = ratio === "16/9" ? "screen-ratio-16-9" : "screen-ratio-16-10";
+const defaultSizes = priority ? "(min-width: 75rem) 1040px, 94vw" : "(min-width: 56rem) 560px, 94vw";
+---
+
+<figure class:list={["shot", "screen", className]} data-slot={slot}>
+  <div class:list={["shot-frame", "screen-frame", ratioClass]}>
+    {
+      media ? (
+        <picture>
+          <source type="image/avif" srcset={media.avifSrcSet} sizes={media.sizes ?? defaultSizes} />
+          <img
+            src={media.webpSrc}
+            alt={alt}
+            width={media.width}
+            height={media.height}
+            loading={priority ? "eager" : "lazy"}
+            decoding={priority ? "sync" : "async"}
+            fetchpriority={priority ? "high" : undefined}
+          />
+        </picture>
+      ) : (
+        <div
+          class="screen-placeholder"
+          role="img"
+          aria-label={`Screenshot slot ${slot}: ${alt}`}
+          data-md-skip
+        >
+          <div class="screen-placeholder-bar" aria-hidden="true">
+            <span class="screen-dot" />
+            <span class="screen-dot" />
+            <span class="screen-dot" />
+            <span class="screen-slot-id">{slot}</span>
+          </div>
+          <div class="screen-placeholder-body" aria-hidden="true">
+            <p class="screen-placeholder-status">Screenshot slot awaiting live capture</p>
+            <p class="screen-placeholder-summary">{summary}</p>
+          </div>
+        </div>
+      )
+    }
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

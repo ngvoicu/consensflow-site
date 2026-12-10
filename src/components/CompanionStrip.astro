@@ -1,0 +1,56 @@
+---
+/**
+ * Optional companion tools by the same author (SPEC.md §6.1-8, README.md lines 59–65).
+ * Order is fixed: 1) pi-cache-keeper, 2) Provimux + pi-provimux, 3) providers.dev.
+ */
+---
+
+<section class="band band-ruled band-subtle" id="companions" aria-labelledby="companions-heading">
+  <div class="site-wrap">
+    <h2 class="section-title" id="companions-heading">Optional companion tools for Pi</h2>
+    <p class="section-intro">
+      A small group of optional MIT companion tools by the same author. None of these are required — every harness works
+      directly with its own login or API key, and ConsensFlow 4 never proxies model traffic.
+    </p>
+
+    <ol class="companion-list">
+      <li class="companion-item">
+        <h3 class="item-title">
+          <a href="https://pi-cache-keeper.providers.dev">pi-cache-keeper</a>
+        </h3>
+        <p class="companion-role meta">Standalone Pi extension</p>
+        <p class="companion-desc">
+          Keeps prompt caches paying off: cache warming timed by <code>providers.dev</code> published lifetimes,
+          compacting from the warm cache before expiry, compacting at a context threshold, plus optional guarded Claude
+          Messages keeper-pinning when paired with Provimux via <code>pi-provimux</code>.
+        </p>
+      </li>
+
+      <li class="companion-item">
+        <h3 class="item-title">
+          <a href="https://provimux.providers.dev">Provimux</a>
+          <span class="companion-plus" aria-hidden="true">+</span>
+          <a href="https://github.com/ngvoicu/pi-provimux">pi-provimux</a>
+        </h3>
+        <p class="companion-role meta">Self-hosted AI gateway built on CLIProxyAPI</p>
+        <p class="companion-desc">
+          &ldquo;One key for every AI account&rdquo;: one local OpenAI-compatible endpoint for your AI API keys, with
+          routing, fallbacks, session affinity, virtual models, web console, and which account answered. Provimux can
+          also route supported local subscription logins; users are responsible for complying with each provider&rsquo;s
+          terms.
+        </p>
+      </li>
+
+      <li class="companion-item">
+        <h3 class="item-title">
+          <a href="https://providers.dev">providers.dev</a>
+        </h3>
+        <p class="companion-role meta">Open catalog and read-only JSON API</p>
+        <p class="companion-desc">
+          Read-only JSON API (<code>/api/v2/*</code>) and catalog of model context windows, prices, and prompt-cache
+          lifetimes per provider and access method.
+        </p>
+      </li>
+    </ol>
+  </div>
+</section>
