@@ -1,0 +1,292 @@
+---
+export interface Props {
+  idPrefix?: string;
+  caption?: string;
+  class?: string;
+}
+
+const { idPrefix = "who-talks", caption, class: className } = Astro.props;
+const titleId = `${idPrefix}-title`;
+const descId = `${idPrefix}-desc`;
+
+const arrowEnd = `${idPrefix}-arrow-end`;
+const arrowStart = `${idPrefix}-arrow-start`;
+const arrowVioletEnd = `${idPrefix}-arrow-violet-end`;
+const arrowVioletStart = `${idPrefix}-arrow-violet-start`;
+const arrowAmberEnd = `${idPrefix}-arrow-amber-end`;
+
+const ascii = `                              ┌───────────────────────┐
+       ┌─── Private thread ───┤          You          ├─── Direct thread ───┐
+       │                      │ Goals & approvals     │                     │
+       │                      └───────────┬───────────┘                     │
+       │                               approves                             │
+       ▼                                  ▼                                 ▼
+┌──────────────────────┐           ┌──────────────┐            ┌──────────────────────┐
+│ Counsel (0–2)        │  draft    │   Approval   │   sent     │ Chief (always 1)     │
+│ Read-only advisors   ├──────────►│     gate     ├───────────►│ Single coordinator   │
+│ [1]  x  [2] isolated │  (wait)   │  your review │            │ Optional: own hands  │
+└──────────────────────┘           └──────────────┘            └────┬─────────┬─────┬─┘
+                                                                    │         │     │
+                                                  Assigns features  │  Direct │     │
+                                                  ┌─────────────────┘  tasks  │     │
+                                                  ▼                           ▼     │
+┌──────────────────────┐           ┌──────────────────┐        ┌──────────────────┐ │
+│ Built-in boundaries  │           │ Leads (0–5)      │◄──────►│ Team roles       │ │
+│ - Sibling Counsels   │           │ Feature          │        │ 1x–5x each       │ │
+│   stay isolated      │           │ coordinators     │        │ 8 tiered roles + │ │
+│ - Leads & roles go   │           └────────┬─────────┘        │ image designer   │ │
+│   through Chief      │                    │                  └────────┬─────────┘ │
+└──────────────────────┘                    │                           │           │
+                                            ┆                           ┆           ┆
+┌───────────────────────────────────────────┴───────────────────────────┴───────────┴─┐
+│ Shared board — tasks · dependencies · questions · transcripts                       │
+└─────────────────────────────────────────────────────────────────────────────────────┘`;
+---
+
+<figure class:list={["schematic", className]}>
+  <div
+    class="schematic-frame"
+    tabindex="0"
+    role="region"
+    aria-label="Diagram of communication paths and approval boundaries in ConsensFlow 4"
+    data-md-skip
+  >
+    <svg
+      class="schematic-svg"
+      viewBox="0 0 960 488"
+      width="960"
+      height="488"
+      role="img"
+      aria-labelledby={`${titleId} ${descId}`}
+      data-md-skip
+    >
+      <title id={titleId}>Who talks to whom in ConsensFlow 4</title>
+      <desc id={descId}>
+        Communication topology showing strict boundaries around you and the team. You speak privately with 0 to 2
+        read-only Counsel advisors, who stay isolated from one another; any draft a Counsel prepares for the Chief stops
+        at an approval gate until you review and approve it. You speak directly with 1 Chief coordinator, who may
+        optionally use its own hands for direct edits. The Chief exchanges tasks with 0 to 5 feature Leads and directly
+        with Team roles (8 tiered roles, 1 to 5 active each, plus an image designer). Leads communicate only with their
+        assigned Team roles and report through the Chief rather than contacting you directly. A shared board tracks
+        tasks, dependencies, questions, and transcripts beneath the Chief, Leads, and Team roles.
+      </desc>
+
+      <defs>
+        <marker id={arrowEnd} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path class="sch-arrow" d="M 1 1.5 L 9 5 L 1 8.5 Z" />
+        </marker>
+        <marker id={arrowStart} viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path class="sch-arrow" d="M 9 1.5 L 1 5 L 9 8.5 Z" />
+        </marker>
+        <marker
+          id={arrowVioletEnd}
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path class="sch-arrow-violet" d="M 1 1.5 L 9 5 L 1 8.5 Z" />
+        </marker>
+        <marker
+          id={arrowVioletStart}
+          viewBox="0 0 10 10"
+          refX="1.5"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path class="sch-arrow-violet" d="M 9 1.5 L 1 5 L 9 8.5 Z" />
+        </marker>
+        <marker
+          id={arrowAmberEnd}
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path class="sch-arrow-amber" d="M 1 1.5 L 9 5 L 1 8.5 Z" />
+        </marker>
+      </defs>
+
+      {/* Top-tier connectors from You */}
+      <path
+        class="sch-edge"
+        d="M 372 51 L 182 51 L 182 129"
+        marker-start={`url(#${arrowStart})`}
+        marker-end={`url(#${arrowEnd})`}
+      />
+      <text class="sch-edge-label" x="278" y="41" text-anchor="middle">Private thread</text>
+
+      <path
+        class="sch-edge-violet"
+        d="M 588 51 L 778 51 L 778 129"
+        marker-start={`url(#${arrowVioletStart})`}
+        marker-end={`url(#${arrowVioletEnd})`}
+      />
+      <text class="sch-edge-label" x="682" y="41" text-anchor="middle">Direct thread</text>
+
+      <line
+        class="sch-edge-amber"
+        x1="480"
+        y1="80"
+        x2="480"
+        y2="159"
+        marker-end={`url(#${arrowAmberEnd})`}
+      />
+      <rect class="sch-edge-pill" x="444" y="109" width="72" height="20" rx="10" />
+      <text class="sch-edge-label-amber" x="480" y="123" text-anchor="middle">approves</text>
+
+      {/* Counsel -> Approval gate -> Chief */}
+      <line
+        class="sch-edge-amber-dashed"
+        x1="338"
+        y1="191"
+        x2="399"
+        y2="191"
+        marker-end={`url(#${arrowAmberEnd})`}
+      />
+      <text class="sch-edge-label-amber" x="369" y="181" text-anchor="middle">draft</text>
+
+      <line
+        class="sch-edge-amber"
+        x1="560"
+        y1="191"
+        x2="621"
+        y2="191"
+        marker-end={`url(#${arrowAmberEnd})`}
+      />
+      <text class="sch-edge-label-amber" x="591" y="181" text-anchor="middle">sent</text>
+
+      {/* Chief <-> Leads, Chief <-> Team roles, Leads <-> Team roles */}
+      <path
+        class="sch-edge-violet"
+        d="M 684 253 L 684 276 L 501 276 L 501 299"
+        marker-start={`url(#${arrowVioletStart})`}
+        marker-end={`url(#${arrowVioletEnd})`}
+      />
+      <text class="sch-edge-label" x="588" y="268" text-anchor="middle">Assigns features</text>
+
+      <line
+        class="sch-edge-violet"
+        x1="770"
+        y1="253"
+        x2="770"
+        y2="299"
+        marker-start={`url(#${arrowVioletStart})`}
+        marker-end={`url(#${arrowVioletEnd})`}
+      />
+      <text class="sch-edge-label" x="782" y="280">Direct tasks</text>
+
+      <line
+        class="sch-edge"
+        x1="603"
+        y1="344"
+        x2="641"
+        y2="344"
+        marker-start={`url(#${arrowStart})`}
+        marker-end={`url(#${arrowEnd})`}
+      />
+
+      {/* Background shared-board links (non-crossing right rail from Chief) */}
+      <line class="sch-board-link" x1="501" y1="386" x2="501" y2="417" />
+      <line class="sch-board-link" x1="770" y1="386" x2="770" y2="417" />
+      <line class="sch-board-link" x1="916" y1="250" x2="916" y2="417" />
+
+      {/* Node: You */}
+      <g>
+        <rect class="sch-node-root" x="375" y="24" width="210" height="54" rx="10" />
+        <text class="sch-node-title" x="480" y="47" text-anchor="middle">You</text>
+        <text class="sch-node-sub" x="480" y="65" text-anchor="middle">Goals, answers &amp; approvals</text>
+      </g>
+
+      {/* Node: Counsel (0–2, isolated siblings) */}
+      <g>
+        <rect class="sch-node" x="28" y="132" width="308" height="118" rx="12" />
+        <text class="sch-node-title" x="46" y="158">Counsel</text>
+        <rect class="sch-tag" x="278" y="142" width="40" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="298" y="156" text-anchor="middle">0–2</text>
+        <text class="sch-node-sub" x="46" y="176">Read-only private advisors</text>
+
+        <rect class="sch-subnode" x="46" y="190" width="114" height="44" rx="7" />
+        <text class="sch-subnode-title" x="103" y="209" text-anchor="middle">Counsel 1</text>
+        <text class="sch-subnode-meta" x="103" y="224" text-anchor="middle">read-only</text>
+
+        <line class="sch-iso-line" x1="182" y1="191" x2="182" y2="233" />
+        <circle class="sch-iso-badge" cx="182" cy="212" r="8" />
+        <path class="sch-icon-cross" d="M 179.2 209.2 L 184.8 214.8 M 184.8 209.2 L 179.2 214.8" />
+
+        <rect class="sch-subnode" x="204" y="190" width="114" height="44" rx="7" />
+        <text class="sch-subnode-title" x="261" y="209" text-anchor="middle">Counsel 2</text>
+        <text class="sch-subnode-meta" x="261" y="224" text-anchor="middle">read-only</text>
+      </g>
+      <text class="sch-edge-label" x="182" y="268" text-anchor="middle">Isolated from each other</text>
+
+      {/* Node: Approval gate */}
+      <g>
+        <rect class="sch-gate" x="402" y="162" width="156" height="58" rx="10" />
+        <text class="sch-gate-title" x="480" y="187" text-anchor="middle">Approval gate</text>
+        <text class="sch-gate-sub" x="480" y="205" text-anchor="middle">Waits for your review</text>
+      </g>
+
+      {/* Node: Chief */}
+      <g>
+        <rect class="sch-node-featured" x="624" y="132" width="308" height="118" rx="12" />
+        <circle class="sch-dot-violet" cx="646" cy="153" r="4" />
+        <text class="sch-node-title" x="658" y="158">Chief</text>
+        <rect class="sch-tag-violet" x="846" y="142" width="68" height="21" rx="10.5" />
+        <text class="sch-tag-violet-text" x="880" y="156" text-anchor="middle">always 1</text>
+        <text class="sch-node-sub-violet" x="642" y="186">Single coordinator for the workspace</text>
+        <text class="sch-node-sub-violet" x="642" y="205">Plans, delegates, and reports to you</text>
+        <text class="sch-mono-violet" x="642" y="231">Optional: own hands for direct work</text>
+      </g>
+
+      {/* Boundary legend */}
+      <g>
+        <rect class="sch-note-box" x="28" y="302" width="308" height="84" rx="10" />
+        <text class="sch-note-title" x="46" y="326">Built-in boundaries</text>
+        <circle class="sch-dot-muted" cx="50" cy="347" r="2.2" />
+        <text class="sch-note-text" x="60" y="351">Sibling Counsels never see each other</text>
+        <circle class="sch-dot-muted" cx="50" cy="367" r="2.2" />
+        <text class="sch-note-text" x="60" y="371">Leads and roles report via Chief, not you</text>
+      </g>
+
+      {/* Node: Leads */}
+      <g>
+        <rect class="sch-node" x="402" y="302" width="198" height="84" rx="10" />
+        <text class="sch-node-title" x="418" y="328">Leads</text>
+        <rect class="sch-tag" x="546" y="313" width="38" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="565" y="327" text-anchor="middle">0–5</text>
+        <text class="sch-node-sub" x="418" y="352">Feature coordinators</text>
+        <text class="sch-node-sub" x="418" y="370">Manage assigned roles</text>
+      </g>
+
+      {/* Node: Team roles */}
+      <g>
+        <rect class="sch-node" x="644" y="302" width="252" height="84" rx="10" />
+        <text class="sch-node-title" x="660" y="328">Team roles</text>
+        <rect class="sch-tag" x="802" y="313" width="78" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="841" y="327" text-anchor="middle">1×–5× each</text>
+        <text class="sch-node-sub" x="660" y="352">8 tiered roles + image designer</text>
+        <text class="sch-node-sub" x="660" y="370">Report to Chief or their Lead</text>
+      </g>
+
+      {/* Foundation bar: Shared board */}
+      <g>
+        <rect class="sch-board-bar" x="28" y="418" width="904" height="48" rx="10" />
+        <circle class="sch-dot-ok" cx="48" cy="442" r="4" />
+        <text class="sch-board-title" x="60" y="446">Shared board</text>
+        <text class="sch-board-meta" x="912" y="446" text-anchor="end">
+          Tasks · dependencies · questions · transcripts
+        </text>
+      </g>
+    </svg>
+  </div>
+
+  <pre class="sr-only" aria-hidden="true" data-md-ascii>{ascii}</pre>
+  {caption && <figcaption class="schematic-caption">{caption}</figcaption>}
+</figure>

@@ -1,0 +1,170 @@
+---
+export interface Props {
+  idPrefix?: string;
+  caption?: string;
+  class?: string;
+}
+
+const { idPrefix = "real-terminals", caption, class: className } = Astro.props;
+const titleId = `${idPrefix}-title`;
+const descId = `${idPrefix}-desc`;
+
+const ascii = `┌───────────────────────────┐  ┌───────────────────────────┐  ┌───────────────────────────┐
+│ Terminal multiplexers     │  │ Wrapper & chat apps       │  │ ConsensFlow 4             │
+│ Real TUIs, no team/board  │  │ Structured, replaced UI   │  │ Shared board + real TUIs  │
+├───────────────────────────┤  ├───────────────────────────┤  ├───────────────────────────┤
+│ [no shared board]         │  │ [Task list]               │  │ [Shared board]            │
+│ ┌──────────┬──────────┐   │  │        │                  │  │   │         │         │   │
+│ │ $ claude │ $ codex  │   │  │ ┌──────▼────────────────┐ │  │ ┌─▼──────┐  │  ┌──────▼─┐ │
+│ ├──────────┼──────────┤   │  │ │ Wrapper chat feed     │ │  │ │$ claude│  │  │$ codex │ │
+│ │ $ pi     │ $ agy    │   │  │ └───────────────────────┘ │  │ └────────┘  │  └────────┘ │
+│ └──────────┴──────────┘   │  │ [real harness UI hidden]  │  │ ┌───────────▼───────────┐ │
+│                           │  │                           │  │ │$ pi · devin · muse ·  │ │
+│ + Full native terminal UI │  │ - Narrowed or replaced UI │  │ │  agy (intact UI)      │ │
+│ - Manual coordination     │  │ + Structured task flow    │  │ └───────────────────────┘ │
+│                           │  │                           │  │ + Unmodified terminal UIs │
+│                           │  │                           │  │ + Shared board & roles    │
+└───────────────────────────┘  └───────────────────────────┘  └───────────────────────────┘`;
+---
+
+<figure class:list={["schematic", className]}>
+  <div
+    class="schematic-frame"
+    tabindex="0"
+    role="region"
+    aria-label="Diagram comparing terminal multiplexers, wrapper and chat apps, and ConsensFlow 4"
+    data-md-skip
+  >
+    <svg
+      class="schematic-svg"
+      viewBox="0 0 960 392"
+      width="960"
+      height="392"
+      role="img"
+      aria-labelledby={`${titleId} ${descId}`}
+      data-md-skip
+    >
+      <title id={titleId}>Terminal multiplexers vs. wrapper and chat apps vs. ConsensFlow 4</title>
+      <desc id={descId}>
+        Side-by-side comparison of three ways to run multiple coding agents. Terminal multiplexers keep each real
+        terminal UI inside tiled panes but provide no shared board or handoffs. Wrapper and chat apps add a structured
+        task list but replace or hide each harness's native terminal UI behind a proprietary chat feed. ConsensFlow 4
+        connects a shared board to every harness running inside its own unmodified interactive terminal UI, keeping
+        slash commands, settings, and logins intact.
+      </desc>
+
+      {/* Column 1: Terminal multiplexers */}
+      <g>
+        <rect class="sch-panel" x="24" y="24" width="290" height="344" rx="12" />
+        <text class="sch-col-title" x="42" y="55">Terminal multiplexers</text>
+        <text class="sch-col-sub" x="42" y="76">Real TUIs, no team or board</text>
+        <line class="sch-divider" x1="25" y1="94" x2="313" y2="94" />
+
+        <rect class="sch-slot-absent" x="42" y="112" width="254" height="30" rx="6" />
+        <text class="sch-slot-label" x="169" y="131" text-anchor="middle">No shared board or handoffs</text>
+
+        <rect class="sch-term" x="42" y="154" width="254" height="134" rx="8" />
+        <line class="sch-split-rule" x1="169" y1="155" x2="169" y2="287" />
+        <line class="sch-split-rule" x1="43" y1="221" x2="295" y2="221" />
+
+        <text class="sch-prompt" x="54" y="174">$ claude</text>
+        <rect class="sch-track" x="54" y="185" width="76" height="5" rx="2.5" />
+        <rect class="sch-track" x="54" y="196" width="52" height="5" rx="2.5" />
+
+        <text class="sch-prompt" x="181" y="174">$ codex</text>
+        <rect class="sch-track" x="181" y="185" width="68" height="5" rx="2.5" />
+        <rect class="sch-track" x="181" y="196" width="84" height="5" rx="2.5" />
+
+        <text class="sch-prompt" x="54" y="241">$ pi</text>
+        <rect class="sch-track" x="54" y="252" width="82" height="5" rx="2.5" />
+        <rect class="sch-track" x="54" y="263" width="48" height="5" rx="2.5" />
+
+        <text class="sch-prompt" x="181" y="241">$ agy</text>
+        <rect class="sch-track" x="181" y="252" width="62" height="5" rx="2.5" />
+        <rect class="sch-track" x="181" y="263" width="78" height="5" rx="2.5" />
+
+        <line class="sch-divider" x1="25" y1="304" x2="313" y2="304" />
+        <path class="sch-icon-ok" d="M 43 324.5 L 46.2 327.7 L 52.5 321.2" />
+        <text class="sch-point" x="62" y="328">Full native terminal UI</text>
+        <line class="sch-icon-muted" x1="43.5" y1="347" x2="52" y2="347" />
+        <text class="sch-point-muted" x="62" y="351">Manual coordination</text>
+      </g>
+
+      {/* Column 2: Wrapper & chat apps */}
+      <g>
+        <rect class="sch-panel" x="335" y="24" width="290" height="344" rx="12" />
+        <text class="sch-col-title" x="353" y="55">Wrapper &amp; chat apps</text>
+        <text class="sch-col-sub" x="353" y="76">Structured, replaced harness UI</text>
+        <line class="sch-divider" x1="336" y1="94" x2="624" y2="94" />
+
+        <rect class="sch-bar-neutral" x="353" y="112" width="254" height="30" rx="6" />
+        <text class="sch-bar-label" x="367" y="131">Task list</text>
+        <circle class="sch-dot-slate" cx="569" cy="127" r="2.5" />
+        <circle class="sch-dot-slate" cx="581" cy="127" r="2.5" />
+        <circle class="sch-dot-slate" cx="593" cy="127" r="2.5" />
+
+        <line class="sch-edge" x1="480" y1="142" x2="480" y2="154" />
+
+        <rect class="sch-subnode" x="353" y="154" width="254" height="96" rx="8" />
+        <text class="sch-subnode-meta" x="367" y="174">Wrapper chat feed</text>
+        <rect class="sch-track" x="367" y="185" width="168" height="13" rx="4" />
+        <rect class="sch-track" x="409" y="204" width="184" height="13" rx="4" />
+        <rect class="sch-track" x="367" y="223" width="138" height="13" rx="4" />
+
+        <rect class="sch-slot-absent" x="353" y="258" width="254" height="30" rx="6" />
+        <text class="sch-slot-label" x="480" y="277" text-anchor="middle">Original terminal hidden or narrowed</text>
+
+        <line class="sch-divider" x1="336" y1="304" x2="624" y2="304" />
+        <line class="sch-icon-muted" x1="354.5" y1="324.5" x2="363" y2="324.5" />
+        <text class="sch-point-muted" x="373" y="328">Narrowed or replaced UI</text>
+        <path class="sch-icon-ok" d="M 354 347.5 L 357.2 350.7 L 363.5 344.2" />
+        <text class="sch-point" x="373" y="351">Structured task flow</text>
+      </g>
+
+      {/* Column 3: ConsensFlow 4 */}
+      <g>
+        <rect class="sch-panel-featured" x="646" y="24" width="290" height="344" rx="12" />
+        <circle class="sch-dot-violet" cx="668" cy="50" r="4" />
+        <text class="sch-col-title" x="680" y="55">ConsensFlow 4</text>
+        <text class="sch-col-sub-violet" x="664" y="76">Shared board + real terminal UIs</text>
+        <line class="sch-divider-violet" x1="647" y1="94" x2="935" y2="94" />
+
+        <rect class="sch-bar-featured" x="664" y="112" width="254" height="30" rx="6" />
+        <text class="sch-bar-label-violet" x="678" y="131">Shared board</text>
+        <circle class="sch-dot-slate" cx="868" cy="127" r="3" />
+        <circle class="sch-dot-violet" cx="880" cy="127" r="3" />
+        <circle class="sch-dot-amber" cx="892" cy="127" r="3" />
+        <circle class="sch-dot-ok" cx="904" cy="127" r="3" />
+
+        <line class="sch-edge-violet" x1="725" y1="142" x2="725" y2="154" />
+        <line class="sch-edge-violet" x1="791" y1="142" x2="791" y2="228" />
+        <line class="sch-edge-violet" x1="857" y1="142" x2="857" y2="154" />
+
+        <rect class="sch-term-featured" x="664" y="154" width="122" height="64" rx="7" />
+        <text class="sch-prompt-violet" x="676" y="174">$ claude</text>
+        <rect class="sch-track-violet" x="676" y="185" width="78" height="5" rx="2.5" />
+        <rect class="sch-track-violet" x="676" y="196" width="54" height="5" rx="2.5" />
+        <rect class="sch-cursor" x="734" y="194.5" width="5" height="8" rx="1" />
+
+        <rect class="sch-term-featured" x="796" y="154" width="122" height="64" rx="7" />
+        <text class="sch-prompt-violet" x="808" y="174">$ codex</text>
+        <rect class="sch-track-violet" x="808" y="185" width="72" height="5" rx="2.5" />
+        <rect class="sch-track-violet" x="808" y="196" width="60" height="5" rx="2.5" />
+        <rect class="sch-cursor" x="872" y="194.5" width="5" height="8" rx="1" />
+
+        <rect class="sch-term-featured" x="664" y="228" width="254" height="60" rx="7" />
+        <text class="sch-prompt-violet" x="676" y="249">$ pi · devin · muse · agy</text>
+        <text class="sch-term-caption" x="676" y="270">Slash commands, settings &amp; logins intact</text>
+
+        <line class="sch-divider-violet" x1="647" y1="304" x2="935" y2="304" />
+        <path class="sch-icon-ok" d="M 665 324.5 L 668.2 327.7 L 674.5 321.2" />
+        <text class="sch-point" x="684" y="328">Unmodified terminal UIs</text>
+        <path class="sch-icon-ok" d="M 665 347.5 L 668.2 350.7 L 674.5 344.2" />
+        <text class="sch-point" x="684" y="351">Shared board &amp; team roles</text>
+      </g>
+    </svg>
+  </div>
+
+  <pre class="sr-only" aria-hidden="true" data-md-ascii>{ascii}</pre>
+  {caption && <figcaption class="schematic-caption">{caption}</figcaption>}
+</figure>

@@ -1,0 +1,40 @@
+---
+import { PRODUCT_NAME, RELEASES_URL, REPOSITORY_URL } from "../core/product-agents.ts";
+
+const footerLinks: readonly { label: string; href: string }[] = [
+  { label: "GitHub", href: REPOSITORY_URL },
+  { label: "Releases", href: RELEASES_URL },
+  { label: "Compare", href: "/compare/" },
+  { label: "Code signing", href: "/code-signing/" },
+  { label: "Privacy", href: "/privacy/" },
+];
+---
+
+<footer class="site-footer">
+  <div class="site-wrap">
+    <div class="site-footer-row">
+      <div class="site-footer-identity">
+        <span class="site-footer-brand">{PRODUCT_NAME}</span>
+        <p>
+          Created by <a href="https://ngvoicu.dev/" rel="author">Gabriel Voicu</a>. MIT licensed.
+        </p>
+      </div>
+
+      <nav aria-label="Footer">
+        <ul class="site-footer-links">
+          {
+            footerLinks.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <p class="site-footer-legal">
+      Third-party product names, logos, and icons belong to their respective owners and are used for identification only.
+    </p>
+  </div>
+</footer>

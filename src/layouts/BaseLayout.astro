@@ -1,0 +1,89 @@
+---
+import "../styles/site.css";
+import geistLatinUrl from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import {
+  canonicalUrl,
+  isPagePath,
+  LLMS_PATH,
+  PRODUCT_NAME,
+  SITE_ORIGIN,
+  twinPath,
+  type PagePath,
+} from "../core/product-agents.ts";
+import { jsonLdScript, pageGraph } from "../core/structured-data.ts";
+
+export interface Props {
+  path: PagePath | "/404.html";
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogImage?: string;
+  ogImageAlt?: string;
+  includeGraph?: boolean;
+}
+
+const {
+  path,
+  title,
+  description,
+  noindex = false,
+  ogImage = "/og/default.png",
+  ogImageAlt = `${PRODUCT_NAME} — ${description}`,
+  includeGraph = true,
+} = Astro.props;
+
+const canonicalPath = isPagePath(path) ? path : null;
+const canonical = canonicalPath ? canonicalUrl(canonicalPath) : null;
+const markdownAlternate = canonicalPath ? twinPath(canonicalPath) : null;
+const resolvedOgImage = new URL(ogImage, SITE_ORIGIN).toString();
+const graph = canonicalPath && includeGraph ? pageGraph({ path: canonicalPath, title, description }) : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {markdownAlternate && <link rel="alternate" type="text/markdown" href={markdownAlternate} />}
+    <link rel="describedby" type="text/plain" href={LLMS_PATH} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preload" href={geistLatinUrl} as="font" type="font/woff2" crossorigin="anonymous" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={PRODUCT_NAME} />
+    <meta property="og:locale" content="en_US" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <slot name="head" />
+    {graph && <Fragment set:html={jsonLdScript(graph)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-md-skip>Skip to content</a>
+    <SiteHeader currentPath={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

@@ -1,0 +1,61 @@
+---
+import { PRODUCT_NAME, REPOSITORY_URL, type PagePath } from "../core/product-agents.ts";
+
+export interface Props {
+  currentPath: PagePath | "/404.html";
+}
+
+const { currentPath } = Astro.props;
+
+const navItems: readonly { label: string; href: PagePath }[] = [
+  { label: "Compare", href: "/compare/" },
+  { label: "Code signing", href: "/code-signing/" },
+  { label: "Privacy", href: "/privacy/" },
+];
+---
+
+<header class="site-header" data-md-skip>
+  <div class="site-wrap site-header-inner">
+    <a
+      class="site-brand"
+      href="/"
+      aria-current={currentPath === "/" ? "page" : undefined}
+    >
+      <img
+        class="site-brand-mark"
+        src="/favicon.svg"
+        alt=""
+        width="24"
+        height="24"
+        decoding="async"
+      />
+      <span>{PRODUCT_NAME}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary" data-md-skip>
+      <ul class="site-nav-list">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                class="site-nav-link"
+                href={item.href}
+                aria-current={currentPath === item.href ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="site-nav-link" href={REPOSITORY_URL}>
+            <span>GitHub</span>
+            <svg class="ext-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" />
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
