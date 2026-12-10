@@ -1,0 +1,2 @@
+# Preserve exact raw bytes (including CRLF) for Ed25519-signed test fixtures.
+tests/fixtures/** -text
