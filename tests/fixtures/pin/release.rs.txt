@@ -1,0 +1,65 @@
+//! Signed host-only release archives, Ed25519 manifest signing/verification, and bundle fetching (`RM-09`).
+//!
+//! Enforces strict local Ed25519 signature verification (`ring`) and SHA-256 digest validation
+//! before any archive is unpacked or uploaded to a remote machine. HTTP downloads use `reqwest`
+//! strictly with the single `ring` `rustls` crypto provider (zero `aws-lc-rs`), HTTPS only (redirects
+//! included), with timeouts and byte limits on every response.
+//!
+//! The order is fixed: the manifest's signature is checked before any of its fields is believed;
+//! the signed manifest must name the version and target that were asked for and a single plain
+//! archive file name; only then is the archive read, its size bounded and its SHA-256 compared.
+//! Unpacking accepts regular files and directories only, each path once, inside the destination,
+//! within an entry count and an expanded-byte budget counted from the bytes actually written.
+
+use std::collections::HashSet;
+use std::fs::{self, File};
+use std::io::{self, Read as _, Write as _};
+use std::path::{Component, Path, PathBuf};
+use std::sync::Once;
+use std::time::{Duration, Instant};
+
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine as _;
+use ring::rand::SystemRandom;
+use ring::signature::{Ed25519KeyPair, KeyPair as _, UnparsedPublicKey, ED25519};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest as _, Sha256};
+use thiserror::Error;
+
+/// Default HTTPS base URL for published ConsensFlow 4 host-only release archives.
+pub const DEFAULT_RELEASES_BASE_URL: &str = "https://github.com/ngvoicu/consensflow-4/releases/download";
+
+/// Pinned Ed25519 verifying public key (base64, 32 bytes raw) for official ConsensFlow 4
+/// GitHub Releases host-only archives (`RM-09`).
+pub const DEFAULT_RELEASE_PUBLIC_KEY_B64: &str = "DI1k8yZadBgJWGIg38SDZUIzekpEXcqPWI7B2ZujdeQ=";
+
+/// `keyId` of the offline spare release signing key (`REL-14`/`REL-15`).
+pub const BACKUP_KEY_ID: &str = "k2";
+
+/// Pinned offline spare Ed25519 verifying public key (base64, 32 bytes raw, `REL-14`/`REL-15`).
+pub const BACKUP_RELEASE_PUBLIC_KEY_B64: &str = "oF81hz0wrPKqFyT1//9fn9MsirBuLPmOtDUEZxTXjek=";
+
+/// One trusted Ed25519 release verifying key, named by the `keyId` a signed feed carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TrustedKey {
+    pub id: &'static str,
+    pub public_key_b64: &'static str,
+}
+
+/// `keyId` of the currently active release signing key.
+pub const DEFAULT_KEY_ID: &str = "k1";
+
+/// Every release verifying key this build trusts (`k1` active, `k2` offline backup).
+pub const DEFAULT_TRUSTED_KEYS: &[TrustedKey] = &[
+    TrustedKey { id: DEFAULT_KEY_ID, public_key_b64: DEFAULT_RELEASE_PUBLIC_KEY_B64 },
+    TrustedKey { id: BACKUP_KEY_ID, public_key_b64: BACKUP_RELEASE_PUBLIC_KEY_B64 },
+];
+
+/// Domain-separation prefix for desktop update feed signatures, so a host `ReleaseManifest`
+/// signature can never verify as a desktop feed and vice versa.
+pub const DESKTOP_FEED_DOMAIN: &[u8] = b"cf4-desktop-feed-v1\n";
+
+/// Whole-request timeout for small feed documents (manifests, signatures, update feeds).
+pub const FEED_TIMEOUT: Duration = Duration::from_secs(20);
+/// Whole-request timeout for archive downloads.
+pub const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(600);

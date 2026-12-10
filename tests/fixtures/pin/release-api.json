@@ -1,0 +1,201 @@
+{
+  "tag_name": "v4.0.0-alpha.25",
+  "name": "ConsensFlow 4 v4.0.0-alpha.25",
+  "draft": false,
+  "prerelease": true,
+  "html_url": "https://github.com/ngvoicu/consensflow-4/releases/tag/v4.0.0-alpha.25",
+  "assets": [
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-macos-arm64.app.tar.gz",
+      "size": 18680117,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-macos-arm64.app.tar.gz",
+      "digest": "sha256:7f3d91d70f078c6c52f69e0d190fca781ba5788637c39437221f579ca73dcaf2"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-macos-arm64.app.tar.gz.sha256",
+      "size": 117,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-macos-arm64.app.tar.gz.sha256",
+      "digest": "sha256:9e2f26a71af3883f05a64817a37abdb1f46c1b4a19f8d13d0d7968c41b115354"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-macos-arm64.dmg",
+      "size": 20619210,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-macos-arm64.dmg",
+      "digest": "sha256:e30a627a1620012008a6bd03536d7a8ba51b7645980b4dd3e74bacd3dc33e737"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-macos-arm64.dmg.sha256",
+      "size": 110,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-macos-arm64.dmg.sha256",
+      "digest": "sha256:bafef19dfcdd21e1ec9e08f7f4c148eb921aac7711c6597fe6b4eb94d783ac7a"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-macos-x64.app.tar.gz",
+      "size": 19916533,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-macos-x64.app.tar.gz",
+      "digest": "sha256:9f634a1c4bb2473537ad10f8232335a38836efb3066dee3ae95684dd77a558fa"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-macos-x64.app.tar.gz.sha256",
+      "size": 115,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-macos-x64.app.tar.gz.sha256",
+      "digest": "sha256:39cf411c446a0d4095029c49ffcbd1150380bbb06478842bfda06adcae7116e1"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-macos-x64.dmg",
+      "size": 22033681,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-macos-x64.dmg",
+      "digest": "sha256:44472ec01afd31da18c4490b2319045204b7d45ca38f71f5edca8896eb010826"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-macos-x64.dmg.sha256",
+      "size": 108,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-macos-x64.dmg.sha256",
+      "digest": "sha256:fc62178646aa5e9558bd6fd9b576ea9dddd2eb558a8448710ee6089f41dbafa9"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-x64-portable.exe",
+      "size": 12259783,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-x64-portable.exe",
+      "digest": "sha256:26d43a5ec8c0ec4f07aec1315100c8255c7f700c377111fde0f2ba597ec99b10"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-x64-portable.exe.sha256",
+      "size": 111,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-x64-portable.exe.sha256",
+      "digest": "sha256:8eb06fb20d19a6fc37e035730c474a88cb7b297211b61128d3e9239bdc2c56a0"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-x64-portable.zip",
+      "size": 17422163,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-x64-portable.zip",
+      "digest": "sha256:c891594a4995d674444f76f6962c3e54618a49696d2238cb64415dbfe645a5c7"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-x64-portable.zip.sha256",
+      "size": 111,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-x64-portable.zip.sha256",
+      "digest": "sha256:3145740a5eff894270e078e4cae710efd23db434de83bed4b7d7ab2c15d5526a"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-x64-setup.exe",
+      "size": 12405322,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-x64-setup.exe",
+      "digest": "sha256:1593a357cde5db03a9da5ff5a677eb901d96c9cefbc1a7efde3ed444eefe419e"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-x64-setup.exe.sha256",
+      "size": 108,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-x64-setup.exe.sha256",
+      "digest": "sha256:1fe9b3664c0c1af1d47de3ba2bf132b1a5d3bdae13edfcf2d5aa580e9e5e1d26"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-x64.msix",
+      "size": 18335912,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-x64.msix",
+      "digest": "sha256:19d1c9ae314ffb0b1ecd9ad08ed97039a4739555a82dbce42e9e8b1a82a1d63a"
+    },
+    {
+      "name": "ConsensFlow4-4.0.0-alpha.25-x64.msix.sha256",
+      "size": 103,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/ConsensFlow4-4.0.0-alpha.25-x64.msix.sha256",
+      "digest": "sha256:620a280543f56112ec03eceb54ef46bc62b19028183e8ba139cd2197f6585fb1"
+    },
+    {
+      "name": "consensflow4-host-darwin-arm64-manifest.json",
+      "size": 551,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-darwin-arm64-manifest.json",
+      "digest": "sha256:b5529d15c42c2468326c75c6254001d9fe5c2aa1de82279cbd7ca188388f57a7"
+    },
+    {
+      "name": "consensflow4-host-darwin-arm64-manifest.sig",
+      "size": 89,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-darwin-arm64-manifest.sig",
+      "digest": "sha256:d86a2ad44dde86b5057ef0bfa99322b72bb6ddfd77a92ead562a73992fa82edd"
+    },
+    {
+      "name": "consensflow4-host-darwin-arm64.tar.gz",
+      "size": 8270431,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-darwin-arm64.tar.gz",
+      "digest": "sha256:42695c1e543fc34bb782f3085e2596f4eb506b0ae256dab4d644fc7435281780"
+    },
+    {
+      "name": "consensflow4-host-darwin-x64-manifest.json",
+      "size": 547,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-darwin-x64-manifest.json",
+      "digest": "sha256:53aa7f132d6f56a5f62828d394c7ebff4b187f19967b38656bd21c84d01ea124"
+    },
+    {
+      "name": "consensflow4-host-darwin-x64-manifest.sig",
+      "size": 89,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-darwin-x64-manifest.sig",
+      "digest": "sha256:e3124c339036053b7a5c640c87d6319f192216921aec7a08a52fd645e5d6283d"
+    },
+    {
+      "name": "consensflow4-host-darwin-x64.tar.gz",
+      "size": 8681595,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-darwin-x64.tar.gz",
+      "digest": "sha256:7c54dc81d8de4544a2fe31e233e13d621cdc6a8486989c4b4fc505c2b03d54c9"
+    },
+    {
+      "name": "consensflow4-host-linux-arm64-manifest.json",
+      "size": 549,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-linux-arm64-manifest.json",
+      "digest": "sha256:732cb04d7d4349157e95bad7d6893172745211c2cfe698ffb32037e972d84263"
+    },
+    {
+      "name": "consensflow4-host-linux-arm64-manifest.sig",
+      "size": 89,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-linux-arm64-manifest.sig",
+      "digest": "sha256:7e22a9e1af5e49aa016775a47c1fdc399d65cced31ae35e90021a647ad43bfe3"
+    },
+    {
+      "name": "consensflow4-host-linux-arm64.tar.gz",
+      "size": 8970513,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-linux-arm64.tar.gz",
+      "digest": "sha256:a9e8391c001db7b4688440877a54ed64f696498836beed554ec5148baf409c76"
+    },
+    {
+      "name": "consensflow4-host-linux-x64-manifest.json",
+      "size": 545,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-linux-x64-manifest.json",
+      "digest": "sha256:b06f9d17f08e687e2b9f4740f482a02dd10c5a21b60620813943b3c5ba7d5672"
+    },
+    {
+      "name": "consensflow4-host-linux-x64-manifest.sig",
+      "size": 89,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-linux-x64-manifest.sig",
+      "digest": "sha256:f9602dad1dd738505e9e12cb2811db56ff85a0d8fdbdc39a520340cceb25d91f"
+    },
+    {
+      "name": "consensflow4-host-linux-x64.tar.gz",
+      "size": 9250404,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-linux-x64.tar.gz",
+      "digest": "sha256:acba50b6929cd0bfd15f3375dd005e316d4678653b24b5d9d8c2f886cb388a60"
+    },
+    {
+      "name": "consensflow4-host-windows-x64-manifest.json",
+      "size": 1044,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-windows-x64-manifest.json",
+      "digest": "sha256:75862107aff130e98b36a5cd461b065c8027df67ebdb8baa3364c036a8751f52"
+    },
+    {
+      "name": "consensflow4-host-windows-x64-manifest.sig",
+      "size": 89,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-windows-x64-manifest.sig",
+      "digest": "sha256:ef3180b097d82c65b4d1e8e5d93c7d42693eb2554bd0431ab6e5684a59013174"
+    },
+    {
+      "name": "consensflow4-host-windows-x64.zip",
+      "size": 8982389,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/consensflow4-host-windows-x64.zip",
+      "digest": "sha256:0133f252c170120fb760fa3868b062c45d7d0253fa115a5e664463d14c9a505d"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 2484,
+      "browser_download_url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.25/SHA256SUMS.txt",
+      "digest": "sha256:68b4bc2facb9919b5a910d500edf6baebd4e733b8a2d300e7cd21111217ac9ea"
+    }
+  ]
+}
