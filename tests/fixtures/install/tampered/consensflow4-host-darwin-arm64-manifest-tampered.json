@@ -1,0 +1,20 @@
+{
+  "version": "4.0.0-alpha.25",
+  "minProtocol": 20,
+  "maxProtocol": 20,
+  "target": "darwin-arm64",
+  "archiveName": "consensflow4-host-darwin-arm64.tar.gz",
+  "archiveSha256": "42695c1f543fc34bb782f3085e2596f4eb506b0ae256dab4d644fc7435281780",
+  "files": [
+    {
+      "name": "cf-host",
+      "sha256": "57df54fb3dc2808366f5dece174253076f3e6662be1d4d39f20b64134951aa82",
+      "size": 13216656
+    },
+    {
+      "name": "cf4",
+      "sha256": "39ae19d20588bc5544cdfca1bcb4c29301b12fd6640806b9b6bb573c7d9af793",
+      "size": 7202720
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "version": "4.0.0-alpha.25",
+  "minProtocol": 20,
+  "maxProtocol": 20,
+  "target": "windows-x64",
+  "archiveName": "consensflow4-host-windows-x64.zip",
+  "archiveSha256": "0133f252c170120fb760fa3868b062c45d7d0253fa115a5e664463d14c9a505d",
+  "files": [
+    {
+      "name": "OpenConsole-LICENSE.txt",
+      "sha256": "5d177f23ecfeb0ea8e050b6a5a16355e1ae9a0b286436ca8f83ed08b3795be6b",
+      "size": 1116
+    },
+    {
+      "name": "OpenConsole.exe",
+      "sha256": "3d66b23d0a71bb8eed2b77edc8b9df9bf54ce6c8fb74c863a30e760997f80586",
+      "size": 1089376
+    },
+    {
+      "name": "cf-host.exe",
+      "sha256": "fb237c793a7a61b4177d8ff4e1ad1bb67265ffd310b7b6deaf9e3087f0c5c561",
+      "size": 13746176
+    },
+    {
+      "name": "cf4.exe",
+      "sha256": "559955f52bd56aa8cb912c0f61e4775fabb378d2ccf8df8728acf138223266fe",
+      "size": 7419904
+    },
+    {
+      "name": "conpty.dll",
+      "sha256": "feeef341d891643c62d30b6b07800bc70f0bc148f44cb8c3bee84aa557ae805a",
+      "size": 119608
+    }
+  ]
+}

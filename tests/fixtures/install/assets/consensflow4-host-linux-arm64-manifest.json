@@ -1,0 +1,20 @@
+{
+  "version": "4.0.0-alpha.25",
+  "minProtocol": 20,
+  "maxProtocol": 20,
+  "target": "linux-arm64",
+  "archiveName": "consensflow4-host-linux-arm64.tar.gz",
+  "archiveSha256": "a9e8391c001db7b4688440877a54ed64f696498836beed554ec5148baf409c76",
+  "files": [
+    {
+      "name": "cf-host",
+      "sha256": "ddde5dcb389f0bed0982f2248bf6f24938809a0c1bc70f6f24c0e629ceb2cfc5",
+      "size": 14424408
+    },
+    {
+      "name": "cf4",
+      "sha256": "d7e958cdd9f1a30cc0ce68730b643fabf2407a673e1fd0bca3040d7a53b29ec1",
+      "size": 8007888
+    }
+  ]
+}
