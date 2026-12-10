@@ -1,0 +1,27 @@
+---
+// A placeholder for `/` until WEB-06 builds the page (SPEC §6.1). No inline script or style.
+import { canonicalUrl, PRODUCT_NAME } from "../core/product-agents.ts";
+
+const title = PRODUCT_NAME;
+const description = "ConsensFlow 4 orchestrates a team of coding agents, each inside its own real terminal.";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl("/")} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <main>
+      <h1>{PRODUCT_NAME}</h1>
+      <p>Orchestrate a team of coding agents inside their real terminals.</p>
+    </main>
+  </body>
+</html>

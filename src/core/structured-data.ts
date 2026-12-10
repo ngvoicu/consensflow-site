@@ -1,0 +1,110 @@
+// The site's structured data (JSON-LD, schema.org): one @graph per page, claiming nothing the page does not show.
+// SPEC §5.3: the website, the application (no softwareVersion: versions live only in release data), its source code,
+// and the owner as author. SPEC §2: no rating, review, offer, award, founder or interaction counts, ever
+// (FORBIDDEN_JSON_LD_KEYS; `forbiddenKeys` finds any). Adapted from providers.dev/site/src/core/structured-data.ts.
+import { canonicalUrl, PRODUCT_NAME, REPOSITORY_URL, SITE_ORIGIN, type PagePath } from "./product-agents.ts";
+
+export type JsonLd = Record<string, unknown>;
+
+export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+export const APP_ID = `${SITE_ORIGIN}/#app`;
+export const SOURCE_ID = `${SITE_ORIGIN}/#source`;
+/** The owner's identity, as his own site gives it. */
+export const PERSON_ID = "https://ngvoicu.dev/#person";
+
+export const LICENSE_URL = `${REPOSITORY_URL}/blob/main/LICENSE`;
+export const OPERATING_SYSTEMS = "macOS 11.0 or later; Windows 10 build 19041 or later";
+
+/** Keys that never appear anywhere in the site's JSON-LD (SPEC §2). */
+export const FORBIDDEN_JSON_LD_KEYS = ["founder", "offers", "aggregateRating", "review", "award", "interactionStatistic"] as const;
+
+const author = { "@id": PERSON_ID };
+
+export const PERSON: JsonLd = { "@type": "Person", "@id": PERSON_ID, name: "Gabriel Voicu", url: "https://ngvoicu.dev/" };
+
+export const WEBSITE: JsonLd = {
+  "@type": "WebSite",
+  "@id": WEBSITE_ID,
+  name: PRODUCT_NAME,
+  url: `${SITE_ORIGIN}/`,
+  inLanguage: "en",
+  publisher: author,
+  about: { "@id": APP_ID },
+};
+
+export const APP: JsonLd = {
+  "@type": "SoftwareApplication",
+  "@id": APP_ID,
+  name: PRODUCT_NAME,
+  url: `${SITE_ORIGIN}/`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: OPERATING_SYSTEMS,
+  license: LICENSE_URL,
+  isAccessibleForFree: true,
+  sameAs: [REPOSITORY_URL],
+  codeRepository: REPOSITORY_URL,
+  author,
+};
+
+export const SOURCE: JsonLd = {
+  "@type": "SoftwareSourceCode",
+  "@id": SOURCE_ID,
+  name: PRODUCT_NAME,
+  codeRepository: REPOSITORY_URL,
+  url: REPOSITORY_URL,
+  license: LICENSE_URL,
+  targetProduct: { "@id": APP_ID },
+  author,
+};
+
+/** The nodes every page carries: the website, the application, its source code and the owner. */
+export function siteGraph(): JsonLd[] {
+  return [WEBSITE, APP, SOURCE, PERSON];
+}
+
+/** What a page node says of its page: its title and description, as its <title> and meta description write them. */
+export interface PageInfo {
+  path: PagePath;
+  title: string;
+  description: string;
+}
+
+/** A page of the site: part of the website, about the application. */
+export function webPageNode(page: PageInfo): JsonLd {
+  const url = canonicalUrl(page.path);
+  return {
+    "@type": "WebPage",
+    "@id": url,
+    url,
+    name: page.title,
+    description: page.description,
+    inLanguage: "en",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": APP_ID },
+  };
+}
+
+/** A page's whole graph: the site's nodes, then the page. */
+export function pageGraph(page: PageInfo): JsonLd[] {
+  return [...siteGraph(), webPageNode(page)];
+}
+
+/**
+ * A <script type="application/ld+json"> of one graph (the only inline script the CSP allows). `<`, `>` and `&` are
+ * written as escapes, so that no value can end the script or start a comment; the JSON reads the same.
+ */
+export function jsonLdScript(graph: readonly JsonLd[]): string {
+  const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph })
+    .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
+/** Every forbidden key (SPEC §2) found anywhere in a JSON-LD value, as `path.to.key`; empty when there is none. */
+export function forbiddenKeys(value: unknown, at = "$"): string[] {
+  if (Array.isArray(value)) return value.flatMap((item, index) => forbiddenKeys(item, `${at}[${index}]`));
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, child]) => [
+    ...((FORBIDDEN_JSON_LD_KEYS as readonly string[]).includes(key) ? [`${at}.${key}`] : []),
+    ...forbiddenKeys(child, `${at}.${key}`),
+  ]);
+}
