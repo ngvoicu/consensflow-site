@@ -1,4 +1,4 @@
-<!-- Pinned from https://github.com/ngvoicu/consensflow-4/blob/v4.0.0-alpha.25/docs/CODE_SIGNING_POLICY.md by scripts/pin-release.ts. Do not edit by hand. -->
+<!-- Pinned from https://github.com/ngvoicu/consensflow-4/blob/v4.0.0-alpha.26/docs/CODE_SIGNING_POLICY.md by scripts/pin-release.ts. Do not edit by hand. -->
 
 # Code Signing Policy
 
@@ -81,7 +81,7 @@ Only artifact types and paths needed for official Windows releases may be admitt
 
 ## Open-Source Integrity
 
-ConsensFlow 4 is open source under the OSI-approved [MIT License](https://github.com/ngvoicu/consensflow-4/blob/v4.0.0-alpha.25/LICENSE). The project has:
+ConsensFlow 4 is open source under the OSI-approved [MIT License](https://github.com/ngvoicu/consensflow-4/blob/v4.0.0-alpha.26/LICENSE). The project has:
 
 - no commercial dual-licensing arrangement;
 - zero proprietary or closed-source project components;
