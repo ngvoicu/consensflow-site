@@ -130,8 +130,16 @@ describe("markdown twins", () => {
   });
 
   it("computes per-page sitemap.xml lastmod dates from release.json and compare.json", () => {
-    const release = parseRelease(releaseJson);
+    // A fixed release date, not the committed one: Pin Release rewrites src/data/release.json and then runs this suite
+    // before it commits, so the expected dates must not depend on which release is pinned.
+    const release = { ...parseRelease(releaseJson), pubDate: "2026-12-10T14:51:33Z" };
     const compare = parseCompare(compareJson);
+    expect(sitemapDates({ ...release, pubDate: "2026-12-12T09:00:00Z" }, compare)).toEqual({
+      "/": "2026-12-12",
+      "/compare/": "2026-12-11",
+      "/privacy/": "2026-12-12",
+      "/code-signing/": "2026-12-12",
+    });
     const dates = sitemapDates(release, compare);
     expect(dates).toEqual({
       "/": "2026-12-11",
