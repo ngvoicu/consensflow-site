@@ -96,7 +96,7 @@ const storeLive = storeRecord.status === "live";
               height="19"
               decoding="async"
             />
-            <span>Antigravity <span class="harness-alias">agy</span></span>
+            <span>Antigravity <span class="harness-alias"><span class="sr-only">(</span>agy<span class="sr-only">)</span></span></span>
           </li>
         </ul>
       </div>
@@ -239,7 +239,7 @@ const storeLive = storeRecord.status === "live";
         </div>
 
         <div class="role-row">
-          <dt class="role-name">8 taking roles</dt>
+          <dt class="role-name">8 task roles</dt>
           <dd class="role-count tabular">1×–5× each</dd>
           <dd>
             Worker, frontend designer, architect, researcher, advisor, reviewer, tester, and integrator. Each role and
@@ -350,18 +350,19 @@ const storeLive = storeRecord.status === "live";
 
         <article class="capability-row capability-row-reverse">
           <div class="capability-copy">
-            <h3>Switch a team member&rsquo;s harness or model and resume</h3>
+            <h3>Switch Chief, Counsel, or a Lead onto another harness or model</h3>
             <p>
-              Move any team member onto a different configured harness or model and pick back up in the same task
-              conversation instead of resetting the thread.
+              Move the Chief, Counsel, or any Lead onto another configured harness or model — after the current turn
+              or right away. It opens a fresh session with an optional handover, while earlier conversations stay in
+              History.
             </p>
           </div>
           <div class="capability-media">
             <Screen
               slot="switch-harness"
               ratio="16/10"
-              alt="Team member controls switching harness and model selection before resuming a conversation."
-              summary="In-place harness and model switch keeping the team member's task thread ready to resume."
+              alt="Switch dialog moving @lead1 from Codex to Claude Code on a fresh session with earlier history handover option."
+              summary="Switching a Lead onto another harness and model: fresh session with optional History handover while earlier conversations stay saved."
             />
           </div>
         </article>

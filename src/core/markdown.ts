@@ -362,7 +362,10 @@ function listOf(items: readonly Element[], ordered: boolean, ctx: Context): stri
     .join("\n");
 }
 
-/** A list of terms: one item per term, "term: what it is". */
+/**
+ * A list of terms: one item per term, "term: what it is". What opens with a block of its own (a list, a fenced block)
+ * starts on the line under "term:", set in as the item's own content.
+ */
 function definitions(element: Element, ctx: Context): string {
   const pairs: { term: Element[]; detail: Element[] }[] = [];
   const visit = (nodes: readonly Node[]): void => {
@@ -378,7 +381,8 @@ function definitions(element: Element, ctx: Context): string {
     .map(({ term, detail }) => {
       const head = term.map((item) => inline(item.children, ctx, " ").replace(/\s+/g, " ").trim()).join(" ");
       const body = detail.flatMap((item) => blocks(item.children, ctx)).join("\n");
-      const lines = `${head}${head && body ? ": " : ""}${body}`.split("\n");
+      const opensBlock = /^(?:[-+*]\s|\d+[.)]\s|```)/.test(body);
+      const lines = `${head}${head && body ? (opensBlock ? ":\n" : ": ") : ""}${body}`.split("\n");
       return `- ${lines.map((line, index) => (index === 0 || !line ? line : `  ${line}`)).join("\n")}`;
     })
     .join("\n");

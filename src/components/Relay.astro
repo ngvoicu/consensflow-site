@@ -144,7 +144,7 @@ const steps = [
           data-relay-caption={step.caption}
         >
           <div class="relay-step-head">
-            <span class="relay-step-num tabular">{step.num}</span>
+            <span class="relay-step-num tabular" data-md-skip>{step.num}</span>
             <span class:list={["relay-step-lane", `relay-step-lane-${step.state}`]}>{step.lane}</span>
           </div>
           <h3 class="relay-step-title">{step.title}</h3>

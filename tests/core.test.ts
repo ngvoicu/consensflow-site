@@ -73,6 +73,14 @@ describe("markdown twins", () => {
     expect(htmlToMarkdown('<p>Keep</p><p data-md-skip>Drop</p>', { base: "https://consensflow.ngvoicu.dev/" })).toBe("Keep");
   });
 
+  it("sets a term's list under the term, and keeps a plain detail on the term's line", () => {
+    const dl = `<dl><div><dt>macOS <span>signed</span></dt><dd><ul><li><a href="/a.dmg">Apple Silicon</a> <span>19.7 MB</span></li>
+<li><a href="/b.dmg">Intel</a></li></ul></dd></div><div><dt>Chief</dt><dd>Always 1</dd></div></dl>`;
+    expect(htmlToMarkdown(dl, { base: "https://consensflow.ngvoicu.dev/" })).toBe(
+      "- macOS signed:\n  - [Apple Silicon](https://consensflow.ngvoicu.dev/a.dmg) 19.7 MB\n  - [Intel](https://consensflow.ngvoicu.dev/b.dmg)\n- Chief: Always 1",
+    );
+  });
+
   it("writes llms.txt from the pages", () => {
     const text = llmsTxt([{ path: "/", html }]);
     expect(text).toMatch(/^# ConsensFlow 4\n\n> A & B\.\n/);
