@@ -1,4 +1,5 @@
 ---
+import BoardShowcase from "../components/BoardShowcase.astro";
 import CompanionStrip from "../components/CompanionStrip.astro";
 import InstallBlock from "../components/InstallBlock.astro";
 import Relay from "../components/Relay.astro";
@@ -121,8 +122,8 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <h2 class="section-title" id="workspace-heading">Open only the columns you want in front of you</h2>
       <p class="section-intro">
-        Start compact while planning with the Chief, pull live terminals alongside the board when watching work run, or
-        bring read-only Counsel advisors into view beside both.
+        Start focused while planning with the Chief, pull live terminals alongside the board when watching work run, or
+        bring a read-only Counsel in beside your Chief for a second opinion.
       </p>
       <WorkspaceToggle />
     </div>
@@ -133,9 +134,30 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <h2 class="section-title" id="real-terminals-heading">Keep every harness&rsquo;s real terminal</h2>
       <p class="section-intro">
-        Most multi-agent setups force a trade between keeping the CLI you already know and giving agents real structure.
-        ConsensFlow 4 leaves every terminal interface intact and puts coordination beside it.
+        Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity (<code>agy</code>) each run as the original CLI,{" "}
+        <strong>completely unmodified</strong>, in a real interactive terminal. ConsensFlow 4 makes{" "}
+        <strong>zero writes to your harness config folders</strong>; coordination happens on a board beside the
+        terminal.
       </p>
+
+      <div class="kept">
+        <p class="kept-lead">
+          Because nothing replaces the CLI behind a chat wrapper, everything you already configured and everything each
+          harness provides natively <strong>stays available to every role</strong>: Chief, Counsel, Leads, and task
+          teammates.
+        </p>
+        <ul class="kept-list">
+          <li>Connectors</li>
+          <li>MCP servers</li>
+          <li>Plugins</li>
+          <li>Extensions</li>
+          <li>Skills</li>
+          <li>Hooks</li>
+          <li>Slash commands</li>
+          <li>Custom settings</li>
+          <li class="kept-item-wide">Any browser-use or computer-use you have enabled on a harness</li>
+        </ul>
+      </div>
 
       <ul class="contrast-row">
         <li class="contrast-col">
@@ -148,8 +170,8 @@ const storeLive = storeRecord.status === "live";
         <li class="contrast-col">
           <h3 class="item-title">Wrapper and chat orchestrators</h3>
           <p>
-            Structured task coordination, but each harness&rsquo;s interface is replaced or narrowed behind a separate
-            chat feed when native features move ahead.
+            Structured coordination in a thread or chat UI, built on wrappers or protocols like ACP. The native
+            interactive terminal is replaced, so new CLI features drop out or wait for an adapter update.
           </p>
         </li>
         <li class="contrast-col contrast-col-featured">
@@ -242,28 +264,52 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 6: Capability rows */}
+  {/* Band 6: Counsel */}
+  <section class="band band-ruled" id="counsel" aria-labelledby="counsel-heading">
+    <div class="site-wrap">
+      <div class="capability-row">
+        <div class="counsel-copy">
+          <h2 class="section-title" id="counsel-heading">Put a read-only Counsel beside your Chief</h2>
+          <p class="counsel-intro">
+            Counsel is an independent peer in its own terminal. Ask it about a plan, a diff, or a teammate&rsquo;s
+            result, and get a second opinion from an agent that isn&rsquo;t doing the work.
+          </p>
+          <ul class="fact-list">
+            <li>
+              <strong>Reads</strong> the board, your code and specs, and teammates&rsquo; conversations and history.
+            </li>
+            <li><strong>Never</strong> edits files, runs tasks, or changes the team.</li>
+            <li><strong>Drafts</strong> notes for the Chief that wait for your approval.</li>
+          </ul>
+        </div>
+        <div class="capability-media">
+          <Screen
+            slot="counsel-workspace"
+            ratio="16/10"
+            alt="ConsensFlow 4 workspace with a Counsel pane open to the left of the Chief and the compact Board, showing Counsel's read-only review of the Chief's plan."
+            summary="Counsel, the Chief, and the compact Board side by side: a read-only second opinion on the plan in progress."
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Band 7: Capability rows */}
   <section class="band band-ruled" id="capabilities" aria-labelledby="capabilities-heading">
     <div class="site-wrap">
       <h2 class="section-title" id="capabilities-heading">Built for direct, everyday engineering work</h2>
 
       <div class="capability-list">
-        <article class="capability-row">
-          <div class="capability-copy">
-            <h3>Direct edits, ordered by task dependencies</h3>
+        <article class="board-feature">
+          <div class="capability-copy board-feature-copy">
+            <h3>One shared folder, kept in order by the Board</h3>
             <p>
-              ConsensFlow itself runs zero git commands and creates no worktrees; teammates work directly in your
-              project, and overlapping work is ordered through task dependencies.
+              The whole team works in one shared project folder, even a folder without Git. ConsensFlow runs zero git
+              commands and never forces worktrees: overlapping edits are ordered with task dependencies, while the
+              Chief, Leads, and teammates are free to decide for themselves when to branch or create worktrees.
             </p>
           </div>
-          <div class="capability-media">
-            <Screen
-              slot="board-dependencies"
-              ratio="16/10"
-              alt="Task board displaying queued and active tasks linked by dependency ordering."
-              summary="Shared task board with queued work ordered through explicit task dependencies inside one project folder."
-            />
-          </div>
+          <BoardShowcase />
         </article>
 
         <article class="capability-row capability-row-reverse">
@@ -304,9 +350,9 @@ const storeLive = storeRecord.status === "live";
 
         <article class="capability-row capability-row-reverse">
           <div class="capability-copy">
-            <h3>Switch a member&rsquo;s harness or model and resume</h3>
+            <h3>Switch a team member&rsquo;s harness or model and resume</h3>
             <p>
-              Move any active seat onto a different configured harness or model and pick back up in the same task
+              Move any team member onto a different configured harness or model and pick back up in the same task
               conversation instead of resetting the thread.
             </p>
           </div>
@@ -315,7 +361,7 @@ const storeLive = storeRecord.status === "live";
               slot="switch-harness"
               ratio="16/10"
               alt="Team member controls switching harness and model selection before resuming a conversation."
-              summary="In-place harness and model switch keeping the member's task thread ready to resume."
+              summary="In-place harness and model switch keeping the team member's task thread ready to resume."
             />
           </div>
         </article>
@@ -323,7 +369,7 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 7: Before you start */}
+  {/* Band 8: Before you start */}
   <section class="band band-ruled" id="before-you-start" aria-labelledby="before-heading">
     <div class="site-wrap">
       <h2 class="section-title" id="before-heading">Before you start</h2>
@@ -363,6 +409,6 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 8: Companion strip */}
+  {/* Band 9: Companion strip */}
   <CompanionStrip />
 </BaseLayout>

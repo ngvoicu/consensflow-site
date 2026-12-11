@@ -153,6 +153,37 @@
       }
     },
     {
+      "id": "unmodified-cli-setup",
+      "label": "Unmodified CLI & native harness setup",
+      "cells": {
+        "cf4": {
+          "value": "Yes — unmodified CLIs, zero writes to your harness configs; connectors, MCP servers, plugins, extensions, skills, hooks, slash commands, and each harness's own browser and computer use work in every role",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
+          "checked": "2026-12-11"
+        },
+        "orca": {
+          "value": "Yes — run your own agent as its raw CLI, or in Orca's chat UI; Orca adds its own plugins, a built-in browser, and a CLI that lets agents drive desktop apps",
+          "source": "https://github.com/stablyai/orca/blob/main/README.md",
+          "checked": "2026-12-11"
+        },
+        "t3code": {
+          "value": "Drives built-in providers and ACP agents (ACP v2 preview, v1 fallback) in T3 Code's thread UI; each agent keeps its own sign-in, slash commands, and skills",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-acp.md",
+          "checked": "2026-12-11"
+        },
+        "bb": {
+          "value": "Runs your signed-in provider CLIs and ACP agents in bb's thread UI, reusing their credentials and native skills; extends through bb plugins",
+          "source": "https://github.com/get-bb/bb/blob/main/packages/bb-app/README.md#provider-credentials",
+          "checked": "2026-12-11"
+        },
+        "cmux": {
+          "value": "Yes — CLIs run directly in native libghostty terminal panes, with opt-in cmux hooks and Claude integration, beside a scriptable in-app browser",
+          "source": "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+          "checked": "2026-12-11"
+        }
+      }
+    },
+    {
       "id": "task-board",
       "label": "Task board & roles",
       "cells": {
@@ -188,9 +219,9 @@
       "label": "Project folder & worktrees",
       "cells": {
         "cf4": {
-          "value": "One shared project folder; ConsensFlow creates no worktrees and orders overlapping work with task dependencies",
+          "value": "One shared project folder that works even without Git; ConsensFlow runs no git commands and never forces worktrees, orders overlapping edits with task dependencies, and lets agents decide when to branch or use a worktree",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
-          "checked": "2026-12-10"
+          "checked": "2026-12-11"
         },
         "orca": {
           "value": "An isolated git worktree per workspace",

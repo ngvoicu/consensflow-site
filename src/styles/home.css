@@ -61,6 +61,7 @@
   /* ---- Install block (no-JS dual view -> progressive tabs) ---- */
   .install {
     max-inline-size: 46rem;
+    --install-tab-size: 2.625rem;
   }
 
   .install-box {
@@ -83,7 +84,7 @@
   .install-tab {
     position: relative;
     flex: none;
-    min-block-size: 2.625rem;
+    min-block-size: var(--install-tab-size);
     padding: 0.5rem 0.875rem;
     border: 0;
     background: transparent;
@@ -163,9 +164,29 @@
     color: var(--muted);
   }
 
-  .install-verify {
-    margin-block-start: 0.75rem;
-    font-size: 0.84375rem;
+  /* Where scripting is on, the first paint already has the tabbed block's shape, so install-tabs.ts mounting
+     moves nothing on the page: one command shows, under a row the height of the tablist (a tab plus the
+     tablist's border), where its label waits for the tabs. Without scripting, and in browsers that cannot
+     tell, both commands stay stacked as above. */
+  @media (scripting: enabled) {
+    [data-install]:not([data-install-ready]) .install-panels {
+      position: relative;
+      margin-block-start: calc(var(--install-tab-size) + 1px);
+    }
+
+    [data-install]:not([data-install-ready]) .install-panel + .install-panel {
+      display: none;
+    }
+
+    /* Out of flow, in the reserved row, at the inner's inline padding. */
+    [data-install]:not([data-install-ready]) .install-panel-label {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline-start: 1.125rem;
+      display: flex;
+      align-items: center;
+      block-size: calc(var(--install-tab-size) + 1px);
+    }
   }
 
   .install-downloads {
@@ -232,13 +253,13 @@
     color: var(--muted);
   }
 
+  /* Same quiet qualifier as "signed & notarized", but a link to the signing status */
   .download-unsigned {
-    text-decoration: none;
+    text-decoration-color: var(--line-strong);
   }
 
   .download-unsigned:hover {
-    text-decoration: underline;
-    color: var(--amber);
+    color: var(--text);
   }
 
   .download-group dd {
@@ -265,10 +286,6 @@
   .download-size {
     font-size: 0.78125rem;
     color: var(--muted);
-  }
-
-  .download-footnote {
-    font-size: 0.8125rem;
   }
 
   .download-store {
@@ -369,7 +386,8 @@
     padding: 0;
   }
 
-  .ws-stops {
+  .ws-stops,
+  .bs-stops {
     display: inline-flex;
     flex-wrap: wrap;
     padding: 0.25rem;
@@ -379,7 +397,8 @@
     background-color: var(--bg-deep);
   }
 
-  .ws-stop {
+  .ws-stop,
+  .bs-stop {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -395,19 +414,29 @@
     transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
   }
 
-  .ws-stop:hover {
+  .ws-stop:hover,
+  .bs-stop:hover {
     color: var(--text);
   }
 
-  .ws-stop:has(.ws-radio:checked) {
+  .ws-stop:has(.ws-radio:checked),
+  .bs-stop:has(.bs-radio:checked) {
     background-color: var(--surface);
     border-color: var(--violet-line);
     color: var(--text);
   }
 
-  .ws-stop:has(.ws-radio:focus-visible) {
+  .ws-stop:has(.ws-radio:focus-visible),
+  .bs-stop:has(.bs-radio:focus-visible) {
     outline: 2px solid var(--violet-line);
     outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .ws-stop,
+    .bs-stop {
+      min-block-size: 2.75rem;
+    }
   }
 
   .ws-caption-bar {
@@ -531,9 +560,65 @@
     }
   }
 
-  /* ---- Band 3: Why real terminals (ruled 3-way prose contrast + SVG) ---- */
+  /* ---- Band 3: Why real terminals (kept-setup ledger, ruled 3-way prose contrast + SVG) ---- */
+  .kept {
+    margin-block-start: 2.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 54rem) {
+    .kept {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(1.5rem, 3.5vw, 3rem);
+      align-items: start;
+    }
+  }
+
+  .kept-lead {
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    line-height: 1.5;
+    letter-spacing: -0.008em;
+    color: var(--text);
+    max-inline-size: 40ch;
+  }
+
+  .kept-lead strong {
+    font-weight: 620;
+  }
+
+  .kept-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+
+  @media (min-width: 70rem) {
+    .kept-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .kept-list li {
+    padding-block: 0.6875rem;
+    border-block-start: 1px solid var(--line-soft);
+    font-size: 0.9375rem;
+    font-weight: 540;
+    line-height: 1.4;
+    color: var(--text);
+  }
+
+  .kept-list .kept-item-wide {
+    grid-column: 1 / -1;
+    border-block-end: 1px solid var(--line-soft);
+  }
+
   .contrast-row {
-    margin-block: 2.25rem;
+    margin-block: 2.75rem 2.25rem;
     padding: 0;
     list-style: none;
     display: grid;
@@ -1040,7 +1125,42 @@
     max-inline-size: 66ch;
   }
 
-  /* ---- Band 6: Capability rows ---- */
+  /* ---- Band 6: Counsel (split feature: ruled facts beside the screenshot) ---- */
+  .counsel-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .counsel-intro {
+    font-size: 1.03125rem;
+    line-height: 1.62;
+    color: var(--muted);
+    max-inline-size: 46ch;
+  }
+
+  .fact-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    border-block-end: 1px solid var(--line-soft);
+    max-inline-size: 46ch;
+  }
+
+  .fact-list li {
+    padding-block: 0.75rem;
+    border-block-start: 1px solid var(--line-soft);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .fact-list strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ---- Band 7: Capability rows ---- */
   .capability-list {
     margin-block-start: 2.5rem;
     display: flex;
@@ -1094,7 +1214,73 @@
     max-inline-size: 48ch;
   }
 
-  /* ---- Band 7: Before you start ---- */
+  /* ---- Band 7: Board feature (full-width, zero-JS Compact / Expanded showcase) ---- */
+  .board-feature {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .board-feature-copy h3 {
+    max-inline-size: 30ch;
+  }
+
+  .board-feature-copy p {
+    max-inline-size: 66ch;
+  }
+
+  .bs {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* Without :has() the picker cannot drive anything, so it stays hidden and both screens show in turn */
+  .bs-picker {
+    display: none;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* The real radio covers its stop, so pointer, touch, and keyboard all reach the native control */
+  .bs-radio {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .bs-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  @supports selector(:has(*)) {
+    .bs-picker {
+      display: block;
+    }
+
+    .bs-stage {
+      gap: 0;
+    }
+
+    .bs-state {
+      grid-area: 1 / 1;
+    }
+
+    .bs:has(#board-compact:checked) .bs-state-expanded,
+    .bs:has(#board-expanded:checked) .bs-state-compact {
+      visibility: hidden;
+    }
+  }
+
+  /* ---- Band 8: Before you start ---- */
   .prereq-grid {
     margin-block-start: 2rem;
     display: grid;
@@ -1123,7 +1309,7 @@
     max-inline-size: 54ch;
   }
 
-  /* ---- Band 8: Companion strip ---- */
+  /* ---- Band 9: Companion strip ---- */
   .companion-list {
     list-style: none;
     margin: 2.25rem 0 0;
@@ -1168,6 +1354,7 @@
 @media (forced-colors: active) {
   .install-box,
   .ws-stops,
+  .bs-stops,
   .ws-col,
   .relay-stage,
   .relay-card,
@@ -1181,9 +1368,24 @@
     border-block-end-color: Highlight;
   }
 
-  .ws-stop:has(.ws-radio:checked),
   .relay[data-relay-state="ready"] .relay-step[aria-current="step"] {
     border-color: Highlight;
+  }
+
+  /* The chosen stop is filled with the system's selection colours. forced-color-adjust keeps the fill and
+     its label as a pair (left to the browser, the label is repainted over a Canvas backplate). */
+  .ws-stop:has(.ws-radio:checked),
+  .bs-stop:has(.bs-radio:checked) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  /* Focus stays a separate ring outside the fill. */
+  .ws-stop:has(.ws-radio:focus-visible),
+  .bs-stop:has(.bs-radio:focus-visible) {
+    outline-color: CanvasText;
   }
 
   .relay-lane-dot {

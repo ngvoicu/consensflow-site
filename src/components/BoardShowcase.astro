@@ -1,0 +1,46 @@
+---
+/**
+ * Zero-JS Board showcase: the same Board in its two sizes, switched by native radios and CSS `:has()`.
+ * Both screens share one grid cell at the same 16/10 ratio and the inactive one is hidden with `visibility`,
+ * so the swap is instant, nothing moves, and both screenshots load together. Where `:has()` is missing the
+ * picker stays hidden and the two screens simply follow each other.
+ */
+import Screen from "./Screen.astro";
+---
+
+<div class="bs">
+  <fieldset class="bs-picker" data-md-skip>
+    <legend class="sr-only">Board view</legend>
+    <div class="bs-stops">
+      <label class="bs-stop" for="board-compact">
+        <input class="bs-radio" type="radio" name="board-view" id="board-compact" value="compact" />
+        <span class="bs-stop-label">Compact</span>
+      </label>
+      <label class="bs-stop" for="board-expanded">
+        <input class="bs-radio" type="radio" name="board-view" id="board-expanded" value="expanded" checked />
+        <span class="bs-stop-label">Expanded</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="bs-stage">
+    <Screen
+      class="bs-state bs-state-compact"
+      slot="hero-team"
+      ratio="16/10"
+      wide
+      alt="The Board in its compact size: a side rail between the Chief and three live terminals, listing team members by role with their task cards."
+      summary="Compact Board: a side rail between the Chief and the live terminals, with team members grouped by role and their task cards."
+      caption="Compact: a side rail beside your Chief and live terminals, with team members grouped by role and their task cards at a glance."
+    />
+    <Screen
+      class="bs-state bs-state-expanded"
+      slot="board-dependencies"
+      ratio="16/10"
+      wide
+      alt="The Board expanded to six columns, Backlog, Queued, Working, Waiting, Done, and Finished, with one row per team member and task cards in their columns."
+      summary="Expanded Board: six columns from Backlog to Finished, with one row per team member."
+      caption="Expanded: six columns, Backlog → Queued → Working → Waiting → Done → Finished, with a row for each team member, so queued and dependent work shows across every role."
+    />
+  </div>
+</div>

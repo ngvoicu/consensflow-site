@@ -17,9 +17,12 @@ export const EXCLUDED_TOOLS = /\b1code\b|vibe\s*kanban/i;
  */
 export const CF4_NO_ROW_IDS = ["phone-control", "embedded-browser", "diff-review"] as const;
 
+const COMPUTER_USE = /\bcomputer use\b/i;
+
 /**
  * SPEC §2 terms no compare cell value or tool name may contain (row labels are exempt: a row may be named after an
- * unshipped capability, as long as ConsensFlow 4's cell says "No"). WEB-10's check-site.ts enforces the full rule on
+ * unshipped capability, as long as ConsensFlow 4's cell says "No"; {@link ROW_ALLOWED_TERMS} grants the one row-level
+ * exception). WEB-10's check-site.ts enforces the full rule on
  * the built page; this keeps the data itself clean at build time.
  */
 export const COMPARE_DENIED_TERMS: readonly RegExp[] = [
@@ -43,7 +46,7 @@ export const COMPARE_DENIED_TERMS: readonly RegExp[] = [
   /\bconsulting\b/i,
   /\bpartner(?:ship)?s?\b/i,
   /\bembedded browser\b/i,
-  /\bcomputer use\b/i,
+  COMPUTER_USE,
   /\bLinux\s+(?:desktop|GUI|app)\b/i,
   /\bmobile app\b/i,
   /\biOS\b/i,
@@ -58,6 +61,21 @@ export const COMPARE_DENIED_TERMS: readonly RegExp[] = [
 /** The terms of {@link COMPARE_DENIED_TERMS} that `text` contains, as their patterns. */
 export function deniedTermsIn(text: string): string[] {
   return COMPARE_DENIED_TERMS.filter((pattern) => pattern.test(text)).map(String);
+}
+
+/**
+ * Denied terms a row may still use because stating them accurately is the row's point. `unmodified-cli-setup` credits
+ * browser and computer use to each harness's own setup, which keeps working because ConsensFlow 4 runs the harness
+ * CLI unmodified; ConsensFlow 4 itself ships neither (its `embedded-browser` cell still reads "No").
+ */
+export const ROW_ALLOWED_TERMS: Readonly<Partial<Record<string, readonly RegExp[]>>> = {
+  "unmodified-cli-setup": [COMPUTER_USE],
+};
+
+/** The terms of {@link COMPARE_DENIED_TERMS} a cell of row `rowId` contains, less those {@link ROW_ALLOWED_TERMS} grants it. */
+export function deniedTermsInCell(rowId: string, text: string): string[] {
+  const allowed = new Set((ROW_ALLOWED_TERMS[rowId] ?? []).map(String));
+  return deniedTermsIn(text).filter((term) => !allowed.has(term));
 }
 
 /** A `YYYY-MM-DD` date. */
@@ -131,7 +149,7 @@ export const CompareSchema = z
       if (seen.has(row.id)) ctx.addIssue({ code: "custom", message: `duplicate row id ${row.id}`, path: ["rows", index, "id"] });
       seen.add(row.id);
       for (const key of COMPARE_TOOL_KEYS) {
-        const denied = deniedTermsIn(row.cells[key].value);
+        const denied = deniedTermsInCell(row.id, row.cells[key].value);
         if (denied.length) {
           ctx.addIssue({ code: "custom", message: `denied term ${denied.join(", ")}`, path: ["rows", index, "cells", key, "value"] });
         }

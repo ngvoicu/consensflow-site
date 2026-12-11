@@ -450,9 +450,17 @@
     z-index: 40;
     border-block-end: 1px solid var(--line-soft);
     background-color: var(--header-bg);
-    background-color: color-mix(in srgb, var(--header-bg) 86%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background-color: color-mix(in srgb, var(--header-bg) 88%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  /* Safari before 18 knows only the prefixed name. It has its own block because the build's last minify pass
+     keeps one of the two names when they share a rule: written after the plain one, the prefixed line was the
+     survivor, and every browser but Safari lost the blur. */
+  @supports (-webkit-backdrop-filter: blur(1px)) {
+    .site-header {
+      -webkit-backdrop-filter: blur(16px);
+    }
   }
 
   .site-header-inner {
@@ -854,6 +862,8 @@
     border-radius: var(--radius-sm);
     background-color: var(--bg-deep);
     color: var(--text);
+    /* The height of a .btn-sm row (2.125rem + block padding + border), held before a script reveals Copy. */
+    min-block-size: calc(2.125rem + 1.25rem + 2px);
   }
 
   .cmd-block code {
@@ -863,6 +873,17 @@
     padding-block: 0.125rem;
     white-space: nowrap;
     font-size: 0.875rem;
+  }
+
+  /* The command scrolls sideways on narrow screens, so it takes keyboard focus; the ring is drawn on its box.
+     Without :has() both rules drop and the command keeps the default ring. */
+  .cmd-block:has(code:focus-visible) {
+    outline: 2px solid var(--violet-line);
+    outline-offset: 2px;
+  }
+
+  .cmd-block:has(code:focus-visible) code {
+    outline: none;
   }
 
   .cmd-block .btn {
@@ -969,12 +990,16 @@
     color: var(--text);
   }
 
+  /* A long path breaks inside the line it would overflow; break-word (not anywhere) leaves table columns their width. */
   .prose :not(pre) > code {
     padding: 0.125rem 0.375rem;
     border-radius: 0.3125rem;
     border: 1px solid var(--line-soft);
     background-color: var(--surface-subtle);
     color: var(--text);
+    overflow-wrap: break-word;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .prose pre {

@@ -45,7 +45,13 @@ const alternatives: readonly { key: Exclude<CompareToolKey, "cf4">; text: string
 const cf4Class = (key: CompareToolKey): string | undefined => (key === "cf4" ? "is-cf4" : undefined);
 ---
 
-<BaseLayout path="/compare/" title={title} description={description}>
+<BaseLayout
+  path="/compare/"
+  title={title}
+  description={description}
+  ogImage="/og/compare.png"
+  ogImageAlt="How ConsensFlow 4 compares with Orca, T3 Code, bb, and cmux."
+>
   <div class="site-wrap band-tight">
     <div class="stack-lg">
       <header class="stack">

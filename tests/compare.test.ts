@@ -6,6 +6,7 @@ import {
   CF4_NO_ROW_IDS,
   COMPARE_TOOL_KEYS,
   deniedTermsIn,
+  deniedTermsInCell,
   lastChecked,
   parseCompare,
   type Compare,
@@ -81,9 +82,66 @@ describe("compare.json", () => {
     expect(row(compare, "desktop-os").cells.cf4.value).toBe("macOS, Windows (Linux headless host)");
   });
 
+  it("states the shared project folder without Git, worktrees left to the agents", () => {
+    const cell = row(compare, "worktrees").cells.cf4;
+    expect(cell.value).toMatch(/^One shared project folder that works even without Git; /);
+    expect(cell.value).toContain("runs no git commands and never forces worktrees");
+    expect(cell.value).toContain("task dependencies");
+    expect(cell.value).toContain("lets agents decide when to branch or use a worktree");
+    expect(cell.source).toBe("https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics");
+    expect(cell.checked).toBe("2026-12-11");
+  });
+
+  describe("the unmodified CLI & native harness setup row", () => {
+    const setup = row(compare, "unmodified-cli-setup");
+
+    it("sits right after the terminal row, checked 2026-12-11 against each project's own docs", () => {
+      expect(setup.label).toBe("Unmodified CLI & native harness setup");
+      const ids = compare.rows.map((entry) => entry.id);
+      expect(ids.indexOf("unmodified-cli-setup")).toBe(ids.indexOf("real-terminals") + 1);
+      expect(Object.fromEntries(COMPARE_TOOL_KEYS.map((key) => [key, setup.cells[key].source]))).toEqual({
+        cf4: "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
+        orca: "https://github.com/stablyai/orca/blob/main/README.md",
+        t3code: "https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-acp.md",
+        bb: "https://github.com/get-bb/bb/blob/main/packages/bb-app/README.md#provider-credentials",
+        cmux: "https://github.com/manaflow-ai/cmux/blob/main/README.md",
+      });
+      for (const key of COMPARE_TOOL_KEYS) expect(setup.cells[key].checked, key).toBe("2026-12-11");
+      expect(lastChecked(compare)).toBe("2026-12-11");
+    });
+
+    it("credits browser and computer use to each harness, not to ConsensFlow 4", () => {
+      const cf4 = setup.cells.cf4.value;
+      expect(cf4).toMatch(/^Yes — unmodified CLIs, zero writes to your harness configs; /);
+      for (const kept of ["connectors", "MCP servers", "plugins", "extensions", "skills", "hooks", "slash commands"]) {
+        expect(cf4).toContain(kept);
+      }
+      expect(cf4).toContain("each harness's own browser and computer use work in every role");
+      // The row's exemption covers only that attribution: the term appears once, credited to the harness, and in no
+      // other tool's cell.
+      expect(cf4.match(/computer use/gi)).toEqual(["computer use"]);
+      expect(cf4.replace("each harness's own browser and computer use", "")).not.toMatch(/computer use/i);
+      for (const key of COMPARE_TOOL_KEYS.filter((tool) => tool !== "cf4")) expect(setup.cells[key].value, key).not.toMatch(/computer use/i);
+    });
+
+    it("keeps Orca and cmux as CLI terminals and T3 Code and bb as thread UIs that also run ACP agents", () => {
+      const { orca, t3code, bb, cmux } = setup.cells;
+      expect(orca.value).toContain("raw CLI");
+      expect(cmux.value).toContain("libghostty terminal panes");
+      for (const cell of [orca, cmux]) expect(cell.value).not.toMatch(/\bthread\b|\bACP\b/i);
+      expect(t3code.value).toContain("ACP agents (ACP v2 preview, v1 fallback) in T3 Code's thread UI");
+      expect(bb.value).toContain("ACP agents in bb's thread UI");
+    });
+  });
+
+  it("states no ACP absolutes anywhere", () => {
+    expect(readText("src/data/compare.json")).not.toMatch(/\b(?:no|without|zero) ACP\b/i);
+    expect(comparePage).not.toMatch(/\b(?:no|without|zero) ACP\b/i);
+  });
+
   it("keeps every cell value and the page's prose free of SPEC §2 denied terms", () => {
     for (const entry of compare.rows) {
-      for (const key of COMPARE_TOOL_KEYS) expect(deniedTermsIn(entry.cells[key].value), `${entry.id}.${key}`).toEqual([]);
+      for (const key of COMPARE_TOOL_KEYS) expect(deniedTermsInCell(entry.id, entry.cells[key].value), `${entry.id}.${key}`).toEqual([]);
     }
     // The page's own words (the alternatives and notes), without its frontmatter imports or markup attributes. The
     // correction link's "pull request" wording is the one sanctioned exception (SPEC §6.2 PR-correction link).
@@ -165,6 +223,26 @@ describe("compare.json", () => {
     it("an .msix in a cell value", () => {
       const data = dataset();
       row(data, "signed-releases").cells.cf4.value = "Signed .msix";
+      expect(() => parseCompare(data)).toThrow(/denied term/);
+    });
+
+    it.each(["primary-model", "embedded-browser", "real-terminals"])("computer use outside the native-setup row (%s)", (id) => {
+      const data = dataset();
+      row(data, id).cells.orca.value = "Yes — built-in computer use";
+      expect(() => parseCompare(data)).toThrow(/denied term/);
+    });
+
+    it("any other denied term in the native-setup row", () => {
+      for (const value of ["Yes — no ACP", "Yes — an embedded browser", "Yes — iOS app"]) {
+        const data = dataset();
+        row(data, "unmodified-cli-setup").cells.cf4.value = value;
+        expect(() => parseCompare(data), value).toThrow(/denied term/);
+      }
+    });
+
+    it("an ACP absolute in any cell", () => {
+      const data = dataset();
+      row(data, "unmodified-cli-setup").cells.t3code.value = "Thread UI, without ACP";
       expect(() => parseCompare(data)).toThrow(/denied term/);
     });
   });

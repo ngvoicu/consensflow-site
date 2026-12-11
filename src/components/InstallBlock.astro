@@ -26,8 +26,6 @@ const windowsDownloads: readonly { label: string; item: Download }[] = [
   { label: "Portable (.exe)", item: release.downloads.windowsX64PortableExe },
   { label: "Portable (.zip)", item: release.downloads.windowsX64PortableZip },
 ];
-
-const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current release";
 ---
 
 <section class="install" id="install" aria-label="Install ConsensFlow 4" data-install>
@@ -67,7 +65,7 @@ const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current
         <div class="install-panel-inner">
           <p class="install-panel-label">macOS &amp; Linux</p>
           <div class="cmd-block">
-            <code data-install-code="unix">{unixCommand}</code>
+            <code data-install-code="unix" tabindex="0">{unixCommand}</code>
             <button
               type="button"
               class="btn btn-secondary btn-sm copy"
@@ -95,7 +93,7 @@ const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current
         <div class="install-panel-inner">
           <p class="install-panel-label">Windows (PowerShell)</p>
           <div class="cmd-block">
-            <code data-install-code="windows">{windowsCommand}</code>
+            <code data-install-code="windows" tabindex="0">{windowsCommand}</code>
             <button
               type="button"
               class="btn btn-secondary btn-sm copy"
@@ -107,16 +105,7 @@ const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current
               Copy
             </button>
           </div>
-          <p class="install-panel-note">
-            Per-user installer for Windows 10 (build 19041+) and Windows 11 (x64).
-            {!release.windowsSigned && (
-              <>
-                {" "}
-                Verified with ConsensFlow 4&rsquo;s Ed25519 signature; the executable is currently unsigned (
-                <a href="/code-signing/">code signing details</a>).
-              </>
-            )}
-          </p>
+          <p class="install-panel-note">Per-user installer for Windows 10 (build 19041+) and Windows 11 (x64).</p>
         </div>
       </div>
     </div>
@@ -124,14 +113,9 @@ const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current
     <p class="sr-only" role="status" aria-live="polite" data-install-status data-md-skip></p>
   </div>
 
-  <p class="install-verify meta">
-    Both commands verify ConsensFlow 4&rsquo;s Ed25519 release signature and checksums before installing.
-  </p>
-
   <div class="install-downloads" data-release>
     <div class="install-downloads-head">
       <span class="install-downloads-title">Direct downloads</span>
-      <span class="pill tabular" data-release>{channelNote} · {release.tag}</span>
       <a class="install-all-link" href={release.releaseUrl}>All assets on GitHub</a>
     </div>
 
@@ -154,11 +138,11 @@ const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current
 
       <div class="download-group">
         <dt>
-          Windows x64
+          Windows x64{" "}
           {
             !release.windowsSigned && (
-              <a class="pill pill-amber download-unsigned" href="/code-signing/">
-                unsigned
+              <a class="download-qualifier download-unsigned" href="/code-signing/">
+                unsigned<span class="sr-only">: code signing status</span>
               </a>
             )
           }
@@ -168,10 +152,7 @@ const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current
             {
               windowsDownloads.map(({ label, item }) => (
                 <li>
-                  <a href={item.url}>
-                    {label}
-                    {!release.windowsSigned && item.filename.endsWith(".exe") ? " (unsigned)" : ""}
-                  </a>
+                  <a href={item.url}>{label}</a>
                   <span class="download-size tabular">{formatMegabytes(item.size)}</span>
                 </li>
               ))
@@ -180,15 +161,6 @@ const channelNote = release.channel === "alpha" ? "Pre-release alpha" : "Current
         </dd>
       </div>
     </dl>
-
-    {
-      !release.windowsSigned && (
-        <p class="download-footnote meta">
-          Windows setup and portable executables are not Authenticode-signed yet. See{" "}
-          <a href="/code-signing/">Code signing</a> to verify SHA-256 checksums and track signing status.
-        </p>
-      )
-    }
 
     {
       storeLive && storeUrl && (
