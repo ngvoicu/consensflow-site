@@ -31,7 +31,7 @@ export interface Props {
   alt: string;
   summary: string;
   caption?: string;
-  ratio?: "16/10" | "16/9";
+  ratio?: "16/10" | "16/9" | "9/5";
   /** Above-the-fold hero only: eager, high fetch priority, synchronous decode. */
   priority?: boolean;
   /** The frame spans the full page wrap (not one column of a split row), so `sizes` asks for the wide image. */
@@ -53,7 +53,12 @@ const {
 } = Astro.props;
 
 const resolvedMedia: ScreenMedia | undefined = media ?? screensManifest.screens[slot];
-const ratioClass = ratio === "16/9" ? "screen-ratio-16-9" : "screen-ratio-16-10";
+const ratioClasses = {
+  "16/10": "screen-ratio-16-10",
+  "16/9": "screen-ratio-16-9",
+  "9/5": "screen-ratio-9-5",
+} as const satisfies Record<NonNullable<Props["ratio"]>, string>;
+const ratioClass = ratioClasses[ratio];
 const defaultSizes = wide ? "(min-width: 75rem) 1040px, 94vw" : "(min-width: 56rem) 560px, 94vw";
 
 /** The widest candidate of a `srcset` (`"/a-1200.avif 1200w, /a-2400.avif 2400w"` → `/a-2400.avif`). */

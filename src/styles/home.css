@@ -306,6 +306,10 @@
     aspect-ratio: 16 / 9;
   }
 
+  .screen-ratio-9-5 {
+    aspect-ratio: 9 / 5;
+  }
+
   .screen-frame picture,
   .screen-frame img {
     inline-size: 100%;

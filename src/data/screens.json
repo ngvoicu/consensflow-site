@@ -30,16 +30,16 @@
       }
     },
     "hero-team": {
-      "avifSrcSet": "/screens/hero-team-1200.c87ab7d1.avif 1200w, /screens/hero-team-2400.dea1ff2f.avif 2400w",
-      "webpSrc": "/screens/hero-team-1200.e7f33214.webp",
+      "avifSrcSet": "/screens/hero-team-1200.e8b877c2.avif 1200w, /screens/hero-team-2400.2060caed.avif 2400w",
+      "webpSrc": "/screens/hero-team-1200.834b2a1a.webp",
       "width": 2400,
-      "height": 1500,
-      "sourceWidth": 3200,
+      "height": 1333,
+      "sourceWidth": 3600,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 73762,
-        "avif2400": 168507,
-        "webp1200": 91416
+        "avif1200": 52069,
+        "avif2400": 120501,
+        "webp1200": 64226
       }
     },
     "remote-machines": {
