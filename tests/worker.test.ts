@@ -11,6 +11,8 @@ import worker, { handleRequest, type Env } from "../worker/index.ts";
 
 const PROD = SITE_ORIGIN;
 const LOCAL = "http://localhost:8791";
+/** Production Workers Assets returns bare `text/html`; the Worker adds `charset=utf-8`. */
+const ASSET_HTML_TYPE = "text/html";
 const HTML_TYPE = "text/html; charset=utf-8";
 const NOT_FOUND_BODY = "<!doctype html><title>Not found</title>";
 /** SPEC §5.3, verbatim. */
@@ -23,7 +25,7 @@ interface FakeFile {
   type: string;
 }
 
-const page = (name: string): FakeFile => ({ body: `<!doctype html><title>${name}</title><main>${name}</main>`, type: HTML_TYPE });
+const page = (name: string): FakeFile => ({ body: `<!doctype html><title>${name}</title><main>${name}</main>`, type: ASSET_HTML_TYPE });
 const twin = (name: string): FakeFile => ({ body: `---\ntitle: ${name}\n---\n\n# ${name}\n`, type: "text/markdown" });
 
 /** The built site as the file layer sees it, by the path env.ASSETS is asked for. */
@@ -74,7 +76,7 @@ function fakeEnv(files: Record<string, FakeFile> = SITE) {
       const head = request.method === "HEAD";
       const path = new URL(request.url).pathname;
       const file = files[path];
-      if (!file) return frozen(head ? null : NOT_FOUND_BODY, 404, { "Content-Type": HTML_TYPE });
+      if (!file) return frozen(head ? null : NOT_FOUND_BODY, 404, { "Content-Type": ASSET_HTML_TYPE });
       const etag = `"${path}"`;
       const headers = { "Content-Type": file.type, ETag: etag, Vary: "Accept-Encoding" };
       if (request.headers.get("If-None-Match") === etag) return frozen(null, 304, headers);
@@ -230,10 +232,31 @@ describe("routing order", () => {
     expect(response.headers.get("Location")).toBe(`${LOCAL}/privacy/?a=1`);
   });
 
-  it.each(["//evil.com/index.html", "//evil.com/privacy", "/%2F%2Fevil.com/index.html", "/x/index.html", "/privacy/index.htm"])("GET %s never redirects", async (path) => {
+  it.each(["//evil.com/index.html", "//evil.com/privacy", "/%2F%2Fevil.com/index.html", "/x/index.html", "/privacy/index.htm", "//evil.com/index.md", "/unknown.md", "/privacy.md/"])("GET %s never redirects", async (path) => {
     const { response } = await call(`${PROD}${path}`);
     expect(response.status).toBe(404);
     expect(response.headers.get("Location")).toBeNull();
+  });
+
+  it.each([
+    ["/index.md", "/index.html.md"],
+    ["/privacy.md", "/privacy/index.html.md"],
+    ["/privacy/index.md", "/privacy/index.html.md"],
+    ["/code-signing.md", "/code-signing/index.html.md"],
+    ["/code-signing/index.md", "/code-signing/index.html.md"],
+    ["/compare.md", "/compare/index.html.md"],
+    ["/compare/index.md", "/compare/index.html.md"],
+    ["/compare.md?x=1", "/compare/index.html.md?x=1"],
+  ])("GET %s → 301 %s (always canonical production origin)", async (from, to) => {
+    for (const origin of [PROD, LOCAL]) {
+      const { response, body, asked } = await call(`${origin}${from}`);
+      expect(response.status).toBe(301);
+      expect(response.headers.get("Location")).toBe(`${PROD}${to}`);
+      expect(response.headers.get("X-Robots-Tag")).toBeNull();
+      expectBase(response.headers);
+      expect(body).toBe("");
+      expect(asked).toEqual([]);
+    }
   });
 
   it.each(PAGE_PATHS.map((path) => [`${path}index.html.md`, path] as const))("GET %s → its twin with rel=canonical", async (twinUrl, pagePath) => {
@@ -351,7 +374,7 @@ function trackingEnv(files: Record<string, FakeFile>) {
         },
         { highWaterMark: 0 },
       );
-      return frozen(notFound, 404, { "Content-Type": HTML_TYPE });
+      return frozen(notFound, 404, { "Content-Type": ASSET_HTML_TYPE });
     },
   };
   const env: Env = { ASSETS: fetcher as unknown as Fetcher };
@@ -390,7 +413,7 @@ describe("a missing twin: one lookup per file, and an unused 404 released", () =
 });
 
 describe("HEAD", () => {
-  it.each(["/", "/privacy/", "/compare/index.html.md", "/status/x", "/privacy", "/missing/", "/_astro/site.css"])("HEAD %s has GET's status and headers, no body", async (path) => {
+  it.each(["/", "/privacy/", "/compare/index.html.md", "/compare.md", "/status/x", "/privacy", "/missing/", "/_astro/site.css"])("HEAD %s has GET's status and headers, no body", async (path) => {
     const get = await call(`${PROD}${path}`);
     const head = await call(`${PROD}${path}`, { method: "HEAD" });
     expect(head.response.status).toBe(get.response.status);
@@ -538,16 +561,32 @@ describe("wrangler.jsonc", () => {
     expect(config.assets).toMatchObject({ directory: "./dist", binding: "ASSETS", html_handling: "auto-trailing-slash", not_found_handling: "404-page" });
   });
 
-  it("production: the Worker runs first only for the pages and the retired paths", () => {
-    expect(production).toEqual(["/", "/index.html", "/index.html.md", "/privacy", "/privacy/*", "/code-signing", "/code-signing/*", "/compare", "/compare/*", "/status", "/status/*", "/tools/*", "/models/*"]);
-    for (const path of ["/_astro/site.css", "/screens/hero.avif", "/og/home.png", "/install.sh", "/install.ps1", "/release.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/harness-icons/pi.svg"]) {
+  it("production: the Worker runs first only for the pages, short .md aliases, and the retired paths", () => {
+    expect(production).toEqual([
+      "/", "/index.html", "/index.md",
+      "/privacy", "/privacy/", "/privacy/index.html", "/privacy.md", "/privacy/index.md",
+      "/code-signing", "/code-signing/", "/code-signing/index.html", "/code-signing.md", "/code-signing/index.md",
+      "/compare", "/compare/", "/compare/index.html", "/compare.md", "/compare/index.md",
+      "/status", "/status/*", "/tools/*", "/models/*",
+    ]);
+    for (const path of [
+      ...PAGE_PATHS.map((page) => `${page}index.html.md`),
+      "/_astro/site.css", "/screens/hero.avif", "/og/default.png", "/install.sh", "/install.ps1",
+      "/release.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/favicon.ico", "/favicon.png",
+      "/favicon.svg", "/apple-touch-icon.png", "/harness-icons/pi.svg",
+    ]) {
       expect(workerFirst(production, path), path).toBe(false);
     }
     for (const pattern of production) expect(pattern).not.toMatch(/^\/(_astro|screens|og|install|release|llms|robots|sitemap|favicon)/);
   });
 
-  it("production: every page, twin, redirect and retired path reaches the Worker", () => {
-    const paths = [...PAGE_PATHS, ...PAGE_PATHS.map((path) => `${path}index.html.md`), ...PAGE_PATHS.map((path) => `${path}index.html`), "/privacy", "/code-signing", "/compare"];
+  it("production: every page, redirect, short .md alias and retired path reaches the Worker", () => {
+    const paths = [
+      ...PAGE_PATHS,
+      ...PAGE_PATHS.map((path) => `${path}index.html`),
+      "/privacy", "/code-signing", "/compare",
+      "/index.md", "/privacy.md", "/privacy/index.md", "/code-signing.md", "/code-signing/index.md", "/compare.md", "/compare/index.md",
+    ];
     for (const path of paths) expect(workerFirst(production, path), path).toBe(true);
     for (const path of ["/status", "/status/", "/status/x", "/tools/x", "/models/x"]) {
       expect(isRetiredPath(path), path).toBe(true);
@@ -575,16 +614,40 @@ describe("public/_headers", () => {
     }
   }
 
-  it("sets SPEC §5.2's headers, with src/core/cache-control.ts's lifetimes", () => {
+  it("sets SPEC §5.2's headers, twin asset headers, and icon/OG cache headers without duplicating /* headers", () => {
     const text = { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": INSTALL_SCRIPT_CACHE };
+    const unhashedAsset = { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" };
+    const twinHeaders = (canonical: string) => ({
+      "Content-Type": MARKDOWN_TYPE,
+      "Cache-Control": TWIN_CACHE,
+      Link: `<${PROD}${canonical}>; rel="canonical"`,
+    });
     expect(Object.fromEntries(rules)).toEqual({
       "/*": { "X-Content-Type-Options": "nosniff", "Content-Signal": CONTENT_SIGNAL },
       "/install.sh": text,
       "/install.ps1": text,
       "/release.json": { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": INSTALL_SCRIPT_CACHE },
       "/llms.txt": text,
+      "/index.html.md": twinHeaders("/"),
+      "/compare/index.html.md": twinHeaders("/compare/"),
+      "/privacy/index.html.md": twinHeaders("/privacy/"),
+      "/code-signing/index.html.md": twinHeaders("/code-signing/"),
+      "/favicon.ico": unhashedAsset,
+      "/favicon.png": unhashedAsset,
+      "/favicon.svg": unhashedAsset,
+      "/apple-touch-icon.png": unhashedAsset,
+      "/harness-icons/*": unhashedAsset,
+      "/og/*": unhashedAsset,
       "/_astro/*": { "Cache-Control": IMMUTABLE_CACHE },
       "/screens/*": { "Cache-Control": IMMUTABLE_CACHE },
     });
+    for (const [pattern, ruleHeaders] of rules) {
+      if (pattern === "/*") continue;
+      expect(ruleHeaders["X-Content-Type-Options"], pattern).toBeUndefined();
+      expect(ruleHeaders["Content-Signal"], pattern).toBeUndefined();
+      if (/^\/(favicon|apple-touch-icon|harness-icons|og)/.test(pattern)) {
+        expect(ruleHeaders["Cache-Control"], pattern).not.toContain("immutable");
+      }
+    }
   });
 });

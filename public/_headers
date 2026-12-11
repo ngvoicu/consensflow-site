@@ -22,6 +22,44 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300
 
+/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/>; rel="canonical"
+
+/compare/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/compare/>; rel="canonical"
+
+/privacy/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/privacy/>; rel="canonical"
+
+/code-signing/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/code-signing/>; rel="canonical"
+
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/favicon.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/favicon.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/harness-icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 

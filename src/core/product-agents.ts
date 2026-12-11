@@ -17,9 +17,17 @@ export const RELEASES_URL = `${REPOSITORY_URL}/releases`;
 /** The file that describes the site for agents. */
 export const LLMS_PATH = "/llms.txt";
 
-/** The site's indexable pages, in the order the sitemap and llms.txt list them. Every path ends in `/`. */
-export const PAGE_PATHS = ["/", "/privacy/", "/code-signing/", "/compare/"] as const;
+/** The site's indexable pages, in the order the sitemap lists them. Every path ends in `/`. */
+export const PAGE_PATHS = ["/", "/compare/", "/privacy/", "/code-signing/"] as const;
 export type PagePath = (typeof PAGE_PATHS)[number];
+
+/** Primary pages listed under `## Pages` in /llms.txt; policy pages move under `## Optional`. */
+export const PRIMARY_PAGE_PATHS: readonly PagePath[] = ["/", "/compare/"];
+export const OPTIONAL_PAGE_PATHS: readonly PagePath[] = ["/privacy/", "/code-signing/"];
+
+/** Crisp 1-line product definition used as the /llms.txt blockquote. */
+export const LLMS_SUMMARY =
+  "Open-source multi-agent desktop app that orchestrates unmodified Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity CLI terminals around a shared task board.";
 
 /** Whether a path is one of the site's indexable pages, exactly as canonical (`/compare/`, not `/compare`). */
 export function isPagePath(path: string): path is PagePath {
@@ -111,31 +119,59 @@ export interface LlmsLink {
   what: string;
 }
 
+/** One named section of llms.txt (for example `## Install`). */
+export interface LlmsSection {
+  title: string;
+  links: readonly LlmsLink[];
+}
+
+export interface LlmsOptions {
+  /** Extra sections rendered before `## Source code`. */
+  sections?: readonly LlmsSection[];
+  /** Additional links appended under `## Optional` after optional policy pages. */
+  optional?: readonly LlmsLink[];
+}
+
 /**
- * The site's /llms.txt: the home page's description, every page's twin with its own title and description, the source
- * code and releases, and an optional list of related links the caller supplies (empty by default).
+ * The site's /llms.txt: a crisp 1-line product summary, primary pages (`Home`, `Compare`), any extra sections (such
+ * as `## Install`), source code and releases, and `## Optional` (policy pages and optional companion links).
  */
-export function llmsTxt(pages: readonly { path: PagePath; html: string }[], optional: readonly LlmsLink[] = []): string {
-  const heads = pages.map(({ path, html }) => ({ path, ...pageHead(html) }));
-  const home = heads.find((page) => page.path === "/") ?? heads[0];
-  if (!home) throw new Error("llms.txt needs at least one page");
+export function llmsTxt(pages: readonly { path: PagePath; html: string }[], optionalOrOptions: readonly LlmsLink[] | LlmsOptions = []): string {
+  const options: LlmsOptions = Array.isArray(optionalOrOptions) ? { optional: optionalOrOptions } : (optionalOrOptions as LlmsOptions);
+  const byPath = new Map(pages.map(({ path, html }) => [path, { path, ...pageHead(html) }]));
+  if (byPath.size === 0) throw new Error("llms.txt needs at least one page");
+  const pageLine = (page: { path: PagePath; title: string; description: string }): string =>
+    `- [${page.title}](${new URL(twinPath(page.path), SITE_ORIGIN).toString()}): ${page.description}`;
+  const primary = PRIMARY_PAGE_PATHS.map((path) => byPath.get(path)).filter((page): page is NonNullable<typeof page> => page !== undefined);
+  const optionalPages = OPTIONAL_PAGE_PATHS.map((path) => byPath.get(path)).filter((page): page is NonNullable<typeof page> => page !== undefined);
+  const extraSections = (options.sections ?? []).flatMap((section) => [
+    `## ${section.title}`,
+    "",
+    ...section.links.map((link) => `- [${link.name}](${link.url}): ${link.what}`),
+    "",
+  ]);
+  const optionalEntries = [
+    ...optionalPages.map(pageLine),
+    ...(options.optional ?? []).map((link) => `- [${link.name}](${link.url}): ${link.what}`),
+  ];
   const lines = [
     `# ${PRODUCT_NAME}`,
     "",
-    `> ${home.description}`,
+    `> ${LLMS_SUMMARY}`,
     "",
     "Each page has a markdown version with the same content: add `index.html.md` to its address, or ask for the page with `Accept: text/markdown`.",
     "",
     "## Pages",
     "",
-    ...heads.map((page) => `- [${page.title}](${new URL(twinPath(page.path), SITE_ORIGIN).toString()}): ${page.description}`),
+    ...primary.map(pageLine),
     "",
+    ...extraSections,
     "## Source code",
     "",
     `- [${REPOSITORY_URL.replace(/^https:\/\//, "")}](${REPOSITORY_URL})`,
     `- [Releases](${RELEASES_URL})`,
     "",
-    ...(optional.length ? ["## Optional", "", ...optional.map((link) => `- [${link.name}](${link.url}): ${link.what}`), ""] : []),
+    ...(optionalEntries.length ? ["## Optional", "", ...optionalEntries, ""] : []),
   ];
   return lines.join("\n");
 }

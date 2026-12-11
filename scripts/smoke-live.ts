@@ -79,6 +79,15 @@ export const REDIRECT_SAMPLES: readonly { from: string; to: PagePath }[] = [
   { from: "/privacy", to: "/privacy/" },
   { from: "/index.html", to: "/" },
 ];
+export const MD_ALIAS_SAMPLES: readonly { from: string; to: PagePath }[] = PAGE_PATHS.flatMap(
+  (page): { from: string; to: PagePath }[] =>
+    page === "/"
+      ? [{ from: "/index.md", to: page }]
+      : [
+          { from: `${page.slice(0, -1)}.md`, to: page },
+          { from: `${page}index.md`, to: page },
+        ],
+);
 export const RETIRED_SAMPLE_PATHS = ["/status", "/status/", "/tools/downloads.mjs", "/models/foo"] as const;
 export const MISSING_SAMPLE_PATH = "/definitely-missing-page-cf4-smoke/";
 
@@ -509,8 +518,8 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     if (!assertStatus(response, 200, label, fail)) continue;
 
     const contentType = response.headers.get("Content-Type") ?? "";
-    if (!contentType.toLowerCase().startsWith("text/html")) {
-      fail(`${label}: Content-Type is ${JSON.stringify(contentType)}, expected text/html`);
+    if (!/^text\/html(?:\s*;|$)/i.test(contentType) || !/;\s*charset=utf-8(?:\s*;|$)/i.test(contentType)) {
+      fail(`${label}: Content-Type is ${JSON.stringify(contentType)}, expected text/html with charset=utf-8`);
     }
     if (!headerTokens(response.headers.get("Vary")).includes("accept")) {
       fail(`${label}: Vary header must include Accept (got ${JSON.stringify(response.headers.get("Vary"))})`);
@@ -565,6 +574,37 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     log(`ok ${label}`);
   }
 
+  // 2b. Direct canonical Markdown twins (*.html.md served from Workers Assets).
+  for (const path of PAGE_PATHS) {
+    const twin = twinPath(path);
+    const label = `GET ${twin} (direct twin)`;
+    const sent = await send(label, "GET", twin);
+    if (!sent) continue;
+    const { response, text: body } = sent;
+    if (!assertStatus(response, 200, label, fail)) continue;
+
+    const contentType = (response.headers.get("Content-Type") ?? "").trim();
+    if (!/^text\/markdown\s*;\s*charset=utf-8$/i.test(contentType)) {
+      fail(`${label}: Content-Type is ${JSON.stringify(contentType)}, expected "text/markdown; charset=utf-8"`);
+    }
+    const expectedCanonical = canonicalUrl(path);
+    const canonicals = parseLinkHeader(response.headers.get("Link")).filter((entry) => entry.rels.includes("canonical"));
+    if (canonicals.length === 0 || canonicals.some((entry) => resolveLink(entry.href, sent.url) !== expectedCanonical)) {
+      fail(`${label}: Link header must contain rel="canonical" for exactly ${expectedCanonical} (got ${JSON.stringify(response.headers.get("Link"))})`);
+    }
+    if ((response.headers.get("X-Content-Type-Options") ?? "").toLowerCase() !== "nosniff") {
+      fail(`${label}: X-Content-Type-Options must be nosniff`);
+    }
+    if (noindexForAny(response.headers.get("X-Robots-Tag"))) {
+      fail(`${label}: production markdown twin must not carry noindex`);
+    }
+    if (body.trim() === "") {
+      fail(`${label}: markdown twin body is empty`);
+    }
+    checkBodySafety(body, label, piiPatterns, fail);
+    log(`ok ${label}`);
+  }
+
   // 3. Non-canonical redirects.
   for (const sample of REDIRECT_SAMPLES) {
     const label = `GET ${sample.from} (redirect)`;
@@ -591,6 +631,26 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
       if (resolved.pathname !== sample.to || !location.endsWith(sample.to)) {
         fail(`${label}: Location ${JSON.stringify(location)} does not end with ${JSON.stringify(sample.to)}`);
       }
+    }
+    log(`ok ${label}`);
+  }
+
+  // 3b. Short .md alias redirects (301 to exact canonical origin twin URL).
+  for (const sample of MD_ALIAS_SAMPLES) {
+    const expectedUrl = new URL(twinPath(sample.to), SITE_ORIGIN).toString();
+    const label = `GET ${sample.from} (.md alias)`;
+    const sent = await send(label, "GET", sample.from);
+    if (!sent) continue;
+    const { response } = sent;
+    if (!assertStatus(response, 301, label, fail)) continue;
+
+    const location = response.headers.get("Location");
+    if (!location) {
+      fail(`${label}: missing Location header`);
+      continue;
+    }
+    if (location !== expectedUrl) {
+      fail(`${label}: Location is ${JSON.stringify(location)}, expected ${JSON.stringify(expectedUrl)}`);
     }
     log(`ok ${label}`);
   }

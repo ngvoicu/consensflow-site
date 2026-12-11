@@ -9,7 +9,7 @@
 import type { ExportedHandler, Fetcher, Request as WorkerRequest, Response as WorkerResponse } from "@cloudflare/workers-types";
 import { CONTENT_SIGNAL, MARKDOWN_TYPE, prefersMarkdown } from "../src/core/agents.ts";
 import { PAGE_CACHE, RETIRED_CACHE, TWIN_CACHE } from "../src/core/cache-control.ts";
-import { isPagePath, isRetiredPath, PAGE_PATHS, pageLinkHeader, pageOfTwin, twinLinkHeader, twinPath, type PagePath } from "../src/core/product-agents.ts";
+import { isPagePath, isRetiredPath, PAGE_PATHS, pageLinkHeader, pageOfTwin, SITE_ORIGIN, twinLinkHeader, twinPath, type PagePath } from "../src/core/product-agents.ts";
 
 export interface Env {
   ASSETS: Fetcher;
@@ -26,6 +26,7 @@ const STRICT_TRANSPORT_SECURITY = "max-age=31536000";
 const REFERRER_POLICY = "strict-origin-when-cross-origin";
 const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), browsing-topics=()";
 const NOINDEX = "noindex, nofollow";
+const HTML_TYPE = "text/html; charset=utf-8";
 const TEXT_TYPE = "text/plain; charset=utf-8";
 
 /**
@@ -35,6 +36,17 @@ const TEXT_TYPE = "text/plain; charset=utf-8";
  */
 const REDIRECTS: ReadonlyMap<string, PagePath> = new Map(
   PAGE_PATHS.flatMap((page): [string, PagePath][] => [[`${page}index.html`, page], ...(page === "/" ? [] : [[page.slice(0, -1), page] as [string, PagePath]])]),
+);
+
+/**
+ * Short `.md` aliases for each page (`301` to the canonical `*.html.md` twin on {@link SITE_ORIGIN}):
+ * `/index.md` → `/index.html.md`, `/<slug>.md` and `/<slug>/index.md` → `/<slug>/index.html.md`.
+ */
+const MD_REDIRECTS: ReadonlyMap<string, string> = new Map(
+  PAGE_PATHS.flatMap((page): [string, string][] => {
+    const twin = twinPath(page);
+    return page === "/" ? [["/index.md", twin]] : [[`${page.slice(0, -1)}.md`, twin], [`${page}index.md`, twin]];
+  }),
 );
 
 /**
@@ -80,7 +92,7 @@ function addVary(headers: Headers, token: string): void {
 }
 
 function isHtml(headers: Headers): boolean {
-  return (headers.get("Content-Type") ?? "").toLowerCase().startsWith("text/html");
+  return /^text\/html(?:\s*;|$)/i.test(headers.get("Content-Type") ?? "");
 }
 
 /** A response the Worker writes itself (405, 410, 301): no body to a HEAD request. */
@@ -119,19 +131,23 @@ function twinResponse(ctx: Context, file: Response, page: PagePath, negotiated: 
   return passOn(ctx, file, headers);
 }
 
-/** A page's HTML: `Link` to its twin and llms.txt, the page's lifetime, and every §5.3 header. */
+/** A page's HTML: explicit UTF-8 charset, `Link` to its twin and llms.txt, lifetime, and every §5.3 header. */
 function pageResponse(ctx: Context, file: Response, page: PagePath): Response {
   const headers = applyHtmlSecurityHeaders(applyBaseHeaders(new Headers(file.headers)), ctx.isHttps);
+  headers.set("Content-Type", HTML_TYPE);
   headers.set("Link", pageLinkHeader(page));
   headers.set("Cache-Control", PAGE_CACHE);
   addVary(headers, "Accept");
   return passOn(ctx, file, headers);
 }
 
-/** Any other file, the 404 page included (status kept): base headers, and §5.3 when it is HTML. */
+/** Any other file, the 404 page included (status kept): base headers, explicit UTF-8 + §5.3 when it is HTML. */
 function fileResponse(ctx: Context, file: Response, negotiated = false): Response {
   const headers = applyBaseHeaders(new Headers(file.headers));
-  if (isHtml(headers)) applyHtmlSecurityHeaders(headers, ctx.isHttps);
+  if (isHtml(headers)) {
+    headers.set("Content-Type", HTML_TYPE);
+    applyHtmlSecurityHeaders(headers, ctx.isHttps);
+  }
   if (negotiated) addVary(headers, "Accept");
   return passOn(ctx, file, headers);
 }
@@ -151,10 +167,16 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return synthetic(ctx, 410, "Gone.\n", { "Content-Type": TEXT_TYPE, "Cache-Control": RETIRED_CACHE, "X-Robots-Tag": NOINDEX });
   }
 
-  // 3. One address per page, query kept; the Location is always this origin.
+  // 3. One address per page, query kept; HTML redirects keep the request origin, `.md` aliases use canonical origin.
   const target = REDIRECTS.get(path);
   if (target !== undefined) {
     const location = new URL(target, url.origin);
+    location.search = url.search;
+    return synthetic(ctx, 301, null, { Location: location.toString() });
+  }
+  const mdTarget = MD_REDIRECTS.get(path);
+  if (mdTarget !== undefined) {
+    const location = new URL(mdTarget, SITE_ORIGIN);
     location.search = url.search;
     return synthetic(ctx, 301, null, { Location: location.toString() });
   }

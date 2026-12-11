@@ -154,12 +154,37 @@ function absolute(href: string, ctx: Context): string {
   }
 }
 
-/** Text as markdown reads it literally. */
-function escapeText(text: string): string {
-  return text
+/** Text as markdown reads it literally. Inside link labels, balanced `[...]` stays unescaped unless nested-link syntax follows. */
+function escapeText(text: string, inLink = false): string {
+  const escaped = text
     .replace(/\\/g, "\\\\")
-    .replace(/([`*[\]<])/g, "\\$1")
+    .replace(/([`*<])/g, "\\$1")
     .replace(/(^|[^\p{L}\p{N}])_|_(?=[^\p{L}\p{N}]|$)/gu, (match) => match.replace("_", "\\_"));
+  if (!inLink) return escaped.replace(/([[\]])/g, "\\$1");
+  const keep = new Set<number>();
+  const stack: number[] = [];
+  for (let i = 0; i < escaped.length; i++) {
+    if (escaped[i] === "\\") {
+      i++;
+      continue;
+    }
+    if (escaped[i] === "[") stack.push(i);
+    else if (escaped[i] === "]" && stack.length > 0) {
+      const open = stack.pop()!;
+      const next = escaped[i + 1];
+      if (next !== "(" && next !== "[") {
+        keep.add(open);
+        keep.add(i);
+      }
+    }
+  }
+  let out = "";
+  for (let i = 0; i < escaped.length; i++) {
+    const ch = escaped[i]!;
+    if ((ch === "[" || ch === "]") && !keep.has(i)) out += `\\${ch}`;
+    else out += ch;
+  }
+  return out;
 }
 
 function codeSpan(text: string): string {
@@ -208,7 +233,7 @@ function picture(element: Element, ctx: Context): string {
  * in a table's cell, a space in a heading. Two elements side by side with nothing between them are set apart by a
  * space, as the page's styles set them apart.
  */
-function inline(nodes: readonly Node[], ctx: Context, sep: string, inCode = false): string {
+function inline(nodes: readonly Node[], ctx: Context, sep: string, inCode = false, inLink = false): string {
   let out = "";
   let lastElement = false;
   const add = (piece: string, element: boolean): void => {
@@ -218,25 +243,25 @@ function inline(nodes: readonly Node[], ctx: Context, sep: string, inCode = fals
     lastElement = element;
   };
   for (const node of nodes) {
-    if (typeof node === "string") { add(inCode ? node : escapeText(node.replace(/\s+/g, " ")), false); continue; }
+    if (typeof node === "string") { add(inCode ? node : escapeText(node.replace(/\s+/g, " "), inLink), false); continue; }
     if (skipped(node)) continue;
-    add(inlineElement(node, ctx, sep), true);
+    add(inlineElement(node, ctx, sep, inLink), true);
   }
   return out;
 }
 
-function inlineElement(element: Element, ctx: Context, sep: string): string {
+function inlineElement(element: Element, ctx: Context, sep: string, inLink = false): string {
   if (element.tag === "img" || element.attrs.role === "img") return picture(element, ctx);
   switch (element.tag) {
     case "br": return sep === " " ? " " : sep;
     case "code": case "kbd": case "samp": return codeSpan(plain(element));
     case "pre": return codeSpan(plain(element));
-    case "strong": case "b": return wrap("**", inline(element.children, ctx, sep));
-    case "em": case "i": return wrap("*", inline(element.children, ctx, sep));
-    case "small": return ` ${inline(element.children, ctx, sep).trim()}`;
+    case "strong": case "b": return wrap("**", inline(element.children, ctx, sep, false, inLink));
+    case "em": case "i": return wrap("*", inline(element.children, ctx, sep, false, inLink));
+    case "small": return ` ${inline(element.children, ctx, sep, false, inLink).trim()}`;
     case "a": {
-      const text = inline(element.children, ctx, sep).trim();
       const href = element.attrs.href;
+      const text = inline(element.children, ctx, sep, false, Boolean(href) || inLink).trim();
       if (!href) return text;
       const target = absolute(href, ctx);
       return text ? `[${text}](${linkTarget(target)})` : "";
@@ -245,18 +270,18 @@ function inlineElement(element: Element, ctx: Context, sep: string): string {
       const summary = element.children.find((child): child is Element => typeof child !== "string" && child.tag === "summary");
       const words = summary ? plain(summary).replace(/\s+/g, " ").trim() : "";
       if (ctx.options.omit?.(words)) return "";
-      return blockSeparated(element.children, ctx, sep);
+      return blockSeparated(element.children, ctx, sep, inLink);
     }
-    case "li": return `${sep === "<br>" ? "• " : ""}${blockSeparated(element.children, ctx, sep)}`;
-    case "dt": return blockSeparated(element.children, ctx, sep);
-    case "dd": return blockSeparated(element.children, ctx, sep);
+    case "li": return `${sep === "<br>" ? "• " : ""}${blockSeparated(element.children, ctx, sep, inLink)}`;
+    case "dt": return blockSeparated(element.children, ctx, sep, inLink);
+    case "dd": return blockSeparated(element.children, ctx, sep, inLink);
     default:
-      return BLOCK.has(element.tag) || holdsBlock(element) ? blockSeparated(element.children, ctx, sep) : inline(element.children, ctx, sep);
+      return BLOCK.has(element.tag) || holdsBlock(element) ? blockSeparated(element.children, ctx, sep, inLink) : inline(element.children, ctx, sep, false, inLink);
   }
 }
 
 /** Inline content whose blocks are each set on their own line (`sep`); a term and what it is stay on one line. */
-function blockSeparated(nodes: readonly Node[], ctx: Context, sep: string): string {
+function blockSeparated(nodes: readonly Node[], ctx: Context, sep: string, inLink = false): string {
   let out = "";
   let run: Node[] = [];
   let term = false;
@@ -265,14 +290,14 @@ function blockSeparated(nodes: readonly Node[], ctx: Context, sep: string): stri
     out += out ? `${after}${text}` : text;
   };
   const flush = (): void => {
-    push(inline(run, ctx, sep).replace(/ {2,}/g, " ").trim(), sep);
+    push(inline(run, ctx, sep, false, inLink).replace(/ {2,}/g, " ").trim(), sep);
     run = [];
   };
   for (const node of nodes) {
     if (isBlock(node)) {
       flush();
       const element = node as Element;
-      const text = inlineElement(element, ctx, sep).replace(/ {2,}/g, " ").trim();
+      const text = inlineElement(element, ctx, sep, inLink).replace(/ {2,}/g, " ").trim();
       push(text, element.tag === "dd" && term ? ": " : sep);
       if (text) term = element.tag === "dt";
     } else run.push(node);

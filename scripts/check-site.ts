@@ -33,7 +33,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { CF4_NO_ROW_IDS, EXCLUDED_TOOLS, ROW_ALLOWED_TERMS } from "../src/core/compare-schema.ts";
 import { decodeEntities, parseHtml } from "../src/core/markdown.ts";
-import { canonicalUrl, PAGE_PATHS, RELEASES_URL, SITE_ORIGIN, twinPath, type PagePath } from "../src/core/product-agents.ts";
+import { canonicalUrl, LLMS_SUMMARY, PAGE_PATHS, RELEASES_URL, SITE_ORIGIN, twinPath, type PagePath } from "../src/core/product-agents.ts";
 import { mentionsMsix, parseRelease } from "../src/core/release-schema.ts";
 import { APP_ID, forbiddenKeys, PERSON_ID, SOURCE_ID, WEBSITE_ID } from "../src/core/structured-data.ts";
 
@@ -787,10 +787,9 @@ export function checkSite(dist: string, options: CheckOptions = {}): CheckResult
 
   if (llms !== null) {
     const lines = llms.split("\n");
-    const homeHead = home ? headOf(home.tree) : null;
     const intro = lines.find((line) => line.startsWith("> "));
-    if (!intro || normalize(intro.slice(2)) === "") fail("twin-parity", "llms.txt", "no introduction (> the home page's description)");
-    else if (homeHead && normalize(intro.slice(2)) !== homeHead.description) fail("twin-parity", "llms.txt", `introduction "${normalize(intro.slice(2))}" differs from /'s description`);
+    if (!intro || normalize(intro.slice(2)) === "") fail("twin-parity", "llms.txt", `no introduction (> ${LLMS_SUMMARY})`);
+    else if (normalize(intro.slice(2)) !== LLMS_SUMMARY) fail("twin-parity", "llms.txt", `introduction "${normalize(intro.slice(2))}" differs from expected summary`);
     for (const page of pages) {
       if (page.path === null) continue;
       const url = new URL(twinPath(page.path), SITE_ORIGIN).toString();

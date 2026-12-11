@@ -17,7 +17,7 @@ import {
   type FetchLike,
 } from "../scripts/smoke-live.ts";
 import { CONTENT_SIGNAL, MARKDOWN_TYPE } from "../src/core/agents.ts";
-import { PAGE_PATHS, SITE_ORIGIN, twinPath } from "../src/core/product-agents.ts";
+import { PAGE_PATHS, pageOfTwin, SITE_ORIGIN, twinPath } from "../src/core/product-agents.ts";
 import { handleRequest, type Env } from "../worker/index.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -87,6 +87,17 @@ function buildMockFetch(config: MockConfig): { fetchImpl: FetchLike; seenInits: 
       const h = baseHeaders();
       h.set("Location", new URL(target, config.origin).toString());
       response = new Response(null, { status: 301, headers: h });
+    } else if (path === "/index.md" || /^\/(?:privacy|code-signing|compare)(?:\/index)?\.md$/.test(path)) {
+      const slug = path === "/index.md" ? "/" : `/${path.slice(1).replace(/(?:\/index)?\.md$/, "")}/`;
+      const h = baseHeaders();
+      h.set("Location", new URL(twinPath(slug as (typeof PAGE_PATHS)[number]), SITE_ORIGIN).toString());
+      response = new Response(null, { status: 301, headers: h });
+    } else if (pageOfTwin(path) !== null) {
+      const pagePath = pageOfTwin(path)!;
+      const h = baseHeaders();
+      h.set("Content-Type", MARKDOWN_TYPE);
+      h.set("Link", `<${SITE_ORIGIN}${pagePath}>; rel="canonical"`);
+      response = new Response(`# Page ${pagePath}\n\nEvergreen docs.\n`, { status: 200, headers: h });
     } else if ((PAGE_PATHS as readonly string[]).includes(path)) {
       if (accept.includes("text/markdown")) {
         const h = baseHeaders();
@@ -144,7 +155,7 @@ function buildWorkerFetch(): FetchLike {
     ["/robots.txt", { body: `User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`, headers: { "Content-Type": "text/plain; charset=utf-8" } }],
   ]);
   for (const page of PAGE_PATHS) {
-    staticAssets.set(page, { body: `<!doctype html><title>${page}</title><main>${page}</main>`, headers: { "Content-Type": "text/html; charset=utf-8" } });
+    staticAssets.set(page, { body: `<!doctype html><title>${page}</title><main>${page}</main>`, headers: { "Content-Type": "text/html" } });
     staticAssets.set(twinPath(page), { body: `---\ntitle: ${page}\n---\n\n# ${page}\n`, headers: { "Content-Type": "text/markdown" } });
   }
 
@@ -156,7 +167,7 @@ function buildWorkerFetch(): FetchLike {
       if (!entry) {
         return new Response("<!doctype html><title>404</title>", {
           status: 404,
-          headers: { "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff" },
+          headers: { "Content-Type": "text/html", "X-Content-Type-Options": "nosniff" },
         });
       }
       const body = req.method === "HEAD" ? null : typeof entry.body === "string" ? entry.body : Uint8Array.from(entry.body);
@@ -421,6 +432,37 @@ describe("smoke-live failure detections", () => {
     await expectSmokeFailure(() => runSmoke({ origin: "https://consensflow.ngvoicu.dev", fetchImpl: badJson.fetchImpl }), /invalid JSON/i);
   });
 
+  it("fails when an HTML page omits charset=utf-8 or an .md alias redirects wrongly", async () => {
+    const bareHtml = buildMockFetch({
+      origin: "https://consensflow.ngvoicu.dev",
+      mutate: ({ path, accept, response }) =>
+        path === "/" && !accept.includes("text/markdown") ? withHeader(response, "Content-Type", "text/html") : response,
+    });
+    await expectSmokeFailure(
+      () => runSmoke({ origin: "https://consensflow.ngvoicu.dev", fetchImpl: bareHtml.fetchImpl }),
+      /expected text\/html with charset=utf-8/i,
+    );
+
+    const wrongAliasOrigin = buildMockFetch({
+      origin: "http://127.0.0.1:8791",
+      mutate: ({ path, response }) =>
+        path === "/compare.md" ? withHeader(response, "Location", "http://127.0.0.1:8791/compare/index.html.md") : response,
+    });
+    await expectSmokeFailure(
+      () => runSmoke({ origin: "http://127.0.0.1:8791", fetchImpl: wrongAliasOrigin.fetchImpl }),
+      /GET \/compare\.md \(\.md alias\): Location/,
+    );
+
+    const missingTwinCanonical = buildMockFetch({
+      origin: "https://consensflow.ngvoicu.dev",
+      mutate: ({ path, response }) => (path === "/compare/index.html.md" ? withHeader(response, "Link", null) : response),
+    });
+    await expectSmokeFailure(
+      () => runSmoke({ origin: "https://consensflow.ngvoicu.dev", fetchImpl: missingTwinCanonical.fetchImpl }),
+      /GET \/compare\/index\.html\.md \(direct twin\): Link header must contain rel="canonical"/,
+    );
+  });
+
   it("retries transient 5xx and network errors up to retries and enforces PII_DENY_PATTERNS", async () => {
     const { fetchImpl } = buildMockFetch({ origin: "https://consensflow.ngvoicu.dev" });
     let attempts = 0;
@@ -540,8 +582,8 @@ describe("#3 PII_DENY_PATTERNS: one shared parser, nothing private printed", () 
       () => runSmoke({ origin: PROD, fetchImpl: buildMockFetch({ origin: PROD }).fetchImpl, piiDenyPatterns: "evergreen" }),
       /PII_DENY_PATTERNS rule #1/,
     );
-    // 4 markdown twins ("Evergreen docs.") and /llms.txt ("Evergreen site.").
-    expect(err.failures.filter((failure) => failure.includes("PII_DENY_PATTERNS rule #1"))).toHaveLength(5);
+    // 4 negotiated twins + 4 direct twins ("Evergreen docs.") and /llms.txt ("Evergreen site.").
+    expect(err.failures.filter((failure) => failure.includes("PII_DENY_PATTERNS rule #1"))).toHaveLength(9);
   });
 });
 

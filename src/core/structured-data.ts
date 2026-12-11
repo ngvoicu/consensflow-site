@@ -2,7 +2,8 @@
 // SPEC §5.3: the website, the application (no softwareVersion: versions live only in release data), its source code,
 // and the owner as author. SPEC §2: no rating, review, offer, award, founder or interaction counts, ever
 // (FORBIDDEN_JSON_LD_KEYS; `forbiddenKeys` finds any). Adapted from providers.dev/site/src/core/structured-data.ts.
-import { canonicalUrl, PRODUCT_NAME, REPOSITORY_URL, SITE_ORIGIN, type PagePath } from "./product-agents.ts";
+import screensJson from "../data/screens.json" with { type: "json" };
+import { canonicalUrl, PRODUCT_NAME, RELEASES_URL, REPOSITORY_URL, SITE_ORIGIN, type PagePath } from "./product-agents.ts";
 
 export type JsonLd = Record<string, unknown>;
 
@@ -14,13 +15,20 @@ export const PERSON_ID = "https://ngvoicu.dev/#person";
 
 export const LICENSE_URL = `${REPOSITORY_URL}/blob/main/LICENSE`;
 export const OPERATING_SYSTEMS = "macOS 11.0 or later; Windows 10 build 19041 or later";
+export const HERO_SCREENSHOT_URL = new URL(screensJson.screens["hero-team"].webpSrc, SITE_ORIGIN).toString();
 
 /** Keys that never appear anywhere in the site's JSON-LD (SPEC §2). */
 export const FORBIDDEN_JSON_LD_KEYS = ["founder", "offers", "aggregateRating", "review", "award", "interactionStatistic"] as const;
 
 const author = { "@id": PERSON_ID };
 
-export const PERSON: JsonLd = { "@type": "Person", "@id": PERSON_ID, name: "Gabriel Voicu", url: "https://ngvoicu.dev/" };
+export const PERSON: JsonLd = {
+  "@type": "Person",
+  "@id": PERSON_ID,
+  name: "Gabriel Voicu",
+  url: "https://ngvoicu.dev/",
+  sameAs: ["https://github.com/ngvoicu"],
+};
 
 export const WEBSITE: JsonLd = {
   "@type": "WebSite",
@@ -36,7 +44,12 @@ export const APP: JsonLd = {
   "@type": "SoftwareApplication",
   "@id": APP_ID,
   name: PRODUCT_NAME,
+  description:
+    "Open-source multi-agent desktop app that runs unmodified coding-agent CLI terminals around a shared task board.",
   url: `${SITE_ORIGIN}/`,
+  image: `${SITE_ORIGIN}/mark.png`,
+  screenshot: HERO_SCREENSHOT_URL,
+  downloadUrl: RELEASES_URL,
   applicationCategory: "DeveloperApplication",
   operatingSystem: OPERATING_SYSTEMS,
   license: LICENSE_URL,
@@ -67,11 +80,40 @@ export interface PageInfo {
   path: PagePath;
   title: string;
   description: string;
+  ogImage?: string;
+}
+
+const PAGE_OG_IMAGE: Readonly<Record<PagePath, string>> = {
+  "/": "/og/default.png",
+  "/compare/": "/og/compare.png",
+  "/privacy/": "/og/default.png",
+  "/code-signing/": "/og/default.png",
+};
+
+export function breadcrumbId(path: PagePath): string {
+  return `${canonicalUrl(path)}#breadcrumb`;
+}
+
+/** BreadcrumbList node for subpages (`Home → <Page>`), or null on `/`. */
+export function breadcrumbNode(page: PageInfo): JsonLd | null {
+  if (page.path === "/") return null;
+  const url = canonicalUrl(page.path);
+  const suffix = ` \u2014 ${PRODUCT_NAME}`;
+  const label = (page.title.endsWith(suffix) ? page.title.slice(0, -suffix.length) : page.title).trim() || page.path.slice(1, -1);
+  return {
+    "@type": "BreadcrumbList",
+    "@id": breadcrumbId(page.path),
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
+      { "@type": "ListItem", position: 2, name: label, item: url },
+    ],
+  };
 }
 
 /** A page of the site: part of the website, about the application. */
 export function webPageNode(page: PageInfo): JsonLd {
   const url = canonicalUrl(page.path);
+  const ogUrl = new URL(page.ogImage ?? PAGE_OG_IMAGE[page.path], SITE_ORIGIN).toString();
   return {
     "@type": "WebPage",
     "@id": url,
@@ -81,12 +123,21 @@ export function webPageNode(page: PageInfo): JsonLd {
     inLanguage: "en",
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": APP_ID },
+    ...(page.path === "/" ? { mainEntity: { "@id": APP_ID } } : { breadcrumb: { "@id": breadcrumbId(page.path) } }),
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      url: ogUrl,
+      contentUrl: ogUrl,
+      width: 1200,
+      height: 630,
+    },
   };
 }
 
-/** A page's whole graph: the site's nodes, then the page. */
+/** A page's whole graph: the site's nodes, any subpage breadcrumb, then the page. */
 export function pageGraph(page: PageInfo): JsonLd[] {
-  return [...siteGraph(), webPageNode(page)];
+  const breadcrumb = breadcrumbNode(page);
+  return [...siteGraph(), ...(breadcrumb ? [breadcrumb] : []), webPageNode(page)];
 }
 
 /**

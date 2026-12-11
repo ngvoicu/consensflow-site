@@ -14,6 +14,7 @@
 import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { lastChecked, parseCompare, type Compare } from "../src/core/compare-schema.ts";
 import {
   canonicalUrl,
   CONTENT_SIGNAL,
@@ -23,6 +24,7 @@ import {
   pageMarkdown,
   SITE_ORIGIN,
   twinPath,
+  type LlmsLink,
   type PagePath,
 } from "../src/core/product-agents.ts";
 import { mentionsMsix, parseRelease, type Release } from "../src/core/release-schema.ts";
@@ -35,6 +37,38 @@ export const INSTALL_SCRIPTS = [
   { path: "/install.sh", what: "installs the desktop app on macOS 11.0+ or the headless remote host on Linux (`curl -fsSL https://consensflow.ngvoicu.dev/install.sh | sh`)" },
   { path: "/install.ps1", what: "per-user installer for Windows 10 (build 19041+) and Windows 11, x64 (`irm https://consensflow.ngvoicu.dev/install.ps1 | iex`)" },
 ] as const;
+
+export const INSTALL_LINKS: readonly LlmsLink[] = [
+  ...INSTALL_SCRIPTS.map(({ path, what }) => ({ name: path.slice(1), url: new URL(path, SITE_ORIGIN).toString(), what })),
+  {
+    name: "release.json",
+    url: new URL("/release.json", SITE_ORIGIN).toString(),
+    what: "Latest pinned release metadata and direct download checksums/URLs",
+  },
+];
+
+export const OPTIONAL_COMPANIONS: readonly LlmsLink[] = [
+  {
+    name: "pi-cache-keeper",
+    url: "https://pi-cache-keeper.providers.dev",
+    what: "Optional MIT standalone Pi extension (by the same author) for prompt-cache warming and compaction",
+  },
+  {
+    name: "Provimux",
+    url: "https://provimux.providers.dev",
+    what: "Optional MIT self-hosted AI gateway built on CLIProxyAPI (pairs with pi-provimux)",
+  },
+  {
+    name: "pi-provimux",
+    url: "https://github.com/ngvoicu/pi-provimux",
+    what: "Optional MIT Pi extension pairing with Provimux",
+  },
+  {
+    name: "providers.dev",
+    url: "https://providers.dev",
+    what: "Open catalog and read-only JSON API (/api/v2/*) of model context windows, prices, and prompt-cache lifetimes",
+  },
+];
 
 export class FinalizeError extends Error {
   constructor(message: string) {
@@ -74,16 +108,35 @@ export function twinOf(path: PagePath, html: string): string {
   return markdown;
 }
 
-/** llms.txt: the pages (`llmsTxt`), then the two install scripts by their absolute URLs. */
+/** llms.txt: primary pages (`Home`, `Compare`), `## Install` (scripts + release.json), source, and `## Optional`. */
 export function siteLlmsTxt(pages: readonly { path: PagePath; html: string }[]): string {
-  const install = ["## Install", "", ...INSTALL_SCRIPTS.map(({ path, what }) => `- [${path.slice(1)}](${new URL(path, SITE_ORIGIN).toString()}): ${what}`), ""];
-  return `${llmsTxt(pages).replace(/\n*$/, "\n")}\n${install.join("\n")}`;
+  return llmsTxt(pages, {
+    sections: [{ title: "Install", links: INSTALL_LINKS }],
+    optional: OPTIONAL_COMPANIONS,
+  });
 }
 
-/** sitemap.xml: the 4 canonical URLs, each last modified on the pinned release's date (`YYYY-MM-DD`). */
-export function sitemapXml(lastmod: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) throw new FinalizeError(`sitemap lastmod must be YYYY-MM-DD, got ${JSON.stringify(lastmod)}`);
-  const urls = PAGE_PATHS.map((path) => `  <url>\n    <loc>${canonicalUrl(path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
+/** Per-page `<lastmod>` dates (`YYYY-MM-DD`): `/compare/` from compare.json, policies from release.json, `/` max of both. */
+export function sitemapDates(release: Release, compare: Compare): Record<PagePath, string> {
+  const releaseDate = release.pubDate.slice(0, 10);
+  const compareDate = lastChecked(compare);
+  const homeDate = releaseDate > compareDate ? releaseDate : compareDate;
+  return {
+    "/": homeDate,
+    "/compare/": compareDate,
+    "/privacy/": releaseDate,
+    "/code-signing/": releaseDate,
+  };
+}
+
+/** sitemap.xml: the 4 canonical URLs, each with its `<lastmod>` date (`YYYY-MM-DD`). */
+export function sitemapXml(lastmod: string | Readonly<Record<PagePath, string>>): string {
+  const dateFor = (path: PagePath): string => {
+    const date = typeof lastmod === "string" ? lastmod : lastmod[path];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new FinalizeError(`sitemap lastmod must be YYYY-MM-DD, got ${JSON.stringify(date)}`);
+    return date;
+  };
+  const urls = PAGE_PATHS.map((path) => `  <url>\n    <loc>${canonicalUrl(path)}</loc>\n    <lastmod>${dateFor(path)}</lastmod>\n  </url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
@@ -99,13 +152,22 @@ export function readRelease(file: string): Release {
   return release;
 }
 
+/** src/data/compare.json, validated (`parseCompare`). */
+export function readCompare(file: string): Compare {
+  return parseCompare(JSON.parse(readFileSync(file, "utf8")));
+}
+
 export interface Written {
   file: string;
   bytes: number;
 }
 
 /** Writes every finalized file into `dist`, and returns them in the order written. */
-export function finalizeSite(dist: string, releaseFile = join(ROOT, "src", "data", "release.json")): Written[] {
+export function finalizeSite(
+  dist: string,
+  releaseFile = join(ROOT, "src", "data", "release.json"),
+  compareFile = join(ROOT, "src", "data", "compare.json"),
+): Written[] {
   const written: Written[] = [];
   const write = (path: string, text: string): void => {
     const file = join(dist, path);
@@ -123,8 +185,9 @@ export function finalizeSite(dist: string, releaseFile = join(ROOT, "src", "data
     return { path, html };
   });
   const release = readRelease(releaseFile);
+  const compare = readCompare(compareFile);
   write("llms.txt", siteLlmsTxt(pages));
-  write("sitemap.xml", sitemapXml(release.pubDate.slice(0, 10)));
+  write("sitemap.xml", sitemapXml(sitemapDates(release, compare)));
   write("robots.txt", robotsTxt());
   write("release.json", `${JSON.stringify(release, null, 2)}\n`);
   return written;
