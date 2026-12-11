@@ -1,0 +1,105 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Target Cloudflare environment (staging or production)"
+        required: true
+        type: string
+      ref:
+        description: "Commit to build and deploy (pin.yml passes the commit it just pushed); empty means the event SHA"
+        required: false
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target Cloudflare environment"
+        required: true
+        type: choice
+        default: staging
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Validate target environment
+        env:
+          DEPLOY_ENV: ${{ inputs.environment }}
+        run: |
+          set -eu
+          case "$DEPLOY_ENV" in
+            staging | production) ;;
+            *)
+              echo "::error::environment must be staging or production (got '$DEPLOY_ENV')" >&2
+              exit 1
+              ;;
+          esac
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
+
+      - name: Check built site
+        env:
+          # The private-string gate runs over every built file (CSS and JS included) before anything is deployed.
+          PII_DENY_PATTERNS: ${{ secrets.PII_DENY_PATTERNS }}
+        run: node scripts/check-site.ts
+
+      - name: Deploy Worker and assets
+        env:
+          DEPLOY_ENV: ${{ inputs.environment }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN secret is not set" >&2
+            exit 1
+          fi
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID secret is not set" >&2
+            exit 1
+          fi
+          if [ "$DEPLOY_ENV" = "staging" ]; then
+            npx wrangler deploy --env staging
+          else
+            npx wrangler deploy --env=""
+          fi
+
+      - name: Smoke-test live deployment
+        env:
+          DEPLOY_ENV: ${{ inputs.environment }}
+          PII_DENY_PATTERNS: ${{ secrets.PII_DENY_PATTERNS }}
+        run: |
+          set -eu
+          if [ "$DEPLOY_ENV" = "staging" ]; then
+            node scripts/smoke-live.ts https://consensflow-next.ngvoicu.dev --staging --retries 5
+          else
+            node scripts/smoke-live.ts https://consensflow.ngvoicu.dev --retries 5
+          fi

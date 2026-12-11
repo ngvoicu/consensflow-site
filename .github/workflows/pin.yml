@@ -1,0 +1,138 @@
+name: Pin Release
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pin-release
+  cancel-in-progress: false
+
+jobs:
+  pin:
+    name: Pin verified ConsensFlow 4 release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
+      version: ${{ steps.publish.outputs.version }}
+      sha: ${{ steps.publish.outputs.sha }}
+    steps:
+      - name: Require main branch
+        run: |
+          set -eu
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::pin.yml must run on refs/heads/main (got ${GITHUB_REF})" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install osslsigncode
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends osslsigncode
+
+      - name: Run pin-release
+        env:
+          CI: "true"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/pin-release.ts
+
+      - name: Validate, commit, and push updated pin
+        id: publish
+        run: |
+          set -eu
+          if [ -n "$(git status --porcelain -- src/data/)" ]; then
+            VERSION="$(node -e '
+              const fs = require("node:fs");
+              const data = JSON.parse(fs.readFileSync("src/data/release.json", "utf8"));
+              if (typeof data.version !== "string" || !data.version) {
+                throw new Error("missing version in src/data/release.json");
+              }
+              process.stdout.write(data.version);
+            ')"
+            npm run check
+            npm run build
+            node scripts/check-site.ts
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- src/data/release.json src/data/privacy.pin.md src/data/code-signing.pin.md
+            if git diff --cached --quiet; then
+              echo "::error::unexpected changes in src/data/ outside pinned release files" >&2
+              git status --short -- src/data/ >&2
+              exit 1
+            fi
+            git commit -m "pin: v${VERSION}"
+            git push origin HEAD:main
+            # Deploy builds exactly this pushed commit, never the run's (older) event SHA.
+            SHA="$(git rev-parse HEAD)"
+            {
+              echo "changed=true"
+              echo "version=${VERSION}"
+              echo "sha=${SHA}"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Deploy updated pin to production
+    needs: pin
+    if: needs.pin.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: production
+      ref: ${{ needs.pin.outputs.sha }}
+    secrets: inherit
+
+  notify:
+    name: Open or comment on failure issue
+    needs: [pin, deploy]
+    # A skipped deploy (pin unchanged) is not a failure; a failed pin or a failed deploy is.
+    if: always() && (needs.pin.result == 'failure' || needs.deploy.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open or comment on failure issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          PIN_RESULT: ${{ needs.pin.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          set -eu
+          FAILED=""
+          if [ "$PIN_RESULT" = "failure" ]; then FAILED="pin"; fi
+          if [ "$DEPLOY_RESULT" = "failure" ]; then FAILED="${FAILED:+$FAILED, }deploy"; fi
+          TITLE="pin-release failed"
+          BODY="$(printf 'The pin-release workflow failed on %s (trigger: %s).\n\nFailed job(s): %s (pin: %s, deploy: %s)\n\nWorkflow run: %s\n' "$REF_NAME" "$EVENT_NAME" "$FAILED" "$PIN_RESULT" "$DEPLOY_RESULT" "$RUN_URL")"
+          EXISTING="$(gh issue list --repo "$GH_REPO" --state open --limit 100 --json number,title --jq '[.[] | select(.title == "pin-release failed")][0].number // ""')"
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$GH_REPO" --body "$BODY"
+          else
+            gh issue create --repo "$GH_REPO" --title "$TITLE" --body "$BODY"
+          fi
