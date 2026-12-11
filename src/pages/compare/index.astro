@@ -11,7 +11,7 @@ import compareJson from "../../data/compare.json";
 import releaseJson from "../../data/release.json";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const title = "Compare — ConsensFlow 4";
+const title = "Compare ConsensFlow 4 vs Orca, T3 Code, bb & cmux";
 const description =
   "How ConsensFlow 4 compares with Orca, T3 Code, bb, and cmux on terminals, task boards, worktrees, remote machines, and platforms, with sources.";
 
@@ -55,11 +55,11 @@ const cf4Class = (key: CompareToolKey): string | undefined => (key === "cf4" ? "
   <div class="site-wrap band-tight">
     <div class="stack-lg">
       <header class="stack">
-        <h1 class="page-title">How ConsensFlow 4 compares</h1>
+        <h1 class="page-title">ConsensFlow 4 vs Orca, T3 Code, bb, and cmux</h1>
         <p class="lede">
           ConsensFlow 4 runs a coordinated team of coding agents, each in its own real terminal, around a shared task
-          board. Here is how it compares with four other open-source tools for working with coding agents, including
-          where they go further.
+          board. Here is how it compares with four other open-source coding-agent orchestrators and terminal
+          workspaces, including where they go further.
         </p>
       </header>
 
@@ -114,6 +114,17 @@ const cf4Class = (key: CompareToolKey): string | undefined => (key === "cf4" ? "
         )
       }
 
+      <section class="stack" aria-labelledby="choose-cf4">
+        <h2 class="section-title" id="choose-cf4">When to choose ConsensFlow 4</h2>
+        <p class="section-intro">
+          Choose ConsensFlow 4 if you want several harnesses working as one team: a Chief, optional Counsel and Leads,
+          and role-based teammates sharing one task board, each in its own unmodified terminal UI with the logins, MCP
+          servers, and slash commands you already set up. It keeps the whole team in one shared project folder with no
+          forced git worktrees, runs on macOS and Windows, and reaches agents on a remote machine over SSH.
+        </p>
+        <p><a href="/#install">Install ConsensFlow 4</a></p>
+      </section>
+
       <section class="stack" aria-labelledby="choose-instead">
         <h2 class="section-title" id="choose-instead">When to choose them instead</h2>
         <p class="section-intro">
@@ -122,7 +133,7 @@ const cf4Class = (key: CompareToolKey): string | undefined => (key === "cf4" ? "
         <ul class="split">
           {
             alternatives.map((item) => (
-              <li class="surface stack-sm">
+              <li class="surface stack-sm" id={item.key}>
                 <h3 class="item-title">
                   <a href={compare.tools[item.key].homepage}>{compare.tools[item.key].name}</a>
                 </h3>

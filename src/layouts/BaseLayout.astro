@@ -36,7 +36,9 @@ const {
 
 const canonicalPath = isPagePath(path) ? path : null;
 const canonical = canonicalPath ? canonicalUrl(canonicalPath) : null;
-const markdownAlternate = canonicalPath ? twinPath(canonicalPath) : null;
+// Absolute, like the canonical: an agent that keeps only the <head> can still follow them.
+const markdownAlternate = canonicalPath ? new URL(twinPath(canonicalPath), SITE_ORIGIN).toString() : null;
+const llmsUrl = new URL(LLMS_PATH, SITE_ORIGIN).toString();
 const resolvedOgImage = new URL(ogImage, SITE_ORIGIN).toString();
 const graph = canonicalPath && includeGraph ? pageGraph({ path: canonicalPath, title, description }) : null;
 ---
@@ -54,7 +56,7 @@ const graph = canonicalPath && includeGraph ? pageGraph({ path: canonicalPath, t
     {noindex && <meta name="robots" content="noindex" />}
     {canonical && <link rel="canonical" href={canonical} />}
     {markdownAlternate && <link rel="alternate" type="text/markdown" href={markdownAlternate} />}
-    <link rel="describedby" type="text/plain" href={LLMS_PATH} />
+    <link rel="describedby" type="text/plain" href={llmsUrl} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />

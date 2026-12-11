@@ -2,6 +2,7 @@
 import BoardShowcase from "../components/BoardShowcase.astro";
 import CompanionStrip from "../components/CompanionStrip.astro";
 import InstallBlock from "../components/InstallBlock.astro";
+import Lightbox from "../components/Lightbox.astro";
 import Relay from "../components/Relay.astro";
 import Screen from "../components/Screen.astro";
 import WorkspaceToggle from "../components/WorkspaceToggle.astro";
@@ -14,9 +15,9 @@ import storeJson from "../data/store.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/home.css";
 
-const title = `${PRODUCT_NAME} — Coding agent teams in real terminals`;
+const title = `${PRODUCT_NAME} — Orchestrate Claude Code, Codex & Pi agents`;
 const description =
-  "Orchestrate Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity inside their own interactive terminals behind a shared task board. macOS and Windows.";
+  "Open-source multi-agent desktop app: Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity in real terminals behind a shared task board. macOS and Windows.";
 
 const release = parseRelease(releaseJson);
 const storeRecord: { status: string; url?: string } = storeJson;
@@ -186,6 +187,11 @@ const storeLive = storeRecord.status === "live";
       <RealTerminals
         caption="Terminal multiplexers preserve native UIs without coordination; wrappers add coordination by replacing the terminal. ConsensFlow 4 keeps both."
       />
+
+      <p class="contrast-more">
+        <a href="/compare/">See how {PRODUCT_NAME} compares</a> with other open-source tools for multi-agent coding:
+        Orca, T3 Code, bb, and cmux.
+      </p>
     </div>
   </section>
 
@@ -302,7 +308,7 @@ const storeLive = storeRecord.status === "live";
       <div class="capability-list">
         <article class="board-feature">
           <div class="capability-copy board-feature-copy">
-            <h3>One shared folder, kept in order by the Board</h3>
+            <h3>One shared folder, no forced git worktrees</h3>
             <p>
               The whole team works in one shared project folder, even a folder without Git. ConsensFlow runs zero git
               commands and never forces worktrees: overlapping edits are ordered with task dependencies, while the
@@ -332,7 +338,7 @@ const storeLive = storeRecord.status === "live";
 
         <article class="capability-row">
           <div class="capability-copy">
-            <h3>Zero-port SSH Remote Machines</h3>
+            <h3>Run agents on a remote machine over SSH, no open ports</h3>
             <p>
               Point the desktop app at a macOS, Windows, or headless Linux host over SSH — keeping terminals running on
               the remote machine with no inbound ports opened.
@@ -412,4 +418,7 @@ const storeLive = storeRecord.status === "live";
 
   {/* Band 9: Companion strip */}
   <CompanionStrip />
+
+  {/* The one shared viewer every screenshot above opens */}
+  <Lightbox />
 </BaseLayout>

@@ -1,0 +1,35 @@
+---
+/**
+ * The page's one screenshot viewer: a native modal <dialog> that every `Screen` link opens (src/scripts/lightbox.ts).
+ * Mount it once per page. The picture carries no source until a screenshot is opened, so the 2400w file is fetched
+ * on demand only. Never text of the markdown twin (`dialog` is skipped there), so it holds no heading.
+ *
+ * The dialog fills the viewport and stays transparent: the bar keeps its place while the picture changes size, and a
+ * click beside the picture lands on the dialog itself, which closes it. Only `.lightbox-stage` scrolls.
+ * Both zoom labels are in the markup; `data-zoomed` shows one of them (see home.css). The caption shows the
+ * screenshot's alt text, which the picture itself already gives a screen reader, so it is hidden from one.
+ */
+---
+
+<dialog class="lightbox" aria-label="Screenshot preview" data-zoomed="false">
+  <div class="lightbox-bar">
+    <p class="lightbox-caption" data-lightbox-caption aria-hidden="true"></p>
+    <div class="lightbox-actions">
+      <button type="button" class="btn btn-secondary btn-sm lightbox-zoom" data-lightbox-zoom>
+        <span class="lightbox-label-fit"><span class="sr-only">Zoom to </span>100%</span>
+        <span class="lightbox-label-zoomed"><span class="sr-only">Zoom to </span>Fit</span>
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" data-lightbox-close>Close</button>
+    </div>
+  </div>
+  <div class="lightbox-view">
+    <div class="lightbox-stage" tabindex="0">
+      <picture>
+        <source type="image/avif" />
+        <img alt="" width="2400" height="1500" decoding="async" />
+      </picture>
+    </div>
+  </div>
+</dialog>
+
+<script src="../scripts/lightbox.ts"></script>

@@ -313,6 +313,184 @@
     object-fit: cover;
   }
 
+  /* ---- Screenshot link: the whole picture opens its full-size file (in the lightbox where a script runs) ---- */
+  .screen-frame {
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .screen-link {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: zoom-in;
+  }
+
+  /* The frame clips what it holds, so a ring around the link would be cut off: by default it sits inside the edge. */
+  .screen-link:focus-visible {
+    outline-offset: -2px;
+    border-radius: var(--radius-lg);
+  }
+
+  /* With :has() the frame itself answers hover and carries the ring; without it these three rules drop. */
+  .screen-frame:has(.screen-link:hover),
+  .screen-frame:has(.screen-link:focus-visible) {
+    border-color: var(--line-strong);
+  }
+
+  .screen-frame:has(.screen-link:focus-visible) {
+    outline: 2px solid var(--violet-line);
+    outline-offset: 3px;
+  }
+
+  .screen-frame:has(.screen-link:focus-visible) .screen-link {
+    outline: none;
+  }
+
+  /* ---- Screenshot lightbox (one shared <dialog>, src/components/Lightbox.astro) ---- */
+  /* The page behind a modal dialog still scrolls; hold it still, and keep the scrollbar's room so nothing shifts. */
+  html:has(dialog.lightbox[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  /* The dialog is the whole viewport and paints nothing: its own area is the backdrop a click closes.
+     It never scrolls (a click on its scrollbar would count as that click); only .lightbox-stage does. */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background-color: transparent;
+    color: var(--text);
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* The site header's recipe: the page colour at 88% over a blur, so nothing behind shows through the caption.
+     Literal --bg values: a ::backdrop reads custom properties in current browsers only. */
+  .lightbox::backdrop {
+    background-color: rgb(9 9 11 / 0.88);
+    backdrop-filter: blur(16px);
+  }
+
+  /* Safari before 18: its own block, for the reason given at .site-header in site.css. */
+  @supports (-webkit-backdrop-filter: blur(1px)) {
+    .lightbox::backdrop {
+      -webkit-backdrop-filter: blur(16px);
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    .lightbox::backdrop {
+      background-color: rgb(250 250 250 / 0.88);
+    }
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.75rem var(--gutter);
+  }
+
+  .lightbox-caption {
+    min-inline-size: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .lightbox-actions {
+    flex: none;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  /* One width for both labels, so Close never moves under the pointer. */
+  .lightbox-zoom {
+    min-inline-size: 4rem;
+  }
+
+  .lightbox-label-zoomed,
+  .lightbox[data-zoomed="true"] .lightbox-label-fit {
+    display: none;
+  }
+
+  .lightbox[data-zoomed="true"] .lightbox-label-zoomed {
+    display: inline;
+  }
+
+  /* The room left under the bar. A size container, so the picture can be fitted to it before it has loaded.
+     Clicks pass through it to the dialog; the stage takes them back. */
+  .lightbox-view {
+    container-type: size;
+    min-block-size: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 var(--gutter) var(--gutter);
+    pointer-events: none;
+  }
+
+  /* The stage hugs the picture, so everything outside it is backdrop. It scrolls only at 100%. */
+  .lightbox-stage {
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--board-deep);
+    box-shadow: var(--shadow-frame);
+    cursor: zoom-in;
+    pointer-events: auto;
+  }
+
+  .lightbox-stage:focus-visible {
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+  }
+
+  /* Fit: as large as the view allows at the captures' 16:10 (less the stage's border), never past their 2400 px. */
+  .lightbox-stage img {
+    inline-size: min(100cqi - 2px, (100cqb - 2px) * 1.6, 2400px);
+    max-inline-size: none;
+    block-size: auto;
+  }
+
+  /* 100%: one image pixel per CSS pixel, scrolled inside the stage. */
+  .lightbox[data-zoomed="true"] .lightbox-stage {
+    overflow: auto;
+    cursor: zoom-out;
+  }
+
+  .lightbox[data-zoomed="true"] .lightbox-stage img {
+    inline-size: 2400px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox[open],
+    .lightbox[open]::backdrop {
+      transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @starting-style {
+      .lightbox[open],
+      .lightbox[open]::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+
   .screen-placeholder {
     inline-size: 100%;
     block-size: 100%;
@@ -653,6 +831,15 @@
 
   .contrast-col-featured h3 {
     color: var(--text);
+  }
+
+  /* The band's closing line: from the three kinds above to the named tools on /compare/ */
+  .contrast-more {
+    margin-block-start: 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.58;
+    color: var(--muted);
+    max-inline-size: 64ch;
   }
 
   /* ---- Band 4: Board-to-Terminal Relay (focal animation) ---- */
@@ -1360,7 +1547,8 @@
   .relay-card,
   .relay-terminal,
   .relay-btn,
-  .relay-step {
+  .relay-step,
+  .lightbox-stage {
     border-color: CanvasText;
   }
 

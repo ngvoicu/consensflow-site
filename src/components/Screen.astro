@@ -3,6 +3,9 @@
  * Screenshot frame contract shared between WEB-06 (honest static placeholder)
  * and WEB-09 (responsive AVIF/WebP <picture> integration keyed by `slot`).
  * Zero inline styles; fixed aspect ratio prevents layout shift (CLS).
+ *
+ * Each picture is a plain link to its largest AVIF. Where the page mounts `Lightbox.astro`, its script opens that
+ * file in the shared dialog instead (wide screens, plain left click); everywhere else the browser follows the link.
  */
 import screensManifest from "../data/screens.json";
 
@@ -52,28 +55,47 @@ const {
 const resolvedMedia: ScreenMedia | undefined = media ?? screensManifest.screens[slot];
 const ratioClass = ratio === "16/9" ? "screen-ratio-16-9" : "screen-ratio-16-10";
 const defaultSizes = wide ? "(min-width: 75rem) 1040px, 94vw" : "(min-width: 56rem) 560px, 94vw";
+
+/** The widest candidate of a `srcset` (`"/a-1200.avif 1200w, /a-2400.avif 2400w"` → `/a-2400.avif`). */
+function widest(srcSet: string): string | undefined {
+  return srcSet
+    .split(",")
+    .map((candidate) => candidate.trim().split(/\s+/))
+    .map(([url, width]) => ({ url, width: Number.parseInt(width ?? "", 10) || 0 }))
+    .sort((a, b) => b.width - a.width)[0]?.url;
+}
+
+const fullSrc = resolvedMedia ? (widest(resolvedMedia.avifSrcSet) ?? resolvedMedia.webpSrc) : undefined;
 ---
 
 <figure class:list={["shot", "screen", className]} data-slot={slot}>
   <div class:list={["shot-frame", "screen-frame", ratioClass]}>
     {
       resolvedMedia ? (
-        <picture>
-          <source
-            type="image/avif"
-            srcset={resolvedMedia.avifSrcSet}
-            sizes={resolvedMedia.sizes ?? defaultSizes}
-          />
-          <img
-            src={resolvedMedia.webpSrc}
-            alt={alt}
-            width={resolvedMedia.width}
-            height={resolvedMedia.height}
-            loading={priority ? "eager" : "lazy"}
-            decoding={priority ? "sync" : "async"}
-            fetchpriority={priority ? "high" : undefined}
-          />
-        </picture>
+        <a
+          class="screen-link"
+          href={fullSrc}
+          data-zoom
+          data-zoom-webp={resolvedMedia.webpSrc}
+          aria-label={`View full size: ${alt}`}
+        >
+          <picture>
+            <source
+              type="image/avif"
+              srcset={resolvedMedia.avifSrcSet}
+              sizes={resolvedMedia.sizes ?? defaultSizes}
+            />
+            <img
+              src={resolvedMedia.webpSrc}
+              alt={alt}
+              width={resolvedMedia.width}
+              height={resolvedMedia.height}
+              loading={priority ? "eager" : "lazy"}
+              decoding={priority ? "sync" : "async"}
+              fetchpriority={priority ? "high" : undefined}
+            />
+          </picture>
+        </a>
       ) : (
         <div
           class="screen-placeholder"
