@@ -99,7 +99,6 @@ jobs:
     if: needs.pin.outputs.changed == 'true'
     uses: ./.github/workflows/deploy.yml
     with:
-      environment: production
       ref: ${{ needs.pin.outputs.sha }}
     secrets: inherit
 

@@ -13,7 +13,6 @@
   // `npm run preview` (wrangler dev); never 8317 or 8787.
   "dev": { "port": 8791 },
   "routes": [{ "pattern": "consensflow.ngvoicu.dev/*", "zone_name": "ngvoicu.dev" }],
-  "vars": { "SITE_ENV": "production" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -24,23 +23,5 @@
       "/privacy", "/privacy/*", "/code-signing", "/code-signing/*", "/compare", "/compare/*",
       "/status", "/status/*", "/tools/*", "/models/*"
     ]
-  },
-  "env": {
-    // consensflow-next.ngvoicu.dev: the same build, with the Worker first for every request so that every response is
-    // `noindex` and robots.txt disallows everything (worker/index.ts, SITE_ENV).
-    "staging": {
-      "name": "consensflow-site-staging",
-      "workers_dev": false,
-      "preview_urls": false,
-      "routes": [{ "pattern": "consensflow-next.ngvoicu.dev", "custom_domain": true }],
-      "vars": { "SITE_ENV": "staging" },
-      "assets": {
-        "directory": "./dist",
-        "binding": "ASSETS",
-        "html_handling": "auto-trailing-slash",
-        "not_found_handling": "404-page",
-        "run_worker_first": true
-      }
-    }
   }
 }

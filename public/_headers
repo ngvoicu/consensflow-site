@@ -1,5 +1,5 @@
 # Headers of the files Cloudflare serves without the Worker (SPEC §5.2; values from src/core/cache-control.ts).
-# The Worker (worker/index.ts) sets its own on the page paths, the retired paths and everything on staging.
+# The Worker (worker/index.ts) sets its own on the page paths and the retired paths.
 
 /*
   X-Content-Type-Options: nosniff

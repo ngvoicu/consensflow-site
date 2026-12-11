@@ -1,19 +1,18 @@
 // The site's Worker (SPEC §5.2–5.3): a pure lookup in the built files (env.ASSETS), with no network call of its own and
 // no HTML written here. Production runs it only for the page paths and the retired ConsensFlow 3 paths
 // (wrangler.jsonc `run_worker_first`); every other file is served by Cloudflare directly with the headers of
-// public/_headers. Staging runs it first for everything, so it can mark every response `noindex`.
+// public/_headers.
 //
-// Order: non-GET/HEAD → 405; retired CF3 path → 410; staging robots.txt → `Disallow: /`; `/privacy` and `*/index.html`
+// Order: non-GET/HEAD → 405; retired CF3 path → 410; `/privacy` and `*/index.html`
 // → 301 to the canonical page; `*/index.html.md` → the markdown twin; a page → its HTML or (Accept) its twin, with
 // `Vary: Accept`; anything else → the file, or the 404 page with status 404.
 import type { ExportedHandler, Fetcher, Request as WorkerRequest, Response as WorkerResponse } from "@cloudflare/workers-types";
 import { CONTENT_SIGNAL, MARKDOWN_TYPE, prefersMarkdown } from "../src/core/agents.ts";
 import { PAGE_CACHE, RETIRED_CACHE, TWIN_CACHE } from "../src/core/cache-control.ts";
-import { isPagePath, isRetiredPath, PAGE_PATHS, pageLinkHeader, pageOfTwin, SITE_ORIGIN, twinLinkHeader, twinPath, type PagePath } from "../src/core/product-agents.ts";
+import { isPagePath, isRetiredPath, PAGE_PATHS, pageLinkHeader, pageOfTwin, twinLinkHeader, twinPath, type PagePath } from "../src/core/product-agents.ts";
 
 export interface Env {
   ASSETS: Fetcher;
-  SITE_ENV?: string;
 }
 
 // Only functions are exported from this module: workerd takes every named export of a Worker's main module for an
@@ -28,8 +27,6 @@ const REFERRER_POLICY = "strict-origin-when-cross-origin";
 const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), browsing-topics=()";
 const NOINDEX = "noindex, nofollow";
 const TEXT_TYPE = "text/plain; charset=utf-8";
-/** What staging answers at /robots.txt: nothing may be crawled. */
-const STAGING_ROBOTS = "User-agent: *\nDisallow: /\n";
 
 /**
  * The non-canonical addresses of the pages and where each goes (301): `/privacy` → `/privacy/`, `/index.html` → `/`,
@@ -55,14 +52,12 @@ interface Context {
   url: URL;
   head: boolean;
   isHttps: boolean;
-  isStaging: boolean;
 }
 
-/** Every response's own headers: `nosniff`, the content signals, and on staging `noindex`. Other headers stay as they are. */
-export function applyBaseHeaders(headers: Headers, isStaging = false): Headers {
+/** Every response's own headers: `nosniff` and the content signals. Other headers stay as they are. */
+export function applyBaseHeaders(headers: Headers): Headers {
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Content-Signal", CONTENT_SIGNAL);
-  if (isStaging) headers.set("X-Robots-Tag", NOINDEX);
   return headers;
 }
 
@@ -88,9 +83,9 @@ function isHtml(headers: Headers): boolean {
   return (headers.get("Content-Type") ?? "").toLowerCase().startsWith("text/html");
 }
 
-/** A response the Worker writes itself (405, 410, 301, staging robots.txt): no body to a HEAD request. */
+/** A response the Worker writes itself (405, 410, 301): no body to a HEAD request. */
 function synthetic(ctx: Context, status: number, body: string | null, extra: Record<string, string>): Response {
-  const headers = applyBaseHeaders(new Headers(extra), ctx.isStaging);
+  const headers = applyBaseHeaders(new Headers(extra));
   if (body !== null && !headers.has("Content-Type")) headers.set("Content-Type", TEXT_TYPE);
   return new Response(ctx.head ? null : body, { status, headers });
 }
@@ -116,7 +111,7 @@ function found(file: Response): boolean {
 
 /** A markdown twin's response: its type, the page it mirrors as `rel="canonical"`, and the page's lifetime. */
 function twinResponse(ctx: Context, file: Response, page: PagePath, negotiated: boolean): Response {
-  const headers = applyBaseHeaders(new Headers(file.headers), ctx.isStaging);
+  const headers = applyBaseHeaders(new Headers(file.headers));
   headers.set("Content-Type", MARKDOWN_TYPE);
   headers.set("Link", twinLinkHeader(page));
   headers.set("Cache-Control", TWIN_CACHE);
@@ -126,9 +121,8 @@ function twinResponse(ctx: Context, file: Response, page: PagePath, negotiated: 
 
 /** A page's HTML: `Link` to its twin and llms.txt, the page's lifetime, and every §5.3 header. */
 function pageResponse(ctx: Context, file: Response, page: PagePath): Response {
-  const headers = applyHtmlSecurityHeaders(applyBaseHeaders(new Headers(file.headers), ctx.isStaging), ctx.isHttps);
-  // Staging names its own twin (product-agents.ts `pageLinkHeader`); a twin's canonical is always production's.
-  headers.set("Link", pageLinkHeader(page, ctx.isStaging ? ctx.url.origin : SITE_ORIGIN));
+  const headers = applyHtmlSecurityHeaders(applyBaseHeaders(new Headers(file.headers)), ctx.isHttps);
+  headers.set("Link", pageLinkHeader(page));
   headers.set("Cache-Control", PAGE_CACHE);
   addVary(headers, "Accept");
   return passOn(ctx, file, headers);
@@ -136,7 +130,7 @@ function pageResponse(ctx: Context, file: Response, page: PagePath): Response {
 
 /** Any other file, the 404 page included (status kept): base headers, and §5.3 when it is HTML. */
 function fileResponse(ctx: Context, file: Response, negotiated = false): Response {
-  const headers = applyBaseHeaders(new Headers(file.headers), ctx.isStaging);
+  const headers = applyBaseHeaders(new Headers(file.headers));
   if (isHtml(headers)) applyHtmlSecurityHeaders(headers, ctx.isHttps);
   if (negotiated) addVary(headers, "Accept");
   return passOn(ctx, file, headers);
@@ -144,7 +138,7 @@ function fileResponse(ctx: Context, file: Response, negotiated = false): Respons
 
 export async function handleRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  const ctx: Context = { url, head: request.method === "HEAD", isHttps: url.protocol === "https:", isStaging: env.SITE_ENV === "staging" };
+  const ctx: Context = { url, head: request.method === "HEAD", isHttps: url.protocol === "https:" };
   const path = url.pathname;
 
   // 1. Only reading is allowed, at every address.
@@ -157,12 +151,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return synthetic(ctx, 410, "Gone.\n", { "Content-Type": TEXT_TYPE, "Cache-Control": RETIRED_CACHE, "X-Robots-Tag": NOINDEX });
   }
 
-  // 3. Staging is never crawled.
-  if (ctx.isStaging && path === "/robots.txt") {
-    return synthetic(ctx, 200, STAGING_ROBOTS, { "Content-Type": TEXT_TYPE, "Cache-Control": "no-store" });
-  }
-
-  // 4. One address per page, query kept; the Location is always this origin.
+  // 3. One address per page, query kept; the Location is always this origin.
   const target = REDIRECTS.get(path);
   if (target !== undefined) {
     const location = new URL(target, url.origin);
@@ -170,7 +159,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return synthetic(ctx, 301, null, { Location: location.toString() });
   }
 
-  // 5. A page's markdown twin by its own address. A missing twin is the file layer's own answer (the 404 page), passed
+  // 4. A page's markdown twin by its own address. A missing twin is the file layer's own answer (the 404 page), passed
   // on as it is: asking again would fetch the same 404 a second time and leave this one's body unread.
   const twinOf = pageOfTwin(path);
   if (twinOf !== null) {
@@ -178,7 +167,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return found(file) ? twinResponse(ctx, file, twinOf, false) : fileResponse(ctx, file);
   }
 
-  // 6. A page: its twin when Accept prefers markdown (the HTML if the twin is missing), else its HTML.
+  // 5. A page: its twin when Accept prefers markdown (the HTML if the twin is missing), else its HTML.
   if (isPagePath(path)) {
     if (prefersMarkdown(request.headers.get("Accept"))) {
       const twin = await asset(env, ctx, request, twinPath(path));
@@ -191,7 +180,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return fileResponse(ctx, file, true);
   }
 
-  // 7. Any other file, or the 404 page with status 404 (`not_found_handling: "404-page"`).
+  // 6. Any other file, or the 404 page with status 404 (`not_found_handling: "404-page"`).
   return fileResponse(ctx, await fromAssets(env, request));
 }
 

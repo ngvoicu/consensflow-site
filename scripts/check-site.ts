@@ -496,7 +496,7 @@ export function checkSite(dist: string, options: CheckOptions = {}): CheckResult
   if (robots !== null) {
     const lines = robots.split(/\r?\n/).map((line) => line.trim());
     if (!lines.includes("User-agent: *") || !lines.includes("Allow: /")) fail("artifacts", "robots.txt", "must allow every crawler (User-agent: * / Allow: /)");
-    if (lines.some((line) => /^Disallow:\s*\/\s*$/i.test(line))) fail("artifacts", "robots.txt", "disallows the whole site (that is staging's robots.txt, served by the Worker)");
+    if (lines.some((line) => /^Disallow:\s*\/\s*$/i.test(line))) fail("artifacts", "robots.txt", "disallows the whole site");
     if (!lines.includes(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`)) fail("artifacts", "robots.txt", `must name Sitemap: ${SITE_ORIGIN}/sitemap.xml`);
   }
   const releaseText = read("/release.json");

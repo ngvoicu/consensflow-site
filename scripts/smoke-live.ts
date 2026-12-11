@@ -1,13 +1,13 @@
-// Live smoke verification for consensflow.ngvoicu.dev and consensflow-next.ngvoicu.dev (SPEC §5.2–5.3, WEB-11).
+// Live smoke verification for consensflow.ngvoicu.dev (SPEC §5.2–5.3, WEB-11).
 //
-//   node scripts/smoke-live.ts <origin> [--staging] [--allow-http] [--public-dir <dir>] [--release-file <file>] [--retries <n>]
+//   node scripts/smoke-live.ts <origin> [--allow-http] [--public-dir <dir>] [--release-file <file>] [--retries <n>]
 //
 // Checks all 4 canonical pages (HTML + Accept: text/markdown twins, with their exact Link targets), redirects, 405
 // method guard, 404, retired 410 paths, byte-exact /install.sh and /install.ps1, /llms.txt, /release.json (a valid
 // release, the one pinned in src/data/release.json), /robots.txt, zero .msix leaks, §5.3 security headers, HSTS
-// without includeSubDomains on HTTPS (absent on HTTP), and on staging an unscoped noindex everywhere plus a robots.txt
-// whose `User-agent: *` group disallows everything. Every body is read inside the retry, so a connection dropped
-// mid-body is retried like any other transient failure; a 4xx is an answer and is never retried.
+// without includeSubDomains on HTTPS (absent on HTTP), and no noindex on the pages, twins and served files. Every body
+// is read inside the retry, so a connection dropped mid-body is retried like any other transient failure; a 4xx is an
+// answer and is never retried.
 import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -21,7 +21,6 @@ export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 export interface SmokeOptions {
   origin: string;
-  staging?: boolean;
   allowHttp?: boolean;
   publicDir?: string;
   /** The release this deploy must serve at /release.json (default: src/data/release.json of this repository). */
@@ -43,13 +42,11 @@ export interface SmokeCheckRecord {
 
 export interface SmokeReport {
   origin: string;
-  staging: boolean;
   checks: SmokeCheckRecord[];
 }
 
 export interface CliOptions {
   origin: string;
-  staging: boolean;
   allowHttp: boolean;
   publicDir?: string;
   releaseFile?: string;
@@ -171,39 +168,6 @@ export function noindexForAll(value: string | null): boolean {
 /** Whether `X-Robots-Tag` keeps any crawler at all from indexing (production must say this for none). */
 export function noindexForAny(value: string | null): boolean {
   return robotsTagRules(value).some((item) => isNoindexRule(item.rule));
-}
-
-/** One group of a robots.txt (RFC 9309): its user agents (lowercase) and its Allow / Disallow rules. */
-export interface RobotsGroup {
-  agents: string[];
-  rules: { allow: boolean; path: string }[];
-}
-
-/** robots.txt as RFC 9309 groups: consecutive `User-agent` lines open a group; its rules follow until the next one. */
-export function robotsGroups(body: string): RobotsGroup[] {
-  const groups: RobotsGroup[] = [];
-  let current: RobotsGroup | null = null;
-  let readingAgents = false;
-  for (const raw of body.split(/\r?\n/)) {
-    const line = raw.replace(/#.*$/, "").trim();
-    const colon = line.indexOf(":");
-    if (colon < 0) continue;
-    const key = line.slice(0, colon).trim().toLowerCase();
-    const value = line.slice(colon + 1).trim();
-    if (key === "user-agent") {
-      if (current === null || !readingAgents) {
-        current = { agents: [], rules: [] };
-        groups.push(current);
-      }
-      current.agents.push(value.toLowerCase());
-      readingAgents = true;
-    } else if (key === "allow" || key === "disallow") {
-      readingAgents = false;
-      current?.rules.push({ allow: key === "allow", path: value });
-    }
-    // Other records (Sitemap, Content-Signal, Crawl-delay) neither open nor close a group.
-  }
-  return groups;
 }
 
 export interface ParsedLink {
@@ -482,7 +446,6 @@ function assertStatus(response: Response, expected: number, label: string, fail:
 /** Runs all live smoke checks against `options.origin`, rejecting with `SmokeError` if any check fails. */
 export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
   const { origin, isHttps } = normalizeOrigin(options.origin, options.allowHttp ?? false);
-  const staging = options.staging ?? false;
   const retries = options.retries ?? 0;
   if (!Number.isInteger(retries) || retries < 0) {
     throw new SmokeError(`retries must be a non-negative integer (got ${JSON.stringify(options.retries)})`, 2);
@@ -509,9 +472,6 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
   } catch (error) {
     throw new SmokeError(`cannot read the pinned release ${releaseFile}: ${messageOf(error).replace(/\s+/g, " ").slice(0, 300)}`, 2);
   }
-  /** Where a page's markdown alternate points: the Worker names staging's own twin, production's everywhere else. */
-  const alternateOrigin = staging ? origin : SITE_ORIGIN;
-
   const failures: string[] = [];
   const checks: SmokeCheckRecord[] = [];
   const fail = (message: string) => {
@@ -537,11 +497,6 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     }
     const { response, body } = fetched;
     checks.push({ label, method, url, status: response.status });
-    if (staging && !noindexForAll(response.headers.get("X-Robots-Tag"))) {
-      fail(
-        `${label}: staging response must carry X-Robots-Tag with a "noindex" for every crawler, not one named crawler (got ${JSON.stringify(response.headers.get("X-Robots-Tag"))})`,
-      );
-    }
     return { response, url, bytes: body, text: decoder.decode(body) };
   }
 
@@ -560,13 +515,13 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     if (!headerTokens(response.headers.get("Vary")).includes("accept")) {
       fail(`${label}: Vary header must include Accept (got ${JSON.stringify(response.headers.get("Vary"))})`);
     }
-    const expectedTwin = new URL(twinPath(path), alternateOrigin).href;
+    const expectedTwin = new URL(twinPath(path), SITE_ORIGIN).href;
     const alternates = parseLinkHeader(response.headers.get("Link")).filter((entry) => entry.rels.includes("alternate") && entry.type === "text/markdown");
     if (alternates.length === 0 || alternates.some((entry) => resolveLink(entry.href, sent.url) !== expectedTwin)) {
       fail(`${label}: Link header must contain rel="alternate" type="text/markdown" for exactly ${expectedTwin} (got ${JSON.stringify(response.headers.get("Link"))})`);
     }
     checkCommonSecurityHeaders(response.headers, isHttps, label, fail);
-    if (!staging && noindexForAny(response.headers.get("X-Robots-Tag"))) {
+    if (noindexForAny(response.headers.get("X-Robots-Tag"))) {
       fail(`${label}: production page must not carry noindex (${JSON.stringify(response.headers.get("X-Robots-Tag"))})`);
     }
     if (body.trim() === "") {
@@ -591,7 +546,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     if (!headerTokens(response.headers.get("Vary")).includes("accept")) {
       fail(`${label}: Vary header must include Accept (got ${JSON.stringify(response.headers.get("Vary"))})`);
     }
-    // A twin's canonical is always the production page, whichever origin served it.
+    // A twin's canonical is always the production page, whichever origin served it (loopback included).
     const expectedCanonical = canonicalUrl(path);
     const canonicals = parseLinkHeader(response.headers.get("Link")).filter((entry) => entry.rels.includes("canonical"));
     if (canonicals.length === 0 || canonicals.some((entry) => resolveLink(entry.href, sent.url) !== expectedCanonical)) {
@@ -600,7 +555,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     if ((response.headers.get("X-Content-Type-Options") ?? "").toLowerCase() !== "nosniff") {
       fail(`${label}: X-Content-Type-Options must be nosniff`);
     }
-    if (!staging && noindexForAny(response.headers.get("X-Robots-Tag"))) {
+    if (noindexForAny(response.headers.get("X-Robots-Tag"))) {
       fail(`${label}: production markdown twin must not carry noindex`);
     }
     if (body.trim() === "") {
@@ -703,7 +658,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     if ((response.headers.get("X-Content-Type-Options") ?? "").toLowerCase() !== "nosniff") {
       fail(`${label}: X-Content-Type-Options must be nosniff (got ${JSON.stringify(response.headers.get("X-Content-Type-Options"))})`);
     }
-    if (!staging && noindexForAny(response.headers.get("X-Robots-Tag"))) {
+    if (noindexForAny(response.headers.get("X-Robots-Tag"))) {
       fail(`${label}: production installer must not carry noindex`);
     }
     if (Buffer.compare(actual, item.expected) !== 0) {
@@ -729,7 +684,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
         if ((response.headers.get("X-Content-Type-Options") ?? "").toLowerCase() !== "nosniff") {
           fail(`${label}: X-Content-Type-Options must be nosniff`);
         }
-        if (!staging && noindexForAny(response.headers.get("X-Robots-Tag"))) {
+        if (noindexForAny(response.headers.get("X-Robots-Tag"))) {
           fail(`${label}: production /llms.txt must not carry noindex`);
         }
         if (body.trim() === "") {
@@ -755,7 +710,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
         if ((response.headers.get("X-Content-Type-Options") ?? "").toLowerCase() !== "nosniff") {
           fail(`${label}: X-Content-Type-Options must be nosniff`);
         }
-        if (!staging && noindexForAny(response.headers.get("X-Robots-Tag"))) {
+        if (noindexForAny(response.headers.get("X-Robots-Tag"))) {
           fail(`${label}: production /release.json must not carry noindex`);
         }
         let parsed: unknown;
@@ -789,34 +744,21 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     }
   }
 
-  // 10. /robots.txt (staging vs production).
+  // 10. /robots.txt.
   {
     const label = "GET /robots.txt";
     const sent = await send(label, "GET", "/robots.txt");
     if (sent) {
       const { response, text: body } = sent;
       if (assertStatus(response, 200, label, fail)) {
-        const disallowsAll = /^\s*Disallow:\s*\/\s*(?:#.*)?$/im.test(body);
-        if (staging) {
-          // What every crawler reads: the rules of the `User-agent: *` group(s) (RFC 9309 merges them).
-          const everyone = robotsGroups(body).filter((group) => group.agents.includes("*")).flatMap((group) => group.rules);
-          if (!everyone.some((rule) => !rule.allow && (rule.path === "/" || rule.path === "/*"))) {
-            fail(`${label}: staging /robots.txt must contain "Disallow: /" in its "User-agent: *" group`);
-          }
-          // Under longest match, any Allow there opens that path again.
-          for (const rule of everyone.filter((item) => item.allow && item.path !== "")) {
-            fail(`${label}: staging /robots.txt must not Allow anything for "User-agent: *" (found "Allow: ${rule.path}")`);
-          }
-        } else {
-          if (!/^\s*Sitemap:\s*\S+/im.test(body)) {
-            fail(`${label}: production /robots.txt must contain "Sitemap:"`);
-          }
-          if (disallowsAll) {
-            fail(`${label}: production /robots.txt must not contain "Disallow: /"`);
-          }
-          if (noindexForAny(response.headers.get("X-Robots-Tag"))) {
-            fail(`${label}: production /robots.txt must not carry noindex`);
-          }
+        if (!/^\s*Sitemap:\s*\S+/im.test(body)) {
+          fail(`${label}: production /robots.txt must contain "Sitemap:"`);
+        }
+        if (/^\s*Disallow:\s*\/\s*(?:#.*)?$/im.test(body)) {
+          fail(`${label}: production /robots.txt must not contain "Disallow: /"`);
+        }
+        if (noindexForAny(response.headers.get("X-Robots-Tag"))) {
+          fail(`${label}: production /robots.txt must not carry noindex`);
         }
         checkBodySafety(body, label, piiPatterns, fail);
         log(`ok ${label}`);
@@ -827,17 +769,16 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
   if (failures.length > 0) {
     throw new SmokeError(failures);
   }
-  return { origin, staging, checks };
+  return { origin, checks };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------------------------------------------
 
-const USAGE = `usage: node scripts/smoke-live.ts <origin> [--staging] [--allow-http] [--public-dir <dir>] [--release-file <file>] [--retries <n>]
+const USAGE = `usage: node scripts/smoke-live.ts <origin> [--allow-http] [--public-dir <dir>] [--release-file <file>] [--retries <n>]
 
   <origin>              Target origin (https://..., or http:// on loopback / with --allow-http)
-  --staging             Assert an unscoped X-Robots-Tag: noindex on every response and Disallow: / for User-agent: *
   --allow-http          Allow non-loopback http:// origins
   --public-dir <dir>    Directory holding reference install.sh and install.ps1 (default: public/)
   --release-file <file> The release /release.json must serve (default: src/data/release.json)
@@ -845,7 +786,6 @@ const USAGE = `usage: node scripts/smoke-live.ts <origin> [--staging] [--allow-h
 
 export function parseArgs(args: readonly string[]): CliOptions {
   let origin: string | undefined;
-  let staging = false;
   let allowHttp = false;
   let publicDir: string | undefined;
   let releaseFile: string | undefined;
@@ -857,8 +797,6 @@ export function parseArgs(args: readonly string[]): CliOptions {
     if (arg === undefined) continue;
     if (arg === "--help" || arg === "-h") {
       help = true;
-    } else if (arg === "--staging") {
-      staging = true;
     } else if (arg === "--allow-http") {
       allowHttp = true;
     } else if (arg === "--public-dir") {
@@ -886,13 +824,13 @@ export function parseArgs(args: readonly string[]): CliOptions {
 
   const files = { ...(publicDir === undefined ? {} : { publicDir }), ...(releaseFile === undefined ? {} : { releaseFile }) };
   if (help) {
-    return { origin: origin ?? "", staging, allowHttp, ...files, retries, help: true };
+    return { origin: origin ?? "", allowHttp, ...files, retries, help: true };
   }
   if (origin === undefined) {
     throw new SmokeError(`missing <origin>\n${USAGE}`, 2);
   }
   normalizeOrigin(origin, allowHttp);
-  return { origin, staging, allowHttp, ...files, retries, help: false };
+  return { origin, allowHttp, ...files, retries, help: false };
 }
 
 async function main(): Promise<number> {
@@ -904,7 +842,6 @@ async function main(): Promise<number> {
     }
     const report = await runSmoke({
       origin: cli.origin,
-      staging: cli.staging,
       allowHttp: cli.allowHttp,
       ...(cli.publicDir === undefined ? {} : { publicDir: cli.publicDir }),
       ...(cli.releaseFile === undefined ? {} : { releaseFile: cli.releaseFile }),
@@ -912,7 +849,7 @@ async function main(): Promise<number> {
       ...(process.env.PII_DENY_PATTERNS === undefined ? {} : { piiDenyPatterns: process.env.PII_DENY_PATTERNS }),
       log: (message) => console.log(message),
     });
-    console.log(`smoke-live: passed ${report.checks.length} checks on ${report.origin}${report.staging ? " (staging)" : ""}`);
+    console.log(`smoke-live: passed ${report.checks.length} checks on ${report.origin}`);
     return 0;
   } catch (error) {
     if (error instanceof SmokeError) {

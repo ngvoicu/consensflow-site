@@ -45,10 +45,7 @@ jobs:
         run: node scripts/check-site.ts
 
       - name: Wrangler dry-run (production)
-        run: npx wrangler deploy --dry-run --env=""
-
-      - name: Wrangler dry-run (staging)
-        run: npx wrangler deploy --dry-run --env staging
+        run: npx wrangler deploy --dry-run
 
       - name: ShellCheck install.sh
         run: |
@@ -101,6 +98,4 @@ jobs:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy.yml
-    with:
-      environment: production
     secrets: inherit

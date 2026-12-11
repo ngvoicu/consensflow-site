@@ -1,5 +1,5 @@
-// Tests for scripts/smoke-live.ts (WEB-11): production https://, loopback http://, staging, Worker integration,
-// and every refusal mode (byte mismatch, Vary: Accept, HSTS includeSubDomains, .msix leak, 410, staging noindex).
+// Tests for scripts/smoke-live.ts (WEB-11): production https://, loopback http://, Worker integration, and every
+// refusal mode (byte mismatch, Vary: Accept, HSTS includeSubDomains, .msix leak, 410, production noindex).
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -12,7 +12,6 @@ import {
   noindexForAny,
   parseArgs,
   parseLinkHeader,
-  robotsGroups,
   runSmoke,
   SmokeError,
   type FetchLike,
@@ -32,7 +31,6 @@ const CSP_BASE =
 
 interface MockConfig {
   origin: string;
-  staging?: boolean;
   mutate?: (ctx: {
     method: string;
     path: string;
@@ -43,7 +41,6 @@ interface MockConfig {
 
 function buildMockFetch(config: MockConfig): { fetchImpl: FetchLike; seenInits: RequestInit[] } {
   const isHttps = config.origin.startsWith("https://");
-  const staging = config.staging ?? false;
   const seenInits: RequestInit[] = [];
 
   const fetchImpl: FetchLike = async (rawUrl, init = {}) => {
@@ -59,7 +56,6 @@ function buildMockFetch(config: MockConfig): { fetchImpl: FetchLike; seenInits: 
         "X-Content-Type-Options": "nosniff",
         "Content-Signal": CONTENT_SIGNAL,
       });
-      if (staging) h.set("X-Robots-Tag", "noindex, nofollow");
       return h;
     };
 
@@ -101,7 +97,7 @@ function buildMockFetch(config: MockConfig): { fetchImpl: FetchLike; seenInits: 
       } else {
         const h = htmlHeaders();
         h.set("Vary", "Accept-Encoding, Accept");
-        const twinHref = new URL(twinPath(path as (typeof PAGE_PATHS)[number]), staging ? config.origin : SITE_ORIGIN).toString();
+        const twinHref = new URL(twinPath(path as (typeof PAGE_PATHS)[number]), SITE_ORIGIN).toString();
         h.set("Link", `<${twinHref}>; rel="alternate"; type="text/markdown", <${SITE_ORIGIN}/llms.txt>; rel="describedby"; type="text/plain"`);
         response = new Response(`<!doctype html><html><title>${path}</title><main><h1>${path}</h1></main></html>`, { status: 200, headers: h });
       }
@@ -124,8 +120,7 @@ function buildMockFetch(config: MockConfig): { fetchImpl: FetchLike; seenInits: 
     } else if (path === "/robots.txt") {
       const h = baseHeaders();
       h.set("Content-Type", "text/plain; charset=utf-8");
-      const body = staging ? "User-agent: *\nDisallow: /\n" : `User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
-      response = new Response(body, { status: 200, headers: h });
+      response = new Response(`User-agent: *\nAllow: /\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`, { status: 200, headers: h });
     } else {
       response = new Response("<!doctype html><h1>404</h1>", { status: 404, headers: htmlHeaders() });
     }
@@ -140,7 +135,7 @@ function buildMockFetch(config: MockConfig): { fetchImpl: FetchLike; seenInits: 
 }
 
 /** Wraps real worker/index.ts handleRequest over a static asset map mimicking built dist/ + public/_headers. */
-function buildWorkerFetch(siteEnv: "production" | "staging"): FetchLike {
+function buildWorkerFetch(): FetchLike {
   const staticAssets = new Map<string, { body: string | Buffer; headers: Record<string, string> }>([
     ["/install.sh", { body: INSTALL_SH, headers: { "Content-Type": "text/plain; charset=utf-8" } }],
     ["/install.ps1", { body: INSTALL_PS1, headers: { "Content-Type": "text/plain; charset=utf-8" } }],
@@ -171,7 +166,7 @@ function buildWorkerFetch(siteEnv: "production" | "staging"): FetchLike {
       });
     },
   };
-  const env: Env = { ASSETS: fetcher as unknown as Fetcher, SITE_ENV: siteEnv };
+  const env: Env = { ASSETS: fetcher as unknown as Fetcher };
   return (url, init) => handleRequest(new Request(url, init), env);
 }
 
@@ -191,7 +186,7 @@ describe("smoke-live passing targets", () => {
   it("passes production https:// and sets redirect: manual on every request", async () => {
     const { fetchImpl, seenInits } = buildMockFetch({ origin: "https://consensflow.ngvoicu.dev" });
     const report = await runSmoke({ origin: "https://consensflow.ngvoicu.dev", fetchImpl });
-    expect(report.staging).toBe(false);
+    expect(report.origin).toBe("https://consensflow.ngvoicu.dev");
     expect(report.checks.length).toBeGreaterThanOrEqual(19);
     expect(seenInits.every((init) => init.redirect === "manual")).toBe(true);
   });
@@ -204,18 +199,9 @@ describe("smoke-live passing targets", () => {
     }
   });
 
-  it("passes staging with X-Robots-Tag: noindex on every response and Disallow: / robots.txt", async () => {
-    const origin = "https://consensflow-next.ngvoicu.dev";
-    const { fetchImpl } = buildMockFetch({ origin, staging: true });
-    const report = await runSmoke({ origin, staging: true, fetchImpl });
-    expect(report.staging).toBe(true);
-    expect(report.checks.length).toBeGreaterThanOrEqual(19);
-  });
-
-  it("passes directly against worker/index.ts handleRequest (production, local http, and staging)", async () => {
-    await runSmoke({ origin: "https://consensflow.ngvoicu.dev", fetchImpl: buildWorkerFetch("production") });
-    await runSmoke({ origin: "http://127.0.0.1:8791", fetchImpl: buildWorkerFetch("production") });
-    await runSmoke({ origin: "https://consensflow-next.ngvoicu.dev", staging: true, fetchImpl: buildWorkerFetch("staging") });
+  it("passes directly against worker/index.ts handleRequest (production and local http)", async () => {
+    await runSmoke({ origin: "https://consensflow.ngvoicu.dev", fetchImpl: buildWorkerFetch() });
+    await runSmoke({ origin: "http://127.0.0.1:8791", fetchImpl: buildWorkerFetch() });
   });
 });
 
@@ -232,16 +218,14 @@ describe("smoke-live origin guard and CLI options", () => {
   });
 
   it("parses CLI options and rejects invalid usage", () => {
-    expect(parseArgs(["https://consensflow.ngvoicu.dev", "--staging", "--retries", "5"])).toEqual({
+    expect(parseArgs(["https://consensflow.ngvoicu.dev", "--retries", "5"])).toEqual({
       origin: "https://consensflow.ngvoicu.dev",
-      staging: true,
       allowHttp: false,
       retries: 5,
       help: false,
     });
     expect(parseArgs(["http://127.0.0.1:8791/", "--public-dir", "./public"])).toEqual({
       origin: "http://127.0.0.1:8791/",
-      staging: false,
       allowHttp: false,
       publicDir: "./public",
       retries: 3,
@@ -378,45 +362,16 @@ describe("smoke-live failure detections", () => {
     );
   });
 
-  it("fails when staging omits X-Robots-Tag: noindex on any response or Disallow: / on robots.txt", async () => {
-    const origin = "https://consensflow-next.ngvoicu.dev";
-    for (const target of ["/", "/install.sh", "/privacy", "/robots.txt"] as const) {
-      const { fetchImpl } = buildMockFetch({
-        origin,
-        staging: true,
-        mutate: ({ path, accept, response }) => {
-          if (path !== target || accept.includes("text/markdown")) return response;
-          const h = new Headers(response.headers);
-          h.delete("X-Robots-Tag");
-          return new Response(response.body, { status: response.status, headers: h });
-        },
-      });
-      await expectSmokeFailure(() => runSmoke({ origin, staging: true, fetchImpl }), /staging response must carry X-Robots-Tag/i);
-    }
-
-    const badRobots = buildMockFetch({
-      origin,
-      staging: true,
-      mutate: ({ path, response }) => {
-        if (path !== "/robots.txt") return response;
-        return new Response("User-agent: *\nAllow: /\n", { status: 200, headers: response.headers });
-      },
-    });
-    await expectSmokeFailure(
-      () => runSmoke({ origin, staging: true, fetchImpl: badRobots.fetchImpl }),
-      /staging \/robots\.txt must contain "Disallow: \/"/i,
-    );
-  });
-
   it("fails on production robots.txt with Disallow: / or missing Sitemap:", async () => {
     const disallowAll = buildMockFetch({
       origin: "https://consensflow.ngvoicu.dev",
       mutate: ({ path, response }) => (path === "/robots.txt" ? new Response("User-agent: *\nDisallow: /\n", { status: 200, headers: response.headers }) : response),
     });
-    await expectSmokeFailure(
+    const disallowError = await expectSmokeFailure(
       () => runSmoke({ origin: "https://consensflow.ngvoicu.dev", fetchImpl: disallowAll.fetchImpl }),
       /must contain "Sitemap:"/i,
     );
+    expect(disallowError.message).toMatch(/production \/robots\.txt must not contain "Disallow: \/"/);
   });
 
   it("fails loudly on unexpected redirects, bad CSP, wrong method guard, missing 404, and invalid release.json", async () => {
@@ -486,7 +441,7 @@ describe("smoke-live failure detections", () => {
     attempts = 0;
     await expect(
       runSmoke({ origin: "https://consensflow.ngvoicu.dev", fetchImpl: flakyFetch, retries: 2, retryDelayMs: 0 }),
-    ).resolves.toMatchObject({ staging: false });
+    ).resolves.toMatchObject({ origin: "https://consensflow.ngvoicu.dev" });
 
     const pii = buildMockFetch({
       origin: "https://consensflow.ngvoicu.dev",
@@ -510,7 +465,6 @@ describe("smoke-live failure detections", () => {
 // ---------------------------------------------------------------------------------------------------------------
 
 const PROD = "https://consensflow.ngvoicu.dev";
-const STAGING = "https://consensflow-next.ngvoicu.dev";
 const PINNED_VERSION = (JSON.parse(REAL_RELEASE_JSON) as { version: string }).version;
 const STALE_VERSION = PINNED_VERSION === "4.0.0-alpha.1" ? "4.0.0-alpha.2" : "4.0.0-alpha.1";
 
@@ -665,7 +619,7 @@ describe("#8 bodies are read inside the retry", () => {
   });
 });
 
-describe("#9 staging noindex for every crawler, robots.txt by User-agent group", () => {
+describe("#9 X-Robots-Tag scopes, and no noindex on production", () => {
   it("reads X-Robots-Tag scopes", () => {
     expect(noindexForAll("noindex, nofollow")).toBe(true);
     expect(noindexForAll("none")).toBe(true);
@@ -678,41 +632,12 @@ describe("#9 staging noindex for every crawler, robots.txt by User-agent group",
     expect(noindexForAny("nofollow")).toBe(false);
   });
 
-  it("fails staging when noindex is scoped to one crawler, and passes all: noindex", async () => {
-    for (const [value, passes] of [["googlebot: noindex", false], ["googlebot: nofollow, noindex", false], ["all: noindex", true]] as const) {
-      const { fetchImpl } = buildMockFetch({ origin: STAGING, staging: true, mutate: ({ response }) => withHeader(response, "X-Robots-Tag", value) });
-      if (passes) await expect(runSmoke({ origin: STAGING, staging: true, fetchImpl })).resolves.toMatchObject({ staging: true });
-      else await expectSmokeFailure(() => runSmoke({ origin: STAGING, staging: true, fetchImpl }), /staging response must carry X-Robots-Tag/);
-    }
-  });
-
   it("fails production when any crawler is told noindex", async () => {
     const { fetchImpl } = buildMockFetch({
       origin: PROD,
       mutate: ({ path, accept, response }) => (path === "/" && !accept.includes("text/markdown") ? withHeader(response, "X-Robots-Tag", "googlebot: noindex") : response),
     });
     await expectSmokeFailure(() => runSmoke({ origin: PROD, fetchImpl }), /production page must not carry noindex/);
-  });
-
-  it("groups robots.txt and requires Disallow: / with no Allow for User-agent: *", async () => {
-    expect(robotsGroups("User-agent: a\nUser-agent: *\nDisallow: /\n\nUser-agent: b # c\nAllow: /x\n")).toEqual([
-      { agents: ["a", "*"], rules: [{ allow: false, path: "/" }] },
-      { agents: ["b"], rules: [{ allow: true, path: "/x" }] },
-    ]);
-    for (const [body, pattern] of [
-      ["User-agent: badbot\nDisallow: /\n\nUser-agent: *\nAllow: /\n", /staging \/robots\.txt must contain "Disallow: \/"/],
-      ["User-agent: *\nDisallow: /\nAllow: /\n", /must not Allow anything for "User-agent: \*" \(found "Allow: \/"\)/],
-      ["User-agent: *\nDisallow: /\n\nUser-agent: *\nAllow: /docs/\n", /must not Allow anything/],
-      ["User-agent: badbot\nUser-agent: *\nDisallow: /\n", null],
-    ] as const) {
-      const { fetchImpl } = buildMockFetch({
-        origin: STAGING,
-        staging: true,
-        mutate: ({ path, response }) => (path === "/robots.txt" ? new Response(body, { status: 200, headers: response.headers }) : response),
-      });
-      if (pattern === null) await expect(runSmoke({ origin: STAGING, staging: true, fetchImpl })).resolves.toMatchObject({ staging: true });
-      else await expectSmokeFailure(() => runSmoke({ origin: STAGING, staging: true, fetchImpl }), pattern);
-    }
   });
 });
 
@@ -725,22 +650,17 @@ describe("#10 Link targets are compared as whole resolved URLs", () => {
   });
 
   it("fails when the alternate or the canonical points at another host, or at the wrong origin", async () => {
-    const cases: { origin: string; staging: boolean; markdown: boolean; link: (path: string) => string; pattern: RegExp }[] = [
-      { origin: PROD, staging: false, markdown: false, link: (path) => `<https://evil.test${path}index.html.md>; rel="alternate"; type="text/markdown"`, pattern: /rel="alternate" type="text\/markdown" for exactly/ },
-      { origin: PROD, staging: false, markdown: true, link: (path) => `<https://evil.test${path}>; rel="canonical"`, pattern: /rel="canonical" for exactly https:\/\/consensflow\.ngvoicu\.dev\// },
-      // Staging names its own twin: production's twin there is wrong.
-      { origin: STAGING, staging: true, markdown: false, link: (path) => `<${SITE_ORIGIN}${path}index.html.md>; rel="alternate"; type="text/markdown"`, pattern: /for exactly https:\/\/consensflow-next\.ngvoicu\.dev\// },
-      // A relative canonical on staging resolves to staging, not to the production page.
-      { origin: STAGING, staging: true, markdown: true, link: (path) => `<${path}>; rel="canonical"`, pattern: /rel="canonical" for exactly https:\/\/consensflow\.ngvoicu\.dev\// },
+    const cases: { origin: string; markdown: boolean; link: (path: string) => string; pattern: RegExp }[] = [
+      { origin: PROD, markdown: false, link: (path) => `<https://evil.test${path}index.html.md>; rel="alternate"; type="text/markdown"`, pattern: /rel="alternate" type="text\/markdown" for exactly/ },
+      { origin: PROD, markdown: true, link: (path) => `<https://evil.test${path}>; rel="canonical"`, pattern: /rel="canonical" for exactly https:\/\/consensflow\.ngvoicu\.dev\// },
     ];
     for (const c of cases) {
       const { fetchImpl } = buildMockFetch({
         origin: c.origin,
-        staging: c.staging,
         mutate: ({ path, accept, response }) =>
           (PAGE_PATHS as readonly string[]).includes(path) && accept.includes("text/markdown") === c.markdown ? withHeader(response, "Link", c.link(path)) : response,
       });
-      await expectSmokeFailure(() => runSmoke({ origin: c.origin, staging: c.staging, fetchImpl }), c.pattern);
+      await expectSmokeFailure(() => runSmoke({ origin: c.origin, fetchImpl }), c.pattern);
     }
   });
 

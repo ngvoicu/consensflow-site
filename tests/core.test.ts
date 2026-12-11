@@ -41,7 +41,6 @@ describe("twins and links", () => {
 
   it("builds absolute Link headers", () => {
     expect(pageLinkHeader("/compare/")).toBe('<https://consensflow.ngvoicu.dev/compare/index.html.md>; rel="alternate"; type="text/markdown", <https://consensflow.ngvoicu.dev/llms.txt>; rel="describedby"; type="text/plain"');
-    expect(pageLinkHeader("/", "https://consensflow-next.ngvoicu.dev")).toContain("<https://consensflow-next.ngvoicu.dev/index.html.md>");
     expect(twinLinkHeader("/privacy/")).toBe('<https://consensflow.ngvoicu.dev/privacy/>; rel="canonical"');
     expect(linkHeader("https://example.test", [{ href: "/a", rel: "x" }])).toBe('<https://example.test/a>; rel="x"');
   });

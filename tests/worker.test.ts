@@ -10,7 +10,6 @@ import * as workerModule from "../worker/index.ts";
 import worker, { handleRequest, type Env } from "../worker/index.ts";
 
 const PROD = SITE_ORIGIN;
-const STAGING = "https://consensflow-next.ngvoicu.dev";
 const LOCAL = "http://localhost:8791";
 const HTML_TYPE = "text/html; charset=utf-8";
 const NOT_FOUND_BODY = "<!doctype html><title>Not found</title>";
@@ -66,7 +65,7 @@ function frozen(body: BodyInit | null, status: number, headers: Record<string, s
  * A fake env.ASSETS: a file by its path (ETag, `Vary: Accept-Encoding`, 304 on a matching If-None-Match), else the 404
  * page with status 404 (`not_found_handling: "404-page"`). It records every request it is asked.
  */
-function fakeEnv(siteEnv: string | undefined = "production", files: Record<string, FakeFile> = SITE) {
+function fakeEnv(files: Record<string, FakeFile> = SITE) {
   const asked: Request[] = [];
   const fetcher = {
     async fetch(input: Request | string | URL, init?: RequestInit): Promise<Response> {
@@ -82,12 +81,12 @@ function fakeEnv(siteEnv: string | undefined = "production", files: Record<strin
       return frozen(head ? null : file.body, 200, headers);
     },
   };
-  const env: Env = { ASSETS: fetcher as unknown as Fetcher, ...(siteEnv === undefined ? {} : { SITE_ENV: siteEnv }) };
+  const env: Env = { ASSETS: fetcher as unknown as Fetcher };
   return { env, asked };
 }
 
-async function call(url: string, init: RequestInit = {}, siteEnv?: string, files?: Record<string, FakeFile>) {
-  const { env, asked } = fakeEnv(siteEnv, files);
+async function call(url: string, init: RequestInit = {}, files?: Record<string, FakeFile>) {
+  const { env, asked } = fakeEnv(files);
   const response = await handleRequest(new Request(url, init), env);
   return { response, asked, body: await response.text() };
 }
@@ -154,7 +153,7 @@ describe("content negotiation on a page (prefersMarkdown through handleRequest)"
   it("serves the HTML, still varying on Accept, when the page's twin is missing", async () => {
     const files = { ...SITE };
     delete files["/privacy/index.html.md"];
-    const { response, body } = await call(`${PROD}/privacy/`, accept("text/markdown"), undefined, files);
+    const { response, body } = await call(`${PROD}/privacy/`, accept("text/markdown"), files);
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe(HTML_TYPE);
     expect(body).toContain("<main>privacy</main>");
@@ -253,7 +252,7 @@ describe("routing order", () => {
   it("answers a missing twin with the 404 page", async () => {
     const files = { ...SITE };
     delete files["/code-signing/index.html.md"];
-    const { response, body } = await call(`${PROD}/code-signing/index.html.md`, {}, undefined, files);
+    const { response, body } = await call(`${PROD}/code-signing/index.html.md`, {}, files);
     expect(response.status).toBe(404);
     expect(response.headers.get("Content-Type")).toBe(HTML_TYPE);
     expect(body).toBe(NOT_FOUND_BODY);
@@ -355,7 +354,7 @@ function trackingEnv(files: Record<string, FakeFile>) {
       return frozen(notFound, 404, { "Content-Type": HTML_TYPE });
     },
   };
-  const env: Env = { ASSETS: fetcher as unknown as Fetcher, SITE_ENV: "production" };
+  const env: Env = { ASSETS: fetcher as unknown as Fetcher };
   return { env, events };
 }
 
@@ -407,13 +406,6 @@ describe("HEAD", () => {
     expect(response.headers.get("Content-Type")).toBe(MARKDOWN_TYPE);
     expect(body).toBe("");
   });
-
-  it("HEAD of staging's robots.txt → no body", async () => {
-    const { response, body } = await call(`${STAGING}/robots.txt`, { method: "HEAD" }, "staging");
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
-    expect(body).toBe("");
-  });
 });
 
 describe("HSTS and upgrade-insecure-requests only over https", () => {
@@ -443,45 +435,26 @@ describe("HSTS and upgrade-insecure-requests only over https", () => {
 
 });
 
-describe("staging", () => {
-  it("robots.txt disallows everything, from the Worker", async () => {
-    const { response, body, asked } = await call(`${STAGING}/robots.txt`, {}, "staging");
-    expect(response.status).toBe(200);
-    expect(body).toBe("User-agent: *\nDisallow: /\n");
-    expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
-    expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
-    expect(asked).toEqual([]);
-  });
-
+describe("no noindex outside the retired paths", () => {
   it.each([
     ["a page", "GET", "/", {}, 200],
     ["a page as markdown", "GET", "/privacy/", { Accept: "text/markdown" }, 200],
     ["a twin", "GET", "/compare/index.html.md", {}, 200],
-    ["a retired path", "GET", "/status/x", {}, 410],
     ["a redirect", "GET", "/privacy", {}, 301],
     ["a write", "POST", "/", {}, 405],
     ["a static file", "GET", "/_astro/site.css", {}, 200],
-    ["an install script", "GET", "/install.sh", {}, 200],
-    ["llms.txt", "GET", "/llms.txt", {}, 200],
+    ["robots.txt", "GET", "/robots.txt", {}, 200],
     ["the 404 page", "GET", "/missing/", {}, 404],
     ["a HEAD", "HEAD", "/code-signing/", {}, 200],
-  ] as const)("%s (%s %s) is noindex", async (_name, method, path, headers, status) => {
-    const { response } = await call(`${STAGING}${path}`, { method, headers }, "staging");
+  ] as const)("%s (%s %s) carries no X-Robots-Tag", async (_name, method, path, headers, status) => {
+    const { response } = await call(`${PROD}${path}`, { method, headers });
     expect(response.status).toBe(status);
-    expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
-  });
-
-  it("a staging page names its own twin, and a twin names production as canonical", async () => {
-    const htmlPage = await call(`${STAGING}/compare/`, {}, "staging");
-    expect(htmlPage.response.headers.get("Link")).toContain(`<${STAGING}/compare/index.html.md>; rel="alternate"`);
-    const twinPage = await call(`${STAGING}/compare/index.html.md`, {}, "staging");
-    expect(twinPage.response.headers.get("Link")).toBe(`<${PROD}/compare/>; rel="canonical"`);
-  });
-
-  it.each([undefined, "production", "Staging"])("SITE_ENV %s is not staging", async (siteEnv) => {
-    const { response } = await call(`${PROD}/`, {}, siteEnv);
     expect(response.headers.get("X-Robots-Tag")).toBeNull();
+  });
+
+  it("a page on any origin (the local preview too) names production's twin", async () => {
+    const { response } = await call(`${LOCAL}/compare/`);
+    expect(response.headers.get("Link")).toContain(`<${PROD}/compare/index.html.md>; rel="alternate"`);
   });
 });
 
@@ -530,7 +503,7 @@ interface AssetsConfig {
   binding: string;
   html_handling: string;
   not_found_handling: string;
-  run_worker_first: string[] | boolean;
+  run_worker_first: string[];
 }
 interface WorkerConfig {
   name: string;
@@ -538,10 +511,10 @@ interface WorkerConfig {
   workers_dev: boolean;
   preview_urls: boolean;
   routes: Record<string, unknown>[];
-  vars: Record<string, string>;
+  vars?: Record<string, string>;
   assets: AssetsConfig;
   dev?: { port: number };
-  env?: { staging: WorkerConfig };
+  env?: Record<string, unknown>;
 }
 
 /** Whether a `run_worker_first` pattern matches a path: `/a/*` matches `/a/` and below, anything else exactly. */
@@ -551,7 +524,7 @@ function workerFirst(patterns: readonly string[], path: string): boolean {
 
 describe("wrangler.jsonc", () => {
   const config = readJsonc("../wrangler.jsonc") as unknown as WorkerConfig;
-  const production = config.assets.run_worker_first as string[];
+  const production = config.assets.run_worker_first;
 
   it("production: the Worker, its route, no workers.dev and no preview URLs", () => {
     expect(config.name).toBe("consensflow-site");
@@ -559,7 +532,8 @@ describe("wrangler.jsonc", () => {
     expect(config.workers_dev).toBe(false);
     expect(config.preview_urls).toBe(false);
     expect(config.routes).toEqual([{ pattern: "consensflow.ngvoicu.dev/*", zone_name: "ngvoicu.dev" }]);
-    expect(config.vars).toEqual({ SITE_ENV: "production" });
+    expect(config.vars).toBeUndefined();
+    expect(config.env).toBeUndefined();
     expect(config.dev?.port).toBe(8791);
     expect(config.assets).toMatchObject({ directory: "./dist", binding: "ASSETS", html_handling: "auto-trailing-slash", not_found_handling: "404-page" });
   });
@@ -579,16 +553,6 @@ describe("wrangler.jsonc", () => {
       expect(isRetiredPath(path), path).toBe(true);
       expect(workerFirst(production, path), path).toBe(true);
     }
-  });
-
-  it("staging: its own Worker on its custom domain, the Worker first for everything", () => {
-    const staging = config.env?.staging;
-    expect(staging?.name).toBe("consensflow-site-staging");
-    expect(staging?.workers_dev).toBe(false);
-    expect(staging?.preview_urls).toBe(false);
-    expect(staging?.routes).toEqual([{ pattern: "consensflow-next.ngvoicu.dev", custom_domain: true }]);
-    expect(staging?.vars).toEqual({ SITE_ENV: "staging" });
-    expect(staging?.assets).toEqual({ directory: "./dist", binding: "ASSETS", html_handling: "auto-trailing-slash", not_found_handling: "404-page", run_worker_first: true });
   });
 
   it("holds no account ID, token or forbidden port", () => {

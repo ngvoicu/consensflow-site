@@ -76,7 +76,7 @@ JSON-LD (`src/core/structured-data.ts`): `#website`, `#app` (`SoftwareApplicatio
 - **Owner Gate 1:** the owner approves the raw `.shots-masters/` set (after the `tesseract` OCR PII gate) before any
   shot is imported into the site. `.shots-masters/` is never committed.
 - **Owner Gate 2:** the owner explicitly approves any `git push`, any GitHub Pages change, and any live Cloudflare
-  deploy (staging or production). Until then: local commits, `--dry-run` and `wrangler dev` only.
+  deploy (production only; there is no staging Worker). Until then: local commits, `--dry-run` and `wrangler dev` only.
 
 ## Dual-remote sync
 

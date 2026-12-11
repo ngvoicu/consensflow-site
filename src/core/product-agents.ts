@@ -49,9 +49,9 @@ export function pageLinks(path: PagePath): LinkRelation[] {
     { href: LLMS_PATH, rel: "describedby", type: "text/plain" },
   ];
 }
-/** The `Link` header of a page's HTML ({@link pageLinks}), each target absolute against `origin` (staging passes its own). */
-export function pageLinkHeader(path: PagePath, origin: string = SITE_ORIGIN): string {
-  return linkHeader(origin, pageLinks(path));
+/** The `Link` header of a page's HTML ({@link pageLinks}), each target absolute against the production origin. */
+export function pageLinkHeader(path: PagePath): string {
+  return linkHeader(SITE_ORIGIN, pageLinks(path));
 }
 
 /** The `Link` header of a page's markdown twin: the page's canonical URL (always the production origin). */
