@@ -4,12 +4,16 @@
  * and WEB-09 (responsive AVIF/WebP <picture> integration keyed by `slot`).
  * Zero inline styles; fixed aspect ratio prevents layout shift (CLS).
  */
+import screensManifest from "../data/screens.json";
+
 export type ScreenSlot =
   | "hero-team"
+  | "counsel-workspace"
   | "board-dependencies"
   | "specs-history"
   | "remote-machines"
-  | "switch-harness";
+  | "switch-harness"
+  | "team-setup";
 
 export interface ScreenMedia {
   avifSrcSet: string;
@@ -25,7 +29,10 @@ export interface Props {
   summary: string;
   caption?: string;
   ratio?: "16/10" | "16/9";
+  /** Above-the-fold hero only: eager, high fetch priority, synchronous decode. */
   priority?: boolean;
+  /** The frame spans the full page wrap (not one column of a split row), so `sizes` asks for the wide image. */
+  wide?: boolean;
   media?: ScreenMedia;
   class?: string;
 }
@@ -37,25 +44,31 @@ const {
   caption,
   ratio = "16/10",
   priority = false,
+  wide = priority,
   media,
   class: className,
 } = Astro.props;
 
+const resolvedMedia: ScreenMedia | undefined = media ?? screensManifest.screens[slot];
 const ratioClass = ratio === "16/9" ? "screen-ratio-16-9" : "screen-ratio-16-10";
-const defaultSizes = priority ? "(min-width: 75rem) 1040px, 94vw" : "(min-width: 56rem) 560px, 94vw";
+const defaultSizes = wide ? "(min-width: 75rem) 1040px, 94vw" : "(min-width: 56rem) 560px, 94vw";
 ---
 
 <figure class:list={["shot", "screen", className]} data-slot={slot}>
   <div class:list={["shot-frame", "screen-frame", ratioClass]}>
     {
-      media ? (
+      resolvedMedia ? (
         <picture>
-          <source type="image/avif" srcset={media.avifSrcSet} sizes={media.sizes ?? defaultSizes} />
+          <source
+            type="image/avif"
+            srcset={resolvedMedia.avifSrcSet}
+            sizes={resolvedMedia.sizes ?? defaultSizes}
+          />
           <img
-            src={media.webpSrc}
+            src={resolvedMedia.webpSrc}
             alt={alt}
-            width={media.width}
-            height={media.height}
+            width={resolvedMedia.width}
+            height={resolvedMedia.height}
             loading={priority ? "eager" : "lazy"}
             decoding={priority ? "sync" : "async"}
             fetchpriority={priority ? "high" : undefined}

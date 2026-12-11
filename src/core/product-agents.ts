@@ -3,7 +3,7 @@
 // made of the pages' own titles and descriptions. Pure: scripts/finalize-site.ts (WEB-09) and worker/index.ts (WEB-04)
 // call it; nothing here reads a file or a request. Adapted from providers.dev/site/src/core/product-agents.ts.
 import { CONTENT_SIGNAL, linkHeader, markdownBase, markdownHref, MARKDOWN_TYPE, type LinkRelation } from "./agents.ts";
-import { decodeEntities, elementHtml, htmlToMarkdown } from "./markdown.ts";
+import { decodeEntities, elementHtml, htmlToMarkdown, parseHtml } from "./markdown.ts";
 
 export { CONTENT_SIGNAL };
 
@@ -64,12 +64,32 @@ export function agentHeaders(markdown: boolean): Record<string, string> {
   return { "Content-Signal": CONTENT_SIGNAL, ...(markdown ? { "Content-Type": MARKDOWN_TYPE } : {}) };
 }
 
-/** What a built page's head says: its title and description. */
+type HtmlElement = ReturnType<typeof parseHtml>;
+
+/** The first element of a tree, in document order, that `test` accepts. */
+function firstElement(root: HtmlElement, test: (element: HtmlElement) => boolean): HtmlElement | undefined {
+  for (const child of root.children) {
+    if (typeof child === "string") continue;
+    if (test(child)) return child;
+    const found = firstElement(child, test);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/**
+ * What a built page's head says: its <title> and the `content` of its `<meta name="description">`, read from the
+ * parsed elements, so the attributes' order does not matter. The parser decodes attribute values but keeps <title>'s
+ * raw text, so only the title is decoded here.
+ */
 export function pageHead(html: string): { title: string; description: string } {
-  const pick = (pattern: RegExp): string => decodeEntities(pattern.exec(html)?.[1] ?? "").trim();
+  const tree = parseHtml(html);
+  const head = firstElement(tree, (element) => element.tag === "head") ?? tree;
+  const title = firstElement(head, (element) => element.tag === "title");
+  const meta = firstElement(head, (element) => element.tag === "meta" && element.attrs.name?.toLowerCase() === "description");
   return {
-    title: pick(/<title>([^<]*)<\/title>/),
-    description: pick(/<meta name="description" content="([^"]*)"/),
+    title: decodeEntities(title?.children.filter((child) => typeof child === "string").join("") ?? "").trim(),
+    description: (meta?.attrs.content ?? "").trim(),
   };
 }
 

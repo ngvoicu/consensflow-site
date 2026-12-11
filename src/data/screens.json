@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "approvedBy": "chief (delegated by owner 2026-12-10)",
+  "approvedDate": "2026-12-11",
+  "screens": {
+    "board-dependencies": {
+      "avifSrcSet": "/screens/board-dependencies-1200.c91dae40.avif 1200w, /screens/board-dependencies-2400.e0a7bc17.avif 2400w",
+      "webpSrc": "/screens/board-dependencies-1200.cc731e6f.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 21782,
+        "avif2400": 46664,
+        "webp1200": 25804
+      }
+    },
+    "counsel-workspace": {
+      "avifSrcSet": "/screens/counsel-workspace-1200.501f95af.avif 1200w, /screens/counsel-workspace-2400.c82720cc.avif 2400w",
+      "webpSrc": "/screens/counsel-workspace-1200.de8bb0b6.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 69855,
+        "avif2400": 159649,
+        "webp1200": 85940
+      }
+    },
+    "hero-team": {
+      "avifSrcSet": "/screens/hero-team-1200.c87ab7d1.avif 1200w, /screens/hero-team-2400.dea1ff2f.avif 2400w",
+      "webpSrc": "/screens/hero-team-1200.e7f33214.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 73762,
+        "avif2400": 168507,
+        "webp1200": 91416
+      }
+    },
+    "remote-machines": {
+      "avifSrcSet": "/screens/remote-machines-1200.9a228724.avif 1200w, /screens/remote-machines-2400.404c204c.avif 2400w",
+      "webpSrc": "/screens/remote-machines-1200.005e4681.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 71949,
+        "avif2400": 162406,
+        "webp1200": 88916
+      }
+    },
+    "specs-history": {
+      "avifSrcSet": "/screens/specs-history-1200.b841487e.avif 1200w, /screens/specs-history-2400.830a06c0.avif 2400w",
+      "webpSrc": "/screens/specs-history-1200.5e35819f.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 41975,
+        "avif2400": 95586,
+        "webp1200": 48442
+      }
+    },
+    "switch-harness": {
+      "avifSrcSet": "/screens/switch-harness-1200.f37a5228.avif 1200w, /screens/switch-harness-2400.6053b91c.avif 2400w",
+      "webpSrc": "/screens/switch-harness-1200.3ad8a2d3.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 45224,
+        "avif2400": 104102,
+        "webp1200": 48944
+      }
+    },
+    "team-setup": {
+      "avifSrcSet": "/screens/team-setup-1200.816e53ec.avif 1200w, /screens/team-setup-2400.42ca78e1.avif 2400w",
+      "webpSrc": "/screens/team-setup-1200.bd0b4442.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 28624,
+        "avif2400": 62795,
+        "webp1200": 31778
+      }
+    }
+  }
+}
