@@ -80,12 +80,12 @@ JSON-LD (`src/core/structured-data.ts`): `#website`, `#app` (`SoftwareApplicatio
 
 ## Dual-remote sync
 
-- Remotes: `upstream` = `https://github.com/ngvoicu/consensflow-site.git` (GitHub, serves Pages today);
+- Remotes: `upstream` = `https://github.com/ngvoicu/consensflow-site.git` (GitHub; Pages is disabled);
   `origin` = `ssh://git@zeenas:2222/ngvoicu/consensflow-site.git` (NAS).
 - Pull `upstream` first (`git fetch --multiple origin upstream`), then fast-forward `main`; never merge-commit a sync.
 - Push `upstream` first, then `origin`. Fast-forward only. Never `--force`, never rewrite history, never
   `git reset` / `git stash` / `git clean` shared work.
-- Keep `CNAME` (`consensflow.ngvoicu.dev`) at the repo root until WEB-12 detaches Pages.
+- GitHub Pages is disabled (WEB-12); the Worker alone serves `consensflow.ngvoicu.dev`. Do not re-add `CNAME`.
 
 ## Ports & safety
 
