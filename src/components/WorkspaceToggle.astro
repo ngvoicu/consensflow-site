@@ -1,68 +1,98 @@
 ---
 /**
- * Zero-JS workspace layout selector driven purely by native radio inputs and CSS `:has()`.
- * Shows labeled workspace columns only — no pixel measurements or layout math.
+ * Zero-JS team demo: two native checkbox switches (Private Counsel, Team) and CSS `:has()` show the four ways to
+ * staff one project. The stage shows who is in the project, not a pane layout (that is `PaneVisibilityShowcase`).
+ *
+ * The four setups are one real list: the markdown twin, screen readers and browsers without `:has()` read it whole.
+ * Where `:has()` works, the switches appear, the list keeps the one setup they describe, and the stage keeps its parts.
  */
-const modes = [
+const switches = [
+  { id: "ws-counsel", label: "Private Counsel", hint: "Read-only second opinions", checked: false },
+  { id: "ws-team", label: "Team", hint: "Leads and task roles on a shared board", checked: true },
+] as const;
+
+const setups = [
   {
-    id: "ws-focused",
-    key: "focused",
-    label: "Focused",
-    columns: "Chief | Board",
-    summary: "Keep your Chief thread right beside the board while terminals run out of the way.",
-    checked: false,
+    key: "chief",
+    name: "Chief only",
+    parts: "Chief",
+    summary:
+      "The Chief works directly on your goal in its own unmodified terminal. No team overhead when one agent is enough.",
   },
   {
-    id: "ws-standard",
-    key: "standard",
-    label: "Standard",
-    columns: "Chief | Board | Terminals",
-    summary: "Open the live terminal pane beside the board to inspect or steer any active harness.",
-    checked: true,
+    key: "counsel",
+    name: "Chief + Private Counsel",
+    parts: "Counsel · Chief",
+    summary:
+      "Get private, read-only second opinions beside the Chief. Any draft a Counsel writes for the Chief waits at your approval gate.",
   },
   {
-    id: "ws-full",
+    key: "team",
+    name: "Chief + Team",
+    parts: "Chief · Board · Terminals",
+    summary:
+      "The Chief delegates tasks to Leads and specialized roles on the shared board, and you open their live terminals on demand.",
+  },
+  {
     key: "full",
-    label: "Full Team",
-    columns: "Counsel | Chief | Board | Terminals",
-    summary: "Add read-only private Counsel advisors on the left for architecture review and second opinions.",
-    checked: false,
+    name: "Chief + Private Counsel + Team",
+    parts: "Counsel · Chief · Board · Terminals",
+    summary:
+      "Run the full coordinated team, and ask private Counsel for an independent evaluation of its plans and results.",
   },
 ] as const;
 ---
 
 <div class="ws">
-  <fieldset class="ws-picker" data-md-skip>
-    <legend class="sr-only">Choose a workspace arrangement</legend>
-    <div class="ws-stops">
-      {
-        modes.map((mode) => (
-          <label class="ws-stop" for={mode.id}>
-            <input
-              class="sr-only ws-radio"
-              type="radio"
-              name="workspace-layout"
-              id={mode.id}
-              value={mode.key}
-              checked={mode.checked}
-              aria-describedby={`${mode.id}-desc`}
-            />
-            <span class="ws-stop-label">{mode.label}</span>
-          </label>
-        ))
-      }
-    </div>
-  </fieldset>
-
-  <div class="ws-caption-bar" aria-hidden="true" data-md-skip>
+  <fieldset class="ws-switches" data-md-skip>
+    <legend class="sr-only">Choose who works on the project</legend>
     {
-      modes.map((mode) => (
-        <p class:list={["ws-caption", `ws-caption-${mode.key}`]}>
-          <span class="ws-caption-cols mono">{mode.columns}</span>
-          <span class="ws-caption-text">{mode.summary}</span>
-        </p>
+      switches.map((item) => (
+        <label class="ws-switch" for={item.id}>
+          <input
+            class="ws-check"
+            type="checkbox"
+            role="switch"
+            id={item.id}
+            checked={item.checked}
+            aria-labelledby={`${item.id}-label`}
+            aria-describedby={`${item.id}-hint`}
+          />
+          <span class="ws-switch-text">
+            <span class="ws-switch-label" id={`${item.id}-label`}>
+              {item.label}
+            </span>
+            <span class="ws-switch-hint" id={`${item.id}-hint`}>
+              {item.hint}
+            </span>
+          </span>
+          <span class="ws-switch-state" aria-hidden="true">
+            <span class="ws-track" />
+            <span class="ws-state-word ws-state-on">On</span>
+            <span class="ws-state-word ws-state-off">Off</span>
+          </span>
+        </label>
       ))
     }
+  </fieldset>
+
+  {/* A live region, so a switch's effect is announced: only the setup it leaves visible is read. */}
+  <div role="status">
+    <ul class="ws-setups">
+      {
+        setups.map((setup) => (
+          <li class:list={["ws-setup", `ws-setup-${setup.key}`]}>
+            <p class="ws-setup-head">
+              <strong class="ws-setup-name">{setup.name}</strong>
+              <span class="ws-setup-parts">
+                <span class="sr-only">(</span>{setup.parts}<span class="sr-only">)</span>
+              </span>
+            </p>
+            <p class="ws-setup-text">{setup.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 
   <div class="ws-stage" aria-hidden="true" data-md-skip>
@@ -71,23 +101,28 @@ const modes = [
         <span class="ws-col-name">Counsel</span>
         <span class="ws-col-tag">read-only</span>
       </div>
-      <p class="ws-col-desc">0–2 private advisors. Drafts wait for your approval.</p>
+      <p class="ws-col-desc">
+        Optional private read-only advisors. Sibling Counsels stay isolated; drafts wait for your approval.
+      </p>
     </div>
 
     <div class="ws-col ws-col-chief">
       <div class="ws-col-head">
         <span class="ws-col-name">Chief</span>
-        <span class="ws-col-tag">coordinator</span>
+        <span class="ws-col-tag">always there</span>
       </div>
-      <p class="ws-col-desc">Your main thread for goals, plans, and review.</p>
+      <p class="ws-col-desc">
+        <span class="ws-chief-team">Plans the work, delegates tasks, and reviews the results.</span>
+        <span class="ws-chief-solo">Works directly on your goal, start to finish.</span>
+      </p>
     </div>
 
     <div class="ws-col ws-col-board">
       <div class="ws-col-head">
         <span class="ws-col-name">Board</span>
-        <span class="ws-col-tag">shared state</span>
+        <span class="ws-col-tag">shared</span>
       </div>
-      <p class="ws-col-desc">Tasks, lanes, dependencies, and open questions.</p>
+      <p class="ws-col-desc">Tasks, lanes, dependencies, and open questions for the whole team.</p>
     </div>
 
     <div class="ws-col ws-col-terminals">
@@ -95,17 +130,7 @@ const modes = [
         <span class="ws-col-name">Terminals</span>
         <span class="ws-col-tag">on demand</span>
       </div>
-      <p class="ws-col-desc">Unmodified interactive CLI panes for active roles.</p>
+      <p class="ws-col-desc">Live CLI terminals of Leads and task roles, opened when you want to watch or steer.</p>
     </div>
   </div>
-
-  <ul class="sr-only">
-    {
-      modes.map((mode) => (
-        <li id={`${mode.id}-desc`}>
-          <strong>{mode.label}</strong> ({mode.columns}): {mode.summary}
-        </li>
-      ))
-    }
-  </ul>
 </div>

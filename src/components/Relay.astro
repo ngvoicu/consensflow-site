@@ -1,6 +1,7 @@
 ---
 /**
- * Board-to-Terminal Relay — the home page's single focal animation.
+ * Board-to-Terminal Relay — the home page's single focal animation: one example of a task the Chief delegates to
+ * the team, followed across the Board's six lanes. (A goal the Chief works on directly never enters them.)
  * Without JS or under `prefers-reduced-motion: reduce`, displays the static lane strip
  * and complete 6-step ordered list with zero hidden content or dead controls.
  */
@@ -20,7 +21,7 @@ const steps = [
     state: "backlog",
     actor: "Chief",
     title: "You ask the Chief",
-    body: "Describe the goal once in plain English inside the Chief's own terminal.",
+    body: "Describe the goal once in plain English inside the Chief's own terminal. Here the Chief decides to delegate it.",
     line: "Goal received: fix cache key lookup before tagging.",
     caption: "Step 1 of 6, Backlog: You ask the Chief. Goal received in the Chief's terminal.",
   },
@@ -29,10 +30,10 @@ const steps = [
     lane: "Queued",
     state: "queued",
     actor: "Board",
-    title: "The Chief adds a task",
+    title: "The Chief delegates a task",
     body: "The Chief writes a focused brief with role, tier, and any task dependencies.",
     line: "T-4 queued for worker — waiting for an open terminal slot.",
-    caption: "Step 2 of 6, Queued: The Chief adds task T-4 to the shared board.",
+    caption: "Step 2 of 6, Queued: The Chief delegates task T-4 on the shared board.",
   },
   {
     num: 3,

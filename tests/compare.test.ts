@@ -53,6 +53,19 @@ describe("compare.json", () => {
     expect(comparePage).not.toMatch(EXCLUDED);
   });
 
+  it("describes the shipped team, with no retired role wording, in the data and on the page", () => {
+    const retired = /own hands|\b(?:8|eight) task roles\b|\bresearcher|\bintegrator/i;
+    expect(readText("src/data/compare.json")).not.toMatch(retired);
+    expect(comparePage).not.toMatch(retired);
+    expect(row(compare, "primary-model").cells.cf4.value).toBe(
+      "Start with one Chief or scale to a coordinated team of coding agents on a shared task board",
+    );
+    expect(row(compare, "task-board").cells.cf4.value).toContain(
+      "optional private Counsel, optional Leads, six task roles (Worker, Frontend, Architect, Advisor, Reviewer, Tester), and an optional image designer",
+    );
+    expect(lastChecked(compare)).toBe("2026-12-16");
+  });
+
   it("gives every cell a non-empty value, an https:// source and a YYYY-MM-DD checked date", () => {
     for (const entry of compare.rows) {
       for (const key of COMPARE_TOOL_KEYS) {
@@ -82,14 +95,16 @@ describe("compare.json", () => {
     expect(row(compare, "desktop-os").cells.cf4.value).toBe("macOS, Windows (Linux headless host)");
   });
 
-  it("states the shared project folder without Git, worktrees left to the agents", () => {
+  it("states the shared project folder without Git, independent projects in it, worktrees left to the agents", () => {
     const cell = row(compare, "worktrees").cells.cf4;
-    expect(cell.value).toMatch(/^One shared project folder that works even without Git; /);
+    expect(cell.value).toMatch(
+      /^One shared project folder that works even without Git and can hold several independent projects, each with its own team, board, tasks, and history; /,
+    );
     expect(cell.value).toContain("runs no git commands and never forces worktrees");
     expect(cell.value).toContain("task dependencies");
     expect(cell.value).toContain("lets agents decide when to branch or use a worktree");
     expect(cell.source).toBe("https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics");
-    expect(cell.checked).toBe("2026-12-11");
+    expect(cell.checked).toBe("2026-12-16");
   });
 
   describe("the unmodified CLI & native harness setup row", () => {
@@ -107,7 +122,6 @@ describe("compare.json", () => {
         cmux: "https://github.com/manaflow-ai/cmux/blob/main/README.md",
       });
       for (const key of COMPARE_TOOL_KEYS) expect(setup.cells[key].checked, key).toBe("2026-12-11");
-      expect(lastChecked(compare)).toBe("2026-12-11");
     });
 
     it("credits browser and computer use to each harness, not to ConsensFlow 4", () => {

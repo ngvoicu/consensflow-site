@@ -6,10 +6,32 @@
  */
 @layer components {
   /* ---- Band 1: Hero & harness strip ---- */
+  /* A shorter top than other pages' heroes, so the product screenshot starts higher */
+  .band-hero.home-hero {
+    padding-block-start: clamp(2.5rem, 5vw, 4.25rem);
+  }
+
   .hero-header {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+  }
+
+  /* The headline's two sentences each start a line; the second, the reader's part, takes the accent */
+  .hero-header .hero-title {
+    max-inline-size: none;
+  }
+
+  .hero-title-line {
+    display: block;
+  }
+
+  .hero-title-turn {
+    color: var(--violet);
+  }
+
+  .hero-header .lede {
+    max-inline-size: 70ch;
   }
 
   .harness-strip {
@@ -51,11 +73,11 @@
   }
 
   .hero-install {
-    margin-block-start: clamp(2rem, 4vw, 2.75rem);
+    margin-block-start: clamp(1.75rem, 3.5vw, 2.25rem);
   }
 
   .hero-screen {
-    margin-block-start: clamp(2.5rem, 5vw, 3.75rem);
+    margin-block-start: clamp(2.25rem, 4.5vw, 3rem);
   }
 
   /* ---- Install block (no-JS dual view -> progressive tabs) ---- */
@@ -290,6 +312,28 @@
 
   .download-store {
     margin-block-start: 0.25rem;
+  }
+
+  /* On a wide screen the downloads sit beside the command, not under it: the screenshot starts a row higher */
+  @media (min-width: 70rem) {
+    .install {
+      max-inline-size: none;
+      display: grid;
+      grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+      column-gap: clamp(2rem, 4vw, 3.5rem);
+      align-items: start;
+    }
+
+    .install-downloads {
+      margin-block-start: 0;
+      padding-block-start: 0.625rem;
+      border-block-start: 0;
+    }
+
+    .download-groups {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.875rem;
+    }
   }
 
   /* ---- Screenshot slot placeholder (swapped for <picture> in WEB-09) ---- */
@@ -554,22 +598,17 @@
     max-inline-size: 46ch;
   }
 
-  /* ---- Band 2: Zero-JS workspace toggle (radios + :has()) ---- */
-  .ws {
-    margin-block-start: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.125rem;
-  }
-
-  .ws-picker {
-    border: 0;
+  /* ---- Segmented picker (radios + :has()), shared by the layout and Board showcases ---- */
+  /* Without :has() a picker cannot drive anything: it stays hidden, and what it would choose between is all shown. */
+  .seg-picker {
+    display: none;
+    min-inline-size: 0;
     margin: 0;
     padding: 0;
+    border: 0;
   }
 
-  .ws-stops,
-  .bs-stops {
+  .seg {
     display: inline-flex;
     flex-wrap: wrap;
     padding: 0.25rem;
@@ -579,8 +618,7 @@
     background-color: var(--bg-deep);
   }
 
-  .ws-stop,
-  .bs-stop {
+  .seg-stop {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -596,60 +634,232 @@
     transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
   }
 
-  .ws-stop:hover,
-  .bs-stop:hover {
+  .seg-stop:hover {
     color: var(--text);
   }
 
-  .ws-stop:has(.ws-radio:checked),
-  .bs-stop:has(.bs-radio:checked) {
+  .seg-stop:has(.seg-radio:checked) {
     background-color: var(--surface);
     border-color: var(--violet-line);
     color: var(--text);
   }
 
-  .ws-stop:has(.ws-radio:focus-visible),
-  .bs-stop:has(.bs-radio:focus-visible) {
+  .seg-stop:has(.seg-radio:focus-visible) {
     outline: 2px solid var(--violet-line);
     outline-offset: 2px;
   }
 
+  /* The real control covers its stop or switch, so pointer, touch, and keyboard all reach the native input */
+  .seg-radio,
+  .ws-check {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
   @media (pointer: coarse) {
-    .ws-stop,
-    .bs-stop {
+    .seg-stop {
       min-block-size: 2.75rem;
     }
   }
 
-  .ws-caption-bar {
-    min-block-size: 1.75rem;
+  @supports selector(:has(*)) {
+    .seg-picker {
+      display: block;
+    }
   }
 
-  .ws-caption {
+  /* ---- Band 2: Team size (two zero-JS switches + :has()) ---- */
+  .ws {
+    margin-block-start: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  /* Hidden without :has(), like a picker: all four setups are listed over the full stage instead */
+  .ws-switches {
     display: none;
     flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.875rem;
-    row-gap: 0.25rem;
-    font-size: 0.9375rem;
+    gap: 0.625rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
-  .ws-caption-cols {
-    color: var(--violet);
-    font-weight: 560;
-    font-size: 0.84375rem;
+  .ws-switch {
+    position: relative;
+    flex: 1 1 17rem;
+    max-inline-size: 23rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-block-size: 3.75rem;
+    padding: 0.625rem 0.9375rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
   }
 
-  .ws-caption-text {
+  .ws-switch:hover {
+    border-color: var(--line-strong);
+  }
+
+  .ws-switch:has(.ws-check:checked) {
+    border-color: var(--violet-line);
+    background-color: var(--violet-surface);
+  }
+
+  .ws-switch:has(.ws-check:focus-visible) {
+    outline: 2px solid var(--violet-line);
+    outline-offset: 2px;
+  }
+
+  .ws-switch-text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .ws-switch-label {
+    font-size: 0.96875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .ws-switch-hint {
+    font-size: 0.8125rem;
+    line-height: 1.4;
     color: var(--muted);
   }
 
-  .ws:has(#ws-focused:checked) .ws-caption-focused,
-  .ws:has(#ws-standard:checked) .ws-caption-standard,
-  .ws:has(#ws-full:checked) .ws-caption-full {
-    display: flex;
+  .ws-switch:has(.ws-check:checked) .ws-switch-hint {
+    color: var(--violet-muted);
   }
 
+  /* On or Off is said twice, by the thumb's side and by the word: never by colour alone */
+  .ws-switch-state {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ws-track {
+    position: relative;
+    inline-size: 2.5rem;
+    block-size: 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-deep);
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ws-track::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 0.1875rem;
+    inset-inline-start: 0.1875rem;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: 50%;
+    background-color: var(--muted);
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ws-switch:has(.ws-check:checked) .ws-track {
+    border-color: var(--violet-strong);
+    background-color: var(--violet-strong);
+  }
+
+  .ws-switch:has(.ws-check:checked) .ws-track::after {
+    transform: translateX(1rem);
+    background-color: var(--on-violet);
+  }
+
+  .ws-state-word {
+    min-inline-size: 1.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .ws-state-on,
+  .ws-switch:has(.ws-check:checked) .ws-state-off {
+    display: none;
+  }
+
+  .ws-switch:has(.ws-check:checked) .ws-state-on {
+    display: inline;
+    color: var(--violet);
+  }
+
+  /* The four setups: a plain list of all four, until :has() keeps the one the switches describe */
+  .ws-setups {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.125rem 2.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .ws-setups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .ws-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4375rem;
+  }
+
+  .ws-setup-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.3125rem;
+  }
+
+  .ws-setup-name {
+    padding: 0.1875rem 0.6875rem;
+    border: 1px solid var(--violet-line);
+    border-radius: var(--radius-pill);
+    background-color: var(--violet-soft);
+    color: var(--violet);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .ws-setup-parts {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .ws-setup-text {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted);
+    max-inline-size: 62ch;
+  }
+
+  /* The stage: who is in the project. One row on a phone, side by side from a tablet up. */
   .ws-stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -664,9 +874,8 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1.5rem;
-    min-block-size: 8.5rem;
-    padding: 1rem 1.0625rem;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
     background-color: var(--surface);
@@ -728,9 +937,8 @@
     color: var(--muted);
   }
 
-  .ws:has(#ws-focused:checked) .ws-col-counsel,
-  .ws:has(#ws-focused:checked) .ws-col-terminals,
-  .ws:has(#ws-standard:checked) .ws-col-counsel {
+  /* The Chief says what it does with a team; alone, it says the other line (see below) */
+  .ws-chief-solo {
     display: none;
   }
 
@@ -738,7 +946,57 @@
     .ws-stage {
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);
-      min-block-size: 11.5rem;
+      min-block-size: 12rem;
+    }
+
+    .ws-col {
+      gap: 1.5rem;
+    }
+  }
+
+  @supports selector(:has(*)) {
+    .ws-switches {
+      display: flex;
+    }
+
+    /* One cell for all four setups, as tall as the longest: a switch changes the words, never the height */
+    .ws-setups {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .ws-setup {
+      grid-area: 1 / 1;
+    }
+
+    .ws:has(#ws-counsel:checked) :is(.ws-setup-chief, .ws-setup-team),
+    .ws:has(#ws-counsel:not(:checked)) :is(.ws-setup-counsel, .ws-setup-full),
+    .ws:has(#ws-team:checked) :is(.ws-setup-chief, .ws-setup-counsel),
+    .ws:has(#ws-team:not(:checked)) :is(.ws-setup-team, .ws-setup-full) {
+      visibility: hidden;
+    }
+
+    .ws:has(#ws-counsel:not(:checked)) .ws-col-counsel,
+    .ws:has(#ws-team:not(:checked)) :is(.ws-col-board, .ws-col-terminals, .ws-chief-team) {
+      display: none;
+    }
+
+    .ws:has(#ws-team:not(:checked)) .ws-chief-solo {
+      display: inline;
+    }
+  }
+
+  /* A part that joins the project fades in. Leaving is instant: what is switched off is gone. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-col {
+      transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+    }
+
+    @starting-style {
+      .ws-col {
+        opacity: 0;
+        transform: translateY(0.375rem);
+      }
     }
   }
 
@@ -846,7 +1104,7 @@
     max-inline-size: 64ch;
   }
 
-  /* ---- Band 4: Board-to-Terminal Relay (focal animation) ---- */
+  /* ---- Band 7: Board-to-Terminal Relay (focal animation) ---- */
   .relay {
     --lane-gap: 0.625rem;
     --step-index: 5;
@@ -1260,7 +1518,7 @@
     color: var(--violet-muted);
   }
 
-  /* ---- Band 5: Roles in plain English ---- */
+  /* ---- Band 8: Roles in plain English ---- */
   .role-list {
     margin: 2rem 0 0;
     border-block-start: 1px solid var(--line-soft);
@@ -1288,7 +1546,8 @@
     color: var(--text);
   }
 
-  .role-count {
+  /* Two classes, to win over `.role-row dd` below: the count keeps its own face, size and colour */
+  .role-row .role-count {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     color: var(--violet);
@@ -1303,11 +1562,6 @@
     max-inline-size: 62ch;
   }
 
-  .role-row em {
-    color: var(--text);
-    font-style: italic;
-  }
-
   .roles-backup {
     margin-block: 1.5rem 2.25rem;
     font-size: 0.96875rem;
@@ -1316,7 +1570,7 @@
     max-inline-size: 66ch;
   }
 
-  /* ---- Band 6: Counsel (split feature: ruled facts beside the screenshot) ---- */
+  /* ---- Band 4: Counsel (split feature: ruled facts beside the screenshot) ---- */
   .counsel-copy {
     display: flex;
     flex-direction: column;
@@ -1351,7 +1605,7 @@
     font-weight: 600;
   }
 
-  /* ---- Band 7: Capability rows ---- */
+  /* ---- Band 5: Capability rows ---- */
   .capability-list {
     margin-block-start: 2.5rem;
     display: flex;
@@ -1405,45 +1659,631 @@
     max-inline-size: 48ch;
   }
 
-  /* ---- Band 7: Board feature (full-width, zero-JS Compact / Expanded showcase) ---- */
-  .board-feature {
+  /* ---- Band 5: One folder, several projects (drawn in the page's own colours) ---- */
+  .folder {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 0.625rem;
+    padding: 0.75rem;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-deep);
   }
 
-  .board-feature-copy h3 {
-    max-inline-size: 30ch;
+  .folder-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5625rem;
+    row-gap: 0.125rem;
+    padding: 0.375rem 0.375rem 0.25rem;
   }
 
-  .board-feature-copy p {
-    max-inline-size: 66ch;
+  .folder-icon {
+    flex: none;
+    fill: var(--violet-soft);
+    stroke: var(--violet);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  .folder-name {
+    font-size: 0.96875rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .folder-shared {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--muted);
+  }
+
+  .folder-projects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .folder-project {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.875rem 0.9375rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+  }
+
+  .folder-project-name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .folder-project-own {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  @media (min-width: 34rem) {
+    .folder-projects {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Two lines for every name, so the three cards' lists start level */
+    .folder-project-name {
+      min-block-size: 2.6em;
+    }
+
+    .folder-project-own {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---- Band 6: Workspace layout showcase (radios + :has()) ---- */
+  .pv {
+    margin-block-start: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+  }
+
+  /* Five stops do not fit a phone's width: there they are two tidy columns, not a ragged wrap */
+  @media (max-width: 33.99rem) {
+    .pv .seg {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* The drawn workspace keeps the app's dark palette in both system themes, like the Relay and the screenshots */
+  .pv-frame {
+    --pv-rail: 1.5rem;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    block-size: clamp(14.5rem, 36vw, 24rem);
+    border: 1px solid var(--board-edge);
+    border-radius: var(--radius-lg);
+    background-color: var(--board-deep);
+    overflow: hidden;
+  }
+
+  .pv-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4375rem 0.625rem;
+    border-block-end: 1px solid var(--board-line);
+    background-color: var(--board-bg);
+  }
+
+  .pv-bar-mark {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: 0.1875rem;
+    background-color: var(--lane-working);
+  }
+
+  .pv-bar-title,
+  .pv-term-name,
+  .pv-group-name,
+  .pv-lines span {
+    border-radius: var(--radius-pill);
+    background-color: var(--board-edge);
+  }
+
+  .pv-bar-title {
+    inline-size: 4.5rem;
+    block-size: 0.375rem;
+  }
+
+  .pv-bar-actions {
+    margin-inline-start: auto;
+    display: flex;
+    gap: 0.3125rem;
+  }
+
+  .pv-bar-actions span {
+    inline-size: 1.75rem;
+    block-size: 0.625rem;
+    border: 1px solid var(--board-edge);
+    border-radius: 0.1875rem;
+  }
+
+  .pv-bar-actions span:last-child {
+    border-color: #7c3aed;
+    background-color: #7c3aed;
+  }
+
+  .pv-panes {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  /* A pane is open (--rail: 0, sharing the row by --grow) or folded to a rail (--rail: 1): every size, label
+     and fade below is worked out from those two, so a layout control only sets them. */
+  .pv-pane {
+    --rail: 0;
+    --grow: 1;
+    position: relative;
+    flex: calc((1 - var(--rail)) * var(--grow)) 0 calc(var(--rail) * var(--pv-rail));
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--board-line);
+    border-radius: 0.4375rem;
+    background-color: var(--board-bg);
+  }
+
+  .pv-projects {
+    --rail: 1;
+    --grow: 0.85;
+  }
+
+  .pv-chief {
+    --grow: 1.25;
+  }
+
+  .pv-terminals {
+    --rail: 1;
+    --grow: 1.15;
+  }
+
+  .pv-label,
+  .pv-rail-label,
+  .pv-lane-name {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 560;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--board-muted);
+  }
+
+  .pv-label {
+    flex: none;
+    padding: 0.4375rem 0.4375rem 0.3125rem;
+    overflow: hidden;
+    opacity: calc(1 - var(--rail));
+  }
+
+  /* Physical offsets: the label's own vertical writing mode would turn logical ones */
+  .pv-rail-label {
+    position: absolute;
+    top: 0.5625rem;
+    left: 50%;
+    transform: translateX(-50%);
+    writing-mode: vertical-rl;
+    opacity: var(--rail);
+  }
+
+  .pv-body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding: 0 0.3125rem 0.3125rem;
+    overflow: hidden;
+    opacity: calc(1 - var(--rail));
+  }
+
+  .pv-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .pv-project {
+    flex: none;
+    block-size: 1.625rem;
+    border: 1px solid var(--board-line);
+    border-radius: 0.3125rem;
+    background-color: var(--board-card);
+  }
+
+  .pv-project:first-child {
+    border-color: #8b5cf6;
+  }
+
+  /* A terminal: its head is its height at rest, and its lines take what room the stack gives it */
+  .pv-term {
+    flex: 1 0 auto;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 0.375rem 0.4375rem;
+    border: 1px solid var(--board-line);
+    border-radius: 0.3125rem;
+    background-color: var(--board-card);
+    overflow: hidden;
+  }
+
+  .pv-term-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+  }
+
+  .pv-dot,
+  .pv-lane-dot {
+    flex: none;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: 50%;
+    background-color: var(--lane, var(--lane-done));
+  }
+
+  .pv-counsel .pv-dot {
+    --lane: var(--lane-waiting);
+  }
+
+  .pv-chief .pv-dot {
+    --lane: var(--lane-working);
+  }
+
+  .pv-term-name {
+    inline-size: min(42%, 3.25rem);
+    block-size: 0.3125rem;
+    background-color: var(--lane-queued);
+  }
+
+  .pv-lines {
+    flex: 1 1 0;
+    min-block-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    overflow: hidden;
+  }
+
+  .pv-lines span {
+    flex: none;
+    inline-size: 84%;
+    block-size: 0.25rem;
+  }
+
+  .pv-lines span:nth-child(3n + 2) {
+    inline-size: 62%;
+  }
+
+  .pv-lines span:nth-child(3n) {
+    inline-size: 44%;
+  }
+
+  .pv-lines span.pv-cursor {
+    inline-size: 0.375rem;
+    block-size: 0.625rem;
+    border-radius: 1px;
+    background-color: var(--lane-working);
+  }
+
+  /* The Board, drawn at both sizes in one place: role groups when compact, six lanes when it has room */
+  .pv-board .pv-body {
+    position: relative;
+  }
+
+  .pv-compact,
+  .pv-lanes {
+    position: absolute;
+    inset: 0 0.3125rem 0.3125rem;
+    overflow: hidden;
+  }
+
+  .pv-compact,
+  .pv-peek {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3125rem;
+  }
+
+  .pv-group {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.3125rem;
+    border: 1px solid var(--board-line);
+    border-radius: 0.3125rem;
+    background-color: var(--board-card);
+  }
+
+  .pv-group-name {
+    inline-size: 46%;
+    block-size: 0.25rem;
+    margin-block-end: 0.0625rem;
+    background-color: var(--lane-queued);
+  }
+
+  .pv-card {
+    flex: none;
+    block-size: 0.875rem;
+    border: 1px solid var(--board-edge);
+    border-inline-start: 0.4375rem solid var(--lane, var(--lane-queued));
+    border-radius: 0.1875rem;
+    background-color: var(--board-bg);
+  }
+
+  .pv-is-backlog { --lane: var(--lane-backlog); }
+  .pv-is-queued { --lane: var(--lane-queued); }
+  .pv-is-working { --lane: var(--lane-working); }
+  .pv-is-waiting { --lane: var(--lane-waiting); }
+  .pv-is-done { --lane: var(--lane-done); }
+  .pv-is-finished { --lane: var(--lane-finished); }
+
+  .pv-lanes {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    opacity: 0;
+  }
+
+  .pv-lane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-inline-size: 0;
+    padding: 0.125rem 0.1875rem 0;
+    border-inline-start: 1px solid var(--board-line);
+  }
+
+  .pv-lane:first-child {
+    border-inline-start: 0;
+  }
+
+  .pv-lane-head {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-block-size: 0.75rem;
+    margin-block-end: 0.125rem;
+  }
+
+  .pv-lane-name {
+    display: none;
+    overflow: hidden;
+    font-size: 0.5625rem;
+    letter-spacing: 0.06em;
+  }
+
+  /* The peek: the folded Board floats beside its rail, over the panes, which keep their sizes */
+  .pv-peek {
+    position: absolute;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    right: calc(100% + 0.25rem);
+    inline-size: 8rem;
+    inline-size: clamp(7.5rem, 24cqi, 15rem);
+    padding: 0 0.3125rem 0.3125rem;
+    border: 1px solid #8b5cf6;
+    border-radius: 0.4375rem;
+    background-color: var(--board-card);
+    box-shadow: -1rem 0 2.25rem -0.5rem rgb(0 0 0 / 0.78);
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(0.375rem);
+  }
+
+  .pv-peek .pv-label {
+    padding-inline: 0.125rem;
+    opacity: 1;
+  }
+
+  .pv-pointer {
+    position: absolute;
+    top: 44%;
+    left: 34%;
+    fill: #fafafa;
+    stroke: #09090b;
+    stroke-width: 1;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  /* What each control does: a plain list of all five, until :has() keeps the chosen one */
+  .pv-notes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+  }
+
+  .pv-note {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--muted);
+    max-inline-size: 68ch;
+  }
+
+  .pv-note strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  @media (min-width: 48rem) {
+    .pv-frame {
+      --pv-rail: 1.75rem;
+    }
+
+    .pv-label,
+    .pv-rail-label {
+      font-size: 0.6875rem;
+    }
+
+    /* Room for the Projects sidebar open: only the two rail controls fold it */
+    .pv-projects {
+      --rail: 0;
+    }
+
+    .pv-lanes .pv-card {
+      block-size: 1.375rem;
+    }
+  }
+
+  /* Show six full lane titles only once the expanded Board has width for "FINISHED" without clipping */
+  @media (min-width: 54rem) {
+    .pv-lane-name {
+      display: block;
+    }
+  }
+
+  @supports selector(:has(*)) {
+    .pv-notes {
+      gap: 0;
+    }
+
+    .pv-note {
+      grid-area: 1 / 1;
+    }
+
+    .pv:has(#pv-rails:checked) .pv-note:not(.pv-note-rails),
+    .pv:has(#pv-peek:checked) .pv-note:not(.pv-note-peek),
+    .pv:has(#pv-board:checked) .pv-note:not(.pv-note-board),
+    .pv:has(#pv-counsel:checked) .pv-note:not(.pv-note-counsel),
+    .pv:has(#pv-terminals:checked) .pv-note:not(.pv-note-terminals) {
+      visibility: hidden;
+    }
+
+    /* 1 and 2: Projects and Board are rails. 3 and 5: Counsel folds to make room. 5: Terminals opens. */
+    .pv:has(:is(#pv-rails, #pv-peek):checked) :is(.pv-projects, .pv-board),
+    .pv:has(:is(#pv-board, #pv-terminals):checked) .pv-counsel {
+      --rail: 1;
+    }
+
+    .pv:has(#pv-terminals:checked) .pv-terminals {
+      --rail: 0;
+    }
+
+    /* 2: the pointer rests on the Board rail and its panel floats out */
+    .pv:has(#pv-peek:checked) .pv-board {
+      border-color: #8b5cf6;
+    }
+
+    .pv:has(#pv-peek:checked) :is(.pv-peek, .pv-pointer) {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+
+    /* 3: with room, the Board is its six lanes */
+    .pv:has(#pv-board:checked) .pv-board {
+      --grow: 3.4;
+    }
+
+    .pv:has(#pv-board:checked) .pv-compact {
+      opacity: 0;
+    }
+
+    .pv:has(#pv-board:checked) .pv-lanes {
+      opacity: 1;
+    }
+
+    /* 4: one Counsel is down to its head, still live; its sibling takes the room */
+    .pv:has(#pv-counsel:checked) .pv-counsel-a {
+      flex-grow: 0;
+      border-color: var(--lane-waiting);
+    }
+
+    /* With a pointer that hovers, the drawn Board rail peeks for real */
+    @media (hover: hover) {
+      .pv:has(#pv-rails:checked) .pv-board:hover {
+        border-color: #8b5cf6;
+      }
+
+      .pv:has(#pv-rails:checked) .pv-board:hover .pv-peek {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+
+  /* Panes slide to their new sizes; the peek hides only once it has faded */
+  @media (prefers-reduced-motion: no-preference) {
+    .pv-pane {
+      transition:
+        flex-grow 360ms var(--ease-out),
+        flex-basis 360ms var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .pv-label,
+    .pv-rail-label,
+    .pv-body,
+    .pv-compact,
+    .pv-lanes,
+    .pv-pointer {
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+
+    .pv-term {
+      transition: flex-grow 360ms var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .pv-peek {
+      transition:
+        opacity var(--dur-base) var(--ease-out),
+        transform var(--dur-base) var(--ease-out),
+        visibility 0s var(--dur-base);
+    }
+
+    .pv:has(#pv-peek:checked) .pv-peek,
+    .pv:has(#pv-rails:checked) .pv-board:hover .pv-peek {
+      transition-delay: 0s;
+    }
+  }
+
+  /* The Board's two sizes as real captures, under the drawing of how they come about */
+  .layout-board {
+    margin-block-start: clamp(2.5rem, 5vw, 3.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
 
   .bs {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-  }
-
-  /* Without :has() the picker cannot drive anything, so it stays hidden and both screens show in turn */
-  .bs-picker {
-    display: none;
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  /* The real radio covers its stop, so pointer, touch, and keyboard all reach the native control */
-  .bs-radio {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
   }
 
   .bs-stage {
@@ -1453,10 +2293,6 @@
   }
 
   @supports selector(:has(*)) {
-    .bs-picker {
-      display: block;
-    }
-
     .bs-stage {
       gap: 0;
     }
@@ -1471,7 +2307,7 @@
     }
   }
 
-  /* ---- Band 8: Before you start ---- */
+  /* ---- Band 9: Before you start ---- */
   .prereq-grid {
     margin-block-start: 2rem;
     display: grid;
@@ -1500,7 +2336,7 @@
     max-inline-size: 54ch;
   }
 
-  /* ---- Band 9: Companion strip ---- */
+  /* ---- Band 10: Companion strip ---- */
   .companion-list {
     list-style: none;
     margin: 2.25rem 0 0;
@@ -1544,9 +2380,17 @@
 
 @media (forced-colors: active) {
   .install-box,
-  .ws-stops,
-  .bs-stops,
+  .seg,
+  .ws-switch,
   .ws-col,
+  .folder,
+  .folder-project,
+  .pv-frame,
+  .pv-pane,
+  .pv-term,
+  .pv-group,
+  .pv-card,
+  .pv-peek,
   .relay-stage,
   .relay-card,
   .relay-terminal,
@@ -1566,8 +2410,7 @@
 
   /* The chosen stop is filled with the system's selection colours. forced-color-adjust keeps the fill and
      its label as a pair (left to the browser, the label is repainted over a Canvas backplate). */
-  .ws-stop:has(.ws-radio:checked),
-  .bs-stop:has(.bs-radio:checked) {
+  .seg-stop:has(.seg-radio:checked) {
     forced-color-adjust: none;
     border-color: Highlight;
     background-color: Highlight;
@@ -1575,12 +2418,53 @@
   }
 
   /* Focus stays a separate ring outside the fill. */
-  .ws-stop:has(.ws-radio:focus-visible),
-  .bs-stop:has(.bs-radio:focus-visible) {
+  .seg-stop:has(.seg-radio:focus-visible),
+  .ws-switch:has(.ws-check:focus-visible) {
     outline-color: CanvasText;
   }
 
-  .relay-lane-dot {
+  /* A switch that is on: its border, and a track filled with the selection colour under its thumb */
+  .ws-switch:has(.ws-check:checked) {
+    border-color: Highlight;
+  }
+
+  .ws-track {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Canvas;
+  }
+
+  .ws-track::after {
     background-color: CanvasText;
+  }
+
+  .ws-switch:has(.ws-check:checked) .ws-track {
+    border-color: Highlight;
+    background-color: Highlight;
+  }
+
+  .ws-switch:has(.ws-check:checked) .ws-track::after {
+    background-color: HighlightText;
+  }
+
+  /* The drawn workspace keeps its outlines; its fills are system colours, or they would all turn Canvas */
+  .relay-lane-dot,
+  .pv-dot,
+  .pv-lane-dot,
+  .pv-bar-mark,
+  .pv-lines span.pv-cursor {
+    background-color: CanvasText;
+  }
+
+  .pv-bar-title,
+  .pv-term-name,
+  .pv-group-name,
+  .pv-lines span {
+    background-color: GrayText;
+  }
+
+  .pv:has(#pv-peek:checked) .pv-board,
+  .pv:has(#pv-counsel:checked) .pv-counsel-a {
+    border-color: Highlight;
   }
 }

@@ -27,7 +27,7 @@ export const OPTIONAL_PAGE_PATHS: readonly PagePath[] = ["/privacy/", "/code-sig
 
 /** Crisp 1-line product definition used as the /llms.txt blockquote. */
 export const LLMS_SUMMARY =
-  "Open-source multi-agent desktop app that orchestrates unmodified Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity CLI terminals around a shared task board.";
+  "Open-source desktop app that lets you start with one Chief or scale to a team of AI coding agents in real, unmodified Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity CLI terminals around a shared task board.";
 
 /** Whether a path is one of the site's indexable pages, exactly as canonical (`/compare/`, not `/compare`). */
 export function isPagePath(path: string): path is PagePath {

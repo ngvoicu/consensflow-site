@@ -64,9 +64,9 @@
       "label": "Primary model",
       "cells": {
         "cf4": {
-          "value": "A coordinated team of coding agents on a shared task board",
+          "value": "Start with one Chief or scale to a coordinated team of coding agents on a shared task board",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md",
-          "checked": "2026-12-10"
+          "checked": "2026-12-16"
         },
         "orca": {
           "value": "Agent IDE with parallel worktree workspaces, a coordinator agent, and bots",
@@ -188,9 +188,9 @@
       "label": "Task board & roles",
       "cells": {
         "cf4": {
-          "value": "Yes — a Chief, optional Counsel and Leads, and role-based teammates share one board",
+          "value": "Yes — a Chief, optional private Counsel, optional Leads, six task roles (Worker, Frontend, Architect, Advisor, Reviewer, Tester), and an optional image designer share one board",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#workspace--team-model",
-          "checked": "2026-12-10"
+          "checked": "2026-12-16"
         },
         "orca": {
           "value": "A coordinator agent splits work across worker agents; GitHub and Linear task views",
@@ -219,9 +219,9 @@
       "label": "Project folder & worktrees",
       "cells": {
         "cf4": {
-          "value": "One shared project folder that works even without Git; ConsensFlow runs no git commands and never forces worktrees, orders overlapping edits with task dependencies, and lets agents decide when to branch or use a worktree",
+          "value": "One shared project folder that works even without Git and can hold several independent projects, each with its own team, board, tasks, and history; ConsensFlow runs no git commands and never forces worktrees, orders overlapping edits with task dependencies, and lets agents decide when to branch or use a worktree",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
-          "checked": "2026-12-11"
+          "checked": "2026-12-16"
         },
         "orca": {
           "value": "An isolated git worktree per workspace",

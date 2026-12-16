@@ -1,9 +1,10 @@
 # consensflow-site — agent guide
 
-The website of **ConsensFlow 4** at `https://consensflow.ngvoicu.dev`. The plan of record is
-`/Users/gabrielvoicu/Projects/ngvoicu/consensflow-4/.specs/website-v4/SPEC.md` (WEB-01 … WEB-12); read it
-before changing anything. `AGENTS.md` and `CLAUDE.md` are byte-identical: edit one, copy it over the other,
-and check with `cmp -s AGENTS.md CLAUDE.md`.
+The website of **ConsensFlow 4** at `https://consensflow.ngvoicu.dev`. The active refresh plan is
+`/Users/gabrielvoicu/Projects/ngvoicu/consensflow-4/.specs/website-refresh/SPEC.md` (with the initial
+v4 launch record in `/Users/gabrielvoicu/Projects/ngvoicu/consensflow-4/.specs/website-v4/SPEC.md`,
+WEB-01 … WEB-12); read them before changing anything. `AGENTS.md` and `CLAUDE.md` are byte-identical:
+edit one, copy it over the other, and check with `cmp -s AGENTS.md CLAUDE.md`.
 
 ## Stack
 

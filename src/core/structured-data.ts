@@ -45,7 +45,7 @@ export const APP: JsonLd = {
   "@id": APP_ID,
   name: PRODUCT_NAME,
   description:
-    "Open-source multi-agent desktop app that runs unmodified coding-agent CLI terminals around a shared task board.",
+    "Open-source desktop app that lets you start with one agent or scale to a team in unmodified CLI terminals around a shared task board.",
   url: `${SITE_ORIGIN}/`,
   image: `${SITE_ORIGIN}/mark.png`,
   screenshot: HERO_SCREENSHOT_URL,

@@ -134,22 +134,22 @@ describe("markdown twins", () => {
     // before it commits, so the expected dates must not depend on which release is pinned.
     const release = { ...parseRelease(releaseJson), pubDate: "2026-12-10T14:51:33Z" };
     const compare = parseCompare(compareJson);
-    expect(sitemapDates({ ...release, pubDate: "2026-12-12T09:00:00Z" }, compare)).toEqual({
-      "/": "2026-12-12",
-      "/compare/": "2026-12-11",
-      "/privacy/": "2026-12-12",
-      "/code-signing/": "2026-12-12",
+    expect(sitemapDates({ ...release, pubDate: "2026-12-18T09:00:00Z" }, compare)).toEqual({
+      "/": "2026-12-18",
+      "/compare/": "2026-12-16",
+      "/privacy/": "2026-12-18",
+      "/code-signing/": "2026-12-18",
     });
     const dates = sitemapDates(release, compare);
     expect(dates).toEqual({
-      "/": "2026-12-11",
-      "/compare/": "2026-12-11",
+      "/": "2026-12-16",
+      "/compare/": "2026-12-16",
       "/privacy/": "2026-12-10",
       "/code-signing/": "2026-12-10",
     });
     const xml = sitemapXml(dates);
-    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/</loc>\n    <lastmod>2026-12-11</lastmod>");
-    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/compare/</loc>\n    <lastmod>2026-12-11</lastmod>");
+    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/</loc>\n    <lastmod>2026-12-16</lastmod>");
+    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/compare/</loc>\n    <lastmod>2026-12-16</lastmod>");
     expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/privacy/</loc>\n    <lastmod>2026-12-10</lastmod>");
     expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/code-signing/</loc>\n    <lastmod>2026-12-10</lastmod>");
   });
