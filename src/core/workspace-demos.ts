@@ -52,8 +52,8 @@ export const TEAM_SETUPS = [
     reviews: { who: "You", how: "The Chief reports straight back to you. No team overhead when one agent is enough." },
     screen: {
       slot: "config-01-chief-only",
-      alt: "ConsensFlow 4 running a project with a Chief only: the Chief of Staff pane, on Claude Code, summarizes its plan for “Show which pantry items expire soon” beside a six-column Board that holds the Chief’s row and no tasks. The Projects sidebar is folded to a rail.",
-      summary: "Chief only: the Chief of Staff plans the goal in its own terminal, beside a six-column Board with no tasks.",
+      alt: "ConsensFlow 4 running a project with a Chief only: the Chief of Staff pane, on Claude Code, fills the full width to summarize its plan for “Show which pantry items expire soon” with no team, while Projects on the left and the Board on the right are both folded to side rails.",
+      summary: "Chief only: the Chief of Staff takes the full width to plan the goal directly, with Projects and Board folded to side rails.",
     },
   },
   {
@@ -68,8 +68,8 @@ export const TEAM_SETUPS = [
     },
     screen: {
       slot: "config-02-chief-counsel",
-      alt: "The same project with three private Counsels: @counsel on Codex, @counsel2 on Claude Code, and @counsel3 on Codex each give a read-only second opinion in a pane of their own, left of the Chief of Staff and a compact Board that lists only the Chief.",
-      summary: "Chief + Private Counsel: three read-only Counsel panes beside the Chief of Staff and a compact Board that lists only the Chief.",
+      alt: "The same project with three private Counsels and no team: @counsel on Codex, @counsel2 on Claude Code, and @counsel3 on Codex are stacked on the left giving read-only second opinions beside the Chief of Staff on the right, while Projects on the left and the Board on the right are both folded to side rails.",
+      summary: "Chief + Private Counsel: three read-only Counsel panes on the left and the Chief of Staff on the right, with Projects and Board folded to side rails.",
     },
   },
   {

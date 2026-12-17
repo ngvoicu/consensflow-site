@@ -98,6 +98,8 @@ describe("team demo", () => {
       expect(alt, setup.key).toMatch(/\bChief of Staff\b[\s\S]*\bBoard\b/);
       expect(/\bthree private Counsels?\b/.test(alt), setup.key).toBe(setup.counsel);
       expect(/\btwo Leads, a Worker, a Frontend Designer, and an Architect \/ Advisor\b/.test(alt), setup.key).toBe(setup.team);
+      expect(/Projects[\s\S]*Board[\s\S]*folded to side rails/i.test(alt), setup.key).toBe(!setup.team);
+      expect(/Projects and Board folded to side rails/i.test(summary), setup.key).toBe(!setup.team);
       expect(summary.startsWith(`${setup.name}: `), setup.key).toBe(true);
     }
     // One frame for all four, without captions: nothing under a capture can wrap to a different height.

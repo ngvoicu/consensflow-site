@@ -4,29 +4,29 @@
   "approvedDate": "2026-12-17",
   "screens": {
     "config-01-chief-only": {
-      "avifSrcSet": "/screens/config-01-chief-only-1200.4cea2e64.avif 1200w, /screens/config-01-chief-only-2400.151f6f28.avif 2400w",
-      "webpSrc": "/screens/config-01-chief-only-1200.1146edd7.webp",
+      "avifSrcSet": "/screens/config-01-chief-only-1200.74b353a7.avif 1200w, /screens/config-01-chief-only-2400.37e71b71.avif 2400w",
+      "webpSrc": "/screens/config-01-chief-only-1200.f959094d.webp",
       "width": 2400,
       "height": 1500,
       "sourceWidth": 3200,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 53988,
-        "avif2400": 125322,
-        "webp1200": 69704
+        "avif1200": 81381,
+        "avif2400": 173835,
+        "webp1200": 104542
       }
     },
     "config-02-chief-counsel": {
-      "avifSrcSet": "/screens/config-02-chief-counsel-1200.5bb5a0f5.avif 1200w, /screens/config-02-chief-counsel-2400.5d8074ad.avif 2400w",
-      "webpSrc": "/screens/config-02-chief-counsel-1200.dfa73d64.webp",
+      "avifSrcSet": "/screens/config-02-chief-counsel-1200.4bd0ab9a.avif 1200w, /screens/config-02-chief-counsel-2400.bb519964.avif 2400w",
+      "webpSrc": "/screens/config-02-chief-counsel-1200.253c0fc9.webp",
       "width": 2400,
       "height": 1500,
       "sourceWidth": 3200,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 67279,
-        "avif2400": 155734,
-        "webp1200": 87392
+        "avif1200": 85592,
+        "avif2400": 181210,
+        "webp1200": 109332
       }
     },
     "config-03-chief-team": {
