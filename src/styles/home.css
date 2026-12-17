@@ -598,6 +598,32 @@
     max-inline-size: 46ch;
   }
 
+  /* ---- Screenshot stack: the captures a switch or picker chooses between (team, layout and Board demos) ---- */
+  /* Without :has() nothing can choose, and the captures follow one another. With it they share one cell at one
+     ratio: a choice swaps the picture and never moves the page. */
+  .shot-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  @supports selector(:has(*)) {
+    .shot-stack {
+      gap: 0;
+    }
+
+    .shot-stack > .shot {
+      grid-area: 1 / 1;
+    }
+  }
+
+  /* The capture a choice brings in fades in. Leaving is instant: what is switched off is gone. */
+  @media (prefers-reduced-motion: no-preference) {
+    .shot-stack > .shot {
+      transition: opacity var(--dur-base) var(--ease-out);
+    }
+  }
+
   /* ---- Segmented picker (radios + :has()), shared by the layout and Board showcases ---- */
   /* Without :has() a picker cannot drive anything: it stays hidden, and what it would choose between is all shown. */
   .seg-picker {
@@ -866,8 +892,15 @@
     gap: 1.5rem 2.5rem;
   }
 
+  /* Their four captures, under the roster and the project at the demo's full width: in the list's order, two
+     across like it, until :has() keeps the one the switches describe */
+  .ws-screens {
+    grid-column: 1 / -1;
+  }
+
   @media (min-width: 48rem) {
-    .ws-setups {
+    .ws-setups,
+    .ws-screens {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
@@ -938,9 +971,14 @@
       display: flex;
     }
 
-    /* One cell for all four setups, as tall as the longest: a switch changes the words, never the height */
-    .ws-setups {
+    /* One cell for all four setups, as tall as the longest, and one for their captures: a switch changes the
+       words and the picture, never the height */
+    .ws-setups,
+    .ws-screens {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ws-setups {
       gap: 0;
     }
 
@@ -948,12 +986,13 @@
       grid-area: 1 / 1;
     }
 
-    .ws:has(#ws-counsel:checked) :is(.ws-setup-chief, .ws-setup-team),
-    .ws:has(#ws-counsel:not(:checked)) :is(.ws-setup-counsel, .ws-setup-full),
-    .ws:has(#ws-team:checked) :is(.ws-setup-chief, .ws-setup-counsel),
-    .ws:has(#ws-team:not(:checked)) :is(.ws-setup-team, .ws-setup-full) {
+    .ws:has(#ws-counsel:checked) :is(.ws-setup-chief, .ws-setup-team, .ws-screen-chief, .ws-screen-team),
+    .ws:has(#ws-counsel:not(:checked)) :is(.ws-setup-counsel, .ws-setup-full, .ws-screen-counsel, .ws-screen-full),
+    .ws:has(#ws-team:checked) :is(.ws-setup-chief, .ws-setup-counsel, .ws-screen-chief, .ws-screen-counsel),
+    .ws:has(#ws-team:not(:checked)) :is(.ws-setup-team, .ws-setup-full, .ws-screen-team, .ws-screen-full) {
       visibility: hidden;
       opacity: 0;
+      pointer-events: none;
     }
 
     /* From a tablet up the roster stands beside its project */
@@ -965,7 +1004,7 @@
     }
   }
 
-  /* The setup a switch brings in fades in. Leaving is instant: what is switched off is gone. */
+  /* The setup a switch brings in fades in, like its capture. Leaving is instant. */
   @media (prefers-reduced-motion: no-preference) {
     .ws-setup {
       transition: opacity var(--dur-base) var(--ease-out);
@@ -1743,381 +1782,28 @@
     }
   }
 
-  /* The drawn workspace keeps the app's dark palette in both system themes, like the Relay and the screenshots */
-  .pv-frame {
-    --pv-rail: 1.5rem;
-    container-type: inline-size;
-    display: flex;
-    flex-direction: column;
-    block-size: clamp(14.5rem, 36vw, 24rem);
-    border: 1px solid var(--board-edge);
-    border-radius: var(--radius-lg);
-    background-color: var(--board-deep);
-    overflow: hidden;
-  }
-
-  .pv-bar {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4375rem 0.625rem;
-    border-block-end: 1px solid var(--board-line);
-    background-color: var(--board-bg);
-  }
-
-  .pv-bar-mark {
-    inline-size: 0.625rem;
-    block-size: 0.625rem;
-    border-radius: 0.1875rem;
-    background-color: var(--lane-working);
-  }
-
-  .pv-bar-title,
-  .pv-term-name,
-  .pv-group-name,
-  .pv-lines span {
-    border-radius: var(--radius-pill);
-    background-color: var(--board-edge);
-  }
-
-  .pv-bar-title {
-    inline-size: 4.5rem;
-    block-size: 0.375rem;
-  }
-
-  .pv-bar-actions {
-    margin-inline-start: auto;
-    display: flex;
-    gap: 0.3125rem;
-  }
-
-  .pv-bar-actions span {
-    inline-size: 1.75rem;
-    block-size: 0.625rem;
-    border: 1px solid var(--board-edge);
-    border-radius: 0.1875rem;
-  }
-
-  .pv-bar-actions span:last-child {
-    border-color: #7c3aed;
-    background-color: #7c3aed;
-  }
-
-  .pv-panes {
-    flex: 1 1 auto;
-    min-block-size: 0;
-    display: flex;
-    gap: 0.25rem;
-    padding: 0.375rem;
-  }
-
-  /* A pane is open (--rail: 0, sharing the row by --grow) or folded to a rail (--rail: 1): every size, label
-     and fade below is worked out from those two, so a layout control only sets them. */
-  .pv-pane {
-    --rail: 0;
-    --grow: 1;
-    position: relative;
-    flex: calc((1 - var(--rail)) * var(--grow)) 0 calc(var(--rail) * var(--pv-rail));
-    min-inline-size: 0;
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--board-line);
-    border-radius: 0.4375rem;
-    background-color: var(--board-bg);
-  }
-
-  .pv-projects {
-    --rail: 1;
-    --grow: 0.85;
-  }
-
-  .pv-chief {
-    --grow: 1.25;
-  }
-
-  .pv-terminals {
-    --rail: 1;
-    --grow: 1.15;
-  }
-
-  .pv-label,
-  .pv-rail-label,
-  .pv-lane-name {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    font-weight: 560;
-    letter-spacing: 0.08em;
-    line-height: 1.2;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--board-muted);
-  }
-
-  .pv-label {
-    flex: none;
-    padding: 0.4375rem 0.4375rem 0.3125rem;
-    overflow: hidden;
-    opacity: calc(1 - var(--rail));
-  }
-
-  /* Physical offsets: the label's own vertical writing mode would turn logical ones */
-  .pv-rail-label {
-    position: absolute;
-    top: 0.5625rem;
-    left: 50%;
-    transform: translateX(-50%);
-    writing-mode: vertical-rl;
-    opacity: var(--rail);
-  }
-
-  .pv-body {
-    flex: 1 1 auto;
-    min-block-size: 0;
-    padding: 0 0.3125rem 0.3125rem;
-    overflow: hidden;
-    opacity: calc(1 - var(--rail));
-  }
-
-  .pv-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .pv-project {
-    flex: none;
-    display: flex;
-    align-items: center;
-    block-size: 1.625rem;
-    padding-inline: 0.4375rem;
-    border: 1px solid var(--board-line);
-    border-radius: 0.3125rem;
-    background-color: var(--board-card);
-  }
-
-  .pv-project::before {
-    content: "";
-    inline-size: 62%;
-    block-size: 0.3125rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--board-edge);
-  }
-
-  .pv-project:nth-last-child(2)::before {
-    inline-size: 44%;
-  }
-
-  /* The open project leads the list, in the sidebar and in its peek */
-  .pv-project:first-child,
-  .pv-label + .pv-project {
-    border-color: #8b5cf6;
-  }
-
-  /* A terminal: its head is its height at rest, and its lines take what room the stack gives it */
-  .pv-term {
-    flex: 1 0 auto;
-    min-block-size: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    padding: 0.375rem 0.4375rem;
-    border: 1px solid var(--board-line);
-    border-radius: 0.3125rem;
-    background-color: var(--board-card);
-    overflow: hidden;
-  }
-
-  .pv-term-head {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 0.3125rem;
-  }
-
-  .pv-dot,
-  .pv-lane-dot {
-    flex: none;
-    inline-size: 0.375rem;
-    block-size: 0.375rem;
-    border-radius: 50%;
-    background-color: var(--lane, var(--lane-done));
-  }
-
-  .pv-counsel .pv-dot {
-    --lane: var(--lane-waiting);
-  }
-
-  .pv-chief .pv-dot {
-    --lane: var(--lane-working);
-  }
-
-  .pv-term-name {
-    inline-size: min(42%, 3.25rem);
-    block-size: 0.3125rem;
-    background-color: var(--lane-queued);
-  }
-
-  .pv-lines {
-    flex: 1 1 0;
-    min-block-size: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    overflow: hidden;
-  }
-
-  .pv-lines span {
-    flex: none;
-    inline-size: 84%;
-    block-size: 0.25rem;
-  }
-
-  .pv-lines span:nth-child(3n + 2) {
-    inline-size: 62%;
-  }
-
-  .pv-lines span:nth-child(3n) {
-    inline-size: 44%;
-  }
-
-  .pv-lines span.pv-cursor {
-    inline-size: 0.375rem;
-    block-size: 0.625rem;
-    border-radius: 1px;
-    background-color: var(--lane-working);
-  }
-
-  /* The Board, drawn at both sizes in one place: role groups when compact, six lanes when it has room */
-  .pv-board .pv-body {
+  /* A zone over each folded rail of the folded-rails capture, as wide as the rail and as tall as the panes under
+     the app's top bar. Shown only where it can be hovered (below). Physical offsets: they follow the picture. */
+  .pv-stage {
     position: relative;
   }
 
-  .pv-compact,
-  .pv-lanes {
-    position: absolute;
-    inset: 0 0.3125rem 0.3125rem;
-    overflow: hidden;
-  }
-
-  .pv-compact,
-  .pv-peek {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3125rem;
-  }
-
-  .pv-group {
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    padding: 0.3125rem;
-    border: 1px solid var(--board-line);
-    border-radius: 0.3125rem;
-    background-color: var(--board-card);
-  }
-
-  .pv-group-name {
-    inline-size: 46%;
-    block-size: 0.25rem;
-    margin-block-end: 0.0625rem;
-    background-color: var(--lane-queued);
-  }
-
-  .pv-card {
-    flex: none;
-    block-size: 0.875rem;
-    border: 1px solid var(--board-edge);
-    border-inline-start: 0.4375rem solid var(--lane, var(--lane-queued));
-    border-radius: 0.1875rem;
-    background-color: var(--board-bg);
-  }
-
-  .pv-is-backlog { --lane: var(--lane-backlog); }
-  .pv-is-queued { --lane: var(--lane-queued); }
-  .pv-is-working { --lane: var(--lane-working); }
-  .pv-is-waiting { --lane: var(--lane-waiting); }
-  .pv-is-done { --lane: var(--lane-done); }
-  .pv-is-finished { --lane: var(--lane-finished); }
-
-  .pv-lanes {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    opacity: 0;
-  }
-
-  .pv-lane {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-inline-size: 0;
-    padding: 0.125rem 0.1875rem 0;
-    border-inline-start: 1px solid var(--board-line);
-  }
-
-  .pv-lane:first-child {
-    border-inline-start: 0;
-  }
-
-  .pv-lane-head {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-block-size: 0.75rem;
-    margin-block-end: 0.125rem;
-  }
-
-  .pv-lane-name {
+  .pv-hover {
     display: none;
-    overflow: hidden;
-    font-size: 0.5625rem;
-    letter-spacing: 0.06em;
-  }
-
-  /* The peek: a folded pane floats beside its rail, over the panes, which keep their sizes. The Board's opens to
-     its rail's left; Projects', at the workspace's other edge, to its right (--out: -1). Raised, because the panes
-     after Projects would otherwise be drawn over its peek. */
-  .pv-peek {
-    --out: 1;
     position: absolute;
     z-index: 1;
-    top: 0.375rem;
-    bottom: 0.375rem;
-    right: calc(100% + 0.25rem);
-    inline-size: 8rem;
-    inline-size: clamp(7.5rem, 24cqi, 15rem);
-    padding: 0 0.3125rem 0.3125rem;
-    border: 1px solid #8b5cf6;
-    border-radius: 0.4375rem;
-    background-color: var(--board-card);
-    box-shadow: calc(var(--out) * -1rem) 0 2.25rem -0.5rem rgb(0 0 0 / 0.78);
-    overflow: hidden;
-    visibility: hidden;
-    opacity: 0;
-    transform: translateX(calc(var(--out) * 0.375rem));
+    top: 5.2%;
+    bottom: 0;
+    width: 2.25%;
+    cursor: default;
   }
 
-  .pv-projects .pv-peek {
-    --out: -1;
-    right: auto;
-    left: calc(100% + 0.25rem);
+  .pv-hover-projects {
+    left: 0;
   }
 
-  .pv-peek .pv-label {
-    padding-inline: 0.125rem;
-    opacity: 1;
-  }
-
-  .pv-pointer {
-    position: absolute;
-    top: 44%;
-    left: 34%;
-    fill: #fafafa;
-    stroke: #09090b;
-    stroke-width: 1;
-    stroke-linejoin: round;
-    opacity: 0;
+  .pv-hover-board {
+    right: 0;
   }
 
   /* What each control does: a plain list of all six, until :has() keeps the chosen one */
@@ -2142,31 +1828,8 @@
     font-weight: 600;
   }
 
-  @media (min-width: 48rem) {
-    .pv-frame {
-      --pv-rail: 1.75rem;
-    }
-
-    .pv-label,
-    .pv-rail-label {
-      font-size: 0.6875rem;
-    }
-
-    /* Room for the Projects sidebar open: only the two rail controls fold it */
-    .pv-projects {
-      --rail: 0;
-    }
-
-    .pv-lanes .pv-card {
-      block-size: 1.375rem;
-    }
-  }
-
-  /* Show six full lane titles only once the expanded Board has width for "FINISHED" without clipping */
-  @media (min-width: 54rem) {
-    .pv-lane-name {
-      display: block;
-    }
+  .pv-hover-hint {
+    display: none;
   }
 
   @supports selector(:has(*)) {
@@ -2178,112 +1841,64 @@
       grid-area: 1 / 1;
     }
 
-    .pv:has(#pv-rails:checked) .pv-note:not(.pv-note-rails),
-    .pv:has(#pv-peek-projects:checked) .pv-note:not(.pv-note-peek-projects),
-    .pv:has(#pv-peek-board:checked) .pv-note:not(.pv-note-peek-board),
-    .pv:has(#pv-board:checked) .pv-note:not(.pv-note-board),
-    .pv:has(#pv-counsel:checked) .pv-note:not(.pv-note-counsel),
-    .pv:has(#pv-terminals:checked) .pv-note:not(.pv-note-terminals) {
+    .pv:has(#pv-rails:checked) :is(.pv-note:not(.pv-note-rails), .pv-shot:not(.pv-shot-rails)),
+    .pv:has(#pv-peek-projects:checked) :is(.pv-note:not(.pv-note-peek-projects), .pv-shot:not(.pv-shot-peek-projects)),
+    .pv:has(#pv-peek-board:checked) :is(.pv-note:not(.pv-note-peek-board), .pv-shot:not(.pv-shot-peek-board)),
+    .pv:has(#pv-board:checked) :is(.pv-note:not(.pv-note-board), .pv-shot:not(.pv-shot-board)),
+    .pv:has(#pv-counsel:checked) :is(.pv-note:not(.pv-note-counsel), .pv-shot:not(.pv-shot-counsel)),
+    .pv:has(#pv-terminals:checked) :is(.pv-note:not(.pv-note-terminals), .pv-shot:not(.pv-shot-terminals)) {
       visibility: hidden;
-    }
-
-    /* 1 to 3: Projects and Board are rails. 4 and 6: Counsel folds to make room. 6: Terminals opens. */
-    .pv:has(:is(#pv-rails, #pv-peek-projects, #pv-peek-board):checked) :is(.pv-projects, .pv-board),
-    .pv:has(:is(#pv-board, #pv-terminals):checked) .pv-counsel {
-      --rail: 1;
-    }
-
-    .pv:has(#pv-terminals:checked) .pv-terminals {
-      --rail: 0;
-    }
-
-    /* 2 and 3: the pointer rests on a rail and that rail's panel floats out */
-    .pv:has(#pv-peek-projects:checked) .pv-projects,
-    .pv:has(#pv-peek-board:checked) .pv-board {
-      border-color: #8b5cf6;
-    }
-
-    .pv:has(#pv-peek-projects:checked) .pv-projects > :is(.pv-peek, .pv-pointer),
-    .pv:has(#pv-peek-board:checked) .pv-board > :is(.pv-peek, .pv-pointer) {
-      visibility: visible;
-      opacity: 1;
-      transform: none;
-    }
-
-    /* 4: with room, the Board is its six lanes */
-    .pv:has(#pv-board:checked) .pv-board {
-      --grow: 3.4;
-    }
-
-    .pv:has(#pv-board:checked) .pv-compact {
       opacity: 0;
+      pointer-events: none;
     }
 
-    .pv:has(#pv-board:checked) .pv-lanes {
-      opacity: 1;
-    }
-
-    /* 5: one Counsel is down to its head, still live; its sibling takes the room */
-    .pv:has(#pv-counsel:checked) .pv-counsel-a {
-      flex-grow: 0;
-      border-color: var(--lane-waiting);
-    }
-
-    /* With a pointer that hovers, a drawn rail peeks for real, in each of the three layouts that fold the rails */
+    /* With a pointer that hovers, the rails of the folded-rails capture peek for real: hovering a rail's zone lays
+       that rail's peek capture over it. Nothing is laid out again, and the capture beside the zones still opens
+       full size. Once open, the zone covers the floating panel too: as in the app, a peek stays while the pointer
+       is on it. */
     @media (hover: hover) {
-      .pv:has(:is(#pv-rails, #pv-peek-projects, #pv-peek-board):checked) :is(.pv-projects, .pv-board):hover {
-        border-color: #8b5cf6;
+      .pv:has(#pv-rails:checked) .pv-hover {
+        display: block;
       }
 
-      .pv:has(:is(#pv-rails, #pv-peek-projects, #pv-peek-board):checked) :is(.pv-projects, .pv-board):hover > .pv-peek {
-        visibility: visible;
+      .pv-hover-hint {
+        display: inline;
+      }
+
+      .pv-hover-projects:hover {
+        width: 16.1%;
+      }
+
+      .pv-hover-board:hover {
+        width: 59.6%;
+      }
+
+      .pv:has(#pv-rails:checked):has(.pv-hover-projects:hover) .pv-shot-peek-projects,
+      .pv:has(#pv-rails:checked):has(.pv-hover-board:hover) .pv-shot-peek-board {
         opacity: 1;
-        transform: none;
+      }
+
+      /* Reveal only the preview image on hover: its figure and link stay visibility: hidden so hovering never
+         exposes a second keyboard-focusable anchor or traps focus once the pointer leaves. */
+      .pv:has(#pv-rails:checked):has(.pv-hover-projects:hover) .pv-shot-peek-projects img,
+      .pv:has(#pv-rails:checked):has(.pv-hover-board:hover) .pv-shot-peek-board img {
+        visibility: visible;
       }
     }
   }
 
-  /* Panes slide to their new sizes; the peek hides only once it has faded */
+  /* Under a pointer a peek waits a moment, as in the app: crossing a rail opens nothing */
   @media (prefers-reduced-motion: no-preference) {
-    .pv-pane {
-      transition:
-        flex-grow 360ms var(--ease-out),
-        flex-basis 360ms var(--ease-out),
-        border-color var(--dur-fast) var(--ease-out);
+    .pv-hover:hover {
+      transition: width 0s 200ms;
     }
 
-    .pv-label,
-    .pv-rail-label,
-    .pv-body,
-    .pv-compact,
-    .pv-lanes,
-    .pv-pointer {
-      transition: opacity var(--dur-base) var(--ease-out);
-    }
-
-    .pv-term {
-      transition: flex-grow 360ms var(--ease-out), border-color var(--dur-fast) var(--ease-out);
-    }
-
-    .pv-peek {
-      transition:
-        opacity var(--dur-base) var(--ease-out),
-        transform var(--dur-base) var(--ease-out),
-        visibility 0s var(--dur-base);
-    }
-
-    /* Under a pointer a peek waits a moment, as in the app: crossing a rail opens nothing */
-    .pv-pane:hover > .pv-peek {
+    .pv:has(.pv-hover:hover) .pv-shot {
       transition-delay: 200ms;
     }
-
-    .pv:has(#pv-peek-projects:checked) .pv-projects > .pv-peek,
-    .pv:has(#pv-peek-board:checked) .pv-board > .pv-peek {
-      transition-delay: 0s;
-    }
   }
 
-  /* The Board's two sizes as real captures, under the drawing of how they come about */
+  /* The Board's two sizes, under the layouts that give it its room */
   .layout-board {
     margin-block-start: clamp(2.5rem, 5vw, 3.75rem);
     display: flex;
@@ -2297,24 +1912,12 @@
     gap: 1rem;
   }
 
-  .bs-stage {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-
   @supports selector(:has(*)) {
-    .bs-stage {
-      gap: 0;
-    }
-
-    .bs-state {
-      grid-area: 1 / 1;
-    }
-
     .bs:has(#board-compact:checked) .bs-state-expanded,
     .bs:has(#board-expanded:checked) .bs-state-compact {
       visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
     }
   }
 
@@ -2396,12 +1999,6 @@
   .ws-project,
   .folder,
   .folder-project,
-  .pv-frame,
-  .pv-pane,
-  .pv-term,
-  .pv-group,
-  .pv-card,
-  .pv-peek,
   .relay-stage,
   .relay-card,
   .relay-terminal,
@@ -2458,26 +2055,8 @@
     background-color: HighlightText;
   }
 
-  /* The drawn workspace keeps its outlines; its fills are system colours, or they would all turn Canvas */
-  .relay-lane-dot,
-  .pv-dot,
-  .pv-lane-dot,
-  .pv-bar-mark,
-  .pv-lines span.pv-cursor {
+  /* The Relay's lane dots are fills: as system colours, or they would all turn Canvas */
+  .relay-lane-dot {
     background-color: CanvasText;
-  }
-
-  .pv-bar-title,
-  .pv-term-name,
-  .pv-group-name,
-  .pv-project::before,
-  .pv-lines span {
-    background-color: GrayText;
-  }
-
-  .pv:has(#pv-peek-projects:checked) .pv-projects,
-  .pv:has(#pv-peek-board:checked) .pv-board,
-  .pv:has(#pv-counsel:checked) .pv-counsel-a {
-    border-color: Highlight;
   }
 }

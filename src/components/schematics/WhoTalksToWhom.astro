@@ -15,6 +15,10 @@ const arrowVioletEnd = `${idPrefix}-arrow-violet-end`;
 const arrowVioletStart = `${idPrefix}-arrow-violet-start`;
 const arrowAmberEnd = `${idPrefix}-arrow-amber-end`;
 
+/** The Counsel node's three slots, left to right (each 76 wide), and the isolation mark in each gap between them. */
+const counselSlots = [46, 144, 242] as const;
+const counselGaps = [133, 231] as const;
+
 const ascii = `                              ┌───────────────────────┐
        ┌─── Private thread ───┤          You          ├─── Direct thread ───┐
        │                      │ Goals & approvals     │                     │
@@ -22,9 +26,9 @@ const ascii = `                              ┌──────────�
        │                               approves                             │
        ▼                                  ▼                                 ▼
 ┌──────────────────────┐           ┌──────────────┐            ┌──────────────────────┐
-│ Counsel (optional)   │  draft    │   Approval   │   sent     │ Chief (always 1)     │
+│ Counsel (0–3)        │  draft    │   Approval   │   sent     │ Chief (always 1)     │
 │ Read-only advisors   ├──────────►│     gate     ├───────────►│ Single coordinator   │
-│ [1]  x  [2] isolated │  (wait)   │  your review │            │ Works or delegates   │
+│ [1] x [2] x [3]      │  (wait)   │  your review │            │ Works or delegates   │
 └──────────────────────┘           └──────────────┘            └────┬─────────┬─────┬─┘
                                                                     │         │     │
                                                   Assigns features  │  Direct │     │
@@ -32,8 +36,8 @@ const ascii = `                              ┌──────────�
                                                   ▼                           ▼     │
 ┌──────────────────────┐           ┌──────────────────┐        ┌──────────────────┐ │
 │ Built-in boundaries  │           │ Leads (0–5)      │◄──────►│ Team roles       │ │
-│ - Sibling Counsels   │           │ Feature          │        │ 6 roles (1x–5x)  │ │
-│   stay isolated      │           │ coordinators     │        │ + image designer │ │
+│ - Counsels (x) stay  │           │ Feature          │        │ 5 tiered (1x–5x) │ │
+│   isolated           │           │ coordinators     │        │ + Image Designer │ │
 │ - Leads & roles go   │           └────────┬─────────┘        │   (0–1)          │ │
 │   through Chief      │                    │                  └────────┬─────────┘ │
 └──────────────────────┘                    │                           │           │
@@ -62,14 +66,15 @@ const ascii = `                              ┌──────────�
     >
       <title id={titleId}>Who talks to whom in ConsensFlow 4</title>
       <desc id={descId}>
-        Communication topology showing strict boundaries around you and the team. You speak privately with optional
-        read-only Counsel advisors, who stay isolated from one another; any draft a Counsel prepares for the Chief stops
-        at an approval gate until you review and approve it. You speak directly with 1 Chief coordinator, who can work
-        directly on a goal or delegate tasks to the team. The Chief exchanges tasks with 0 to 5 feature Leads and
-        directly with Team roles: 6 task roles (Worker, Frontend, Architect, Advisor, Reviewer, and Tester), 1 to 5
-        active each, plus an optional image designer (0 to 1). Leads communicate only with their assigned Team roles and
-        report through the Chief rather than contacting you directly. A shared board tracks
-        tasks, dependencies, questions, and transcripts beneath the Chief, Leads, and Team roles.
+        Communication topology showing strict boundaries around you and the team. You speak privately with 0 to 3
+        optional Counsels: independent, read-only advisors who stay isolated from one another. Each Counsel drafts
+        separately, and any draft for the Chief stops at an approval gate until you review and approve it. You speak
+        directly with 1 Chief coordinator, who can work directly on a goal or delegate tasks to the team. The Chief
+        exchanges tasks with 0 to 5 feature Leads and directly with Team roles: 5 tiered roles (Worker, Frontend
+        Designer, Architect / Advisor, Reviewer, and Tester), 1 to 5 active per role and tier, plus an optional Image
+        Designer (0 to 1). Leads communicate only with their assigned Team roles and report through the Chief rather
+        than contacting you directly. A shared board tracks tasks, dependencies, questions, and transcripts beneath
+        the Chief, Leads, and Team roles.
       </desc>
 
       <defs>
@@ -205,25 +210,32 @@ const ascii = `                              ┌──────────�
         <text class="sch-node-sub" x="480" y="65" text-anchor="middle">Goals, answers &amp; approvals</text>
       </g>
 
-      {/* Node: Counsel (optional, isolated siblings) */}
+      {/* Node: Counsel (0–3 optional, each isolated from the others) */}
       <g>
         <rect class="sch-node" x="28" y="132" width="308" height="118" rx="12" />
         <text class="sch-node-title" x="46" y="158">Counsel</text>
-        <rect class="sch-tag" x="250" y="142" width="68" height="21" rx="10.5" />
-        <text class="sch-tag-text" x="284" y="156" text-anchor="middle">Optional</text>
-        <text class="sch-node-sub" x="46" y="176">Read-only private advisors</text>
+        <rect class="sch-tag" x="222" y="142" width="96" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="270" y="156" text-anchor="middle">0–3 optional</text>
+        <text class="sch-node-sub" x="46" y="176">Independent, read-only private advisors</text>
 
-        <rect class="sch-subnode" x="46" y="190" width="114" height="44" rx="7" />
-        <text class="sch-subnode-title" x="103" y="209" text-anchor="middle">Counsel 1</text>
-        <text class="sch-subnode-meta" x="103" y="224" text-anchor="middle">read-only</text>
-
-        <line class="sch-iso-line" x1="182" y1="191" x2="182" y2="233" />
-        <circle class="sch-iso-badge" cx="182" cy="212" r="8" />
-        <path class="sch-icon-cross" d="M 179.2 209.2 L 184.8 214.8 M 184.8 209.2 L 179.2 214.8" />
-
-        <rect class="sch-subnode" x="204" y="190" width="114" height="44" rx="7" />
-        <text class="sch-subnode-title" x="261" y="209" text-anchor="middle">Counsel 2</text>
-        <text class="sch-subnode-meta" x="261" y="224" text-anchor="middle">read-only</text>
+        {
+          counselSlots.map((x, index) => (
+            <>
+              <rect class="sch-subnode" x={x} y="190" width="76" height="44" rx="7" />
+              <text class="sch-subnode-title" x={x + 38} y="209" text-anchor="middle">{`Counsel ${index + 1}`}</text>
+              <text class="sch-subnode-meta" x={x + 38} y="224" text-anchor="middle">read-only</text>
+            </>
+          ))
+        }
+        {
+          counselGaps.map((x) => (
+            <>
+              <line class="sch-iso-line" x1={x} y1="191" x2={x} y2="233" />
+              <circle class="sch-iso-badge" cx={x} cy="212" r="8" />
+              <path class="sch-icon-cross" d={`M ${x - 2.8} 209.2 L ${x + 2.8} 214.8 M ${x + 2.8} 209.2 L ${x - 2.8} 214.8`} />
+            </>
+          ))
+        }
       </g>
       <text class="sch-edge-label" x="182" y="268" text-anchor="middle">Isolated from each other</text>
 
@@ -251,7 +263,7 @@ const ascii = `                              ┌──────────�
         <rect class="sch-note-box" x="28" y="302" width="308" height="84" rx="10" />
         <text class="sch-note-title" x="46" y="326">Built-in boundaries</text>
         <circle class="sch-dot-muted" cx="50" cy="347" r="2.2" />
-        <text class="sch-note-text" x="60" y="351">Sibling Counsels never see each other</text>
+        <text class="sch-note-text" x="60" y="351">Counsels never see each other</text>
         <circle class="sch-dot-muted" cx="50" cy="367" r="2.2" />
         <text class="sch-note-text" x="60" y="371">Leads and roles report via Chief, not you</text>
       </g>
@@ -270,9 +282,9 @@ const ascii = `                              ┌──────────�
       <g>
         <rect class="sch-node" x="644" y="302" width="252" height="84" rx="10" />
         <text class="sch-node-title" x="660" y="328">Team roles</text>
-        <rect class="sch-tag" x="768" y="313" width="112" height="21" rx="10.5" />
-        <text class="sch-tag-text" x="824" y="327" text-anchor="middle">6 roles · 1×–5×</text>
-        <text class="sch-node-sub" x="660" y="352">Task roles + image designer (0–1)</text>
+        <rect class="sch-tag" x="760" y="313" width="120" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="820" y="327" text-anchor="middle">5 tiered · 1×–5×</text>
+        <text class="sch-node-sub" x="660" y="352">Plus Image Designer (0–1)</text>
         <text class="sch-node-sub" x="660" y="370">Report to Chief or their Lead</text>
       </g>
 

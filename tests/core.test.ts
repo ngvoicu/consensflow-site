@@ -136,20 +136,20 @@ describe("markdown twins", () => {
     const compare = parseCompare(compareJson);
     expect(sitemapDates({ ...release, pubDate: "2026-12-18T09:00:00Z" }, compare)).toEqual({
       "/": "2026-12-18",
-      "/compare/": "2026-12-16",
+      "/compare/": "2026-12-17",
       "/privacy/": "2026-12-18",
       "/code-signing/": "2026-12-18",
     });
     const dates = sitemapDates(release, compare);
     expect(dates).toEqual({
-      "/": "2026-12-16",
-      "/compare/": "2026-12-16",
+      "/": "2026-12-17",
+      "/compare/": "2026-12-17",
       "/privacy/": "2026-12-10",
       "/code-signing/": "2026-12-10",
     });
     const xml = sitemapXml(dates);
-    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/</loc>\n    <lastmod>2026-12-16</lastmod>");
-    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/compare/</loc>\n    <lastmod>2026-12-16</lastmod>");
+    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/</loc>\n    <lastmod>2026-12-17</lastmod>");
+    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/compare/</loc>\n    <lastmod>2026-12-17</lastmod>");
     expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/privacy/</loc>\n    <lastmod>2026-12-10</lastmod>");
     expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/code-signing/</loc>\n    <lastmod>2026-12-10</lastmod>");
   });

@@ -36,8 +36,8 @@ export const CARDS: readonly Card[] = [
   {
     name: "default.png",
     eyebrow: "Free and open source",
-    headline: ["Coding agent teams", "in their real terminals."],
-    subtitle: ["Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity", "behind a shared task board. macOS & Windows."],
+    headline: ["One agent or an entire", "AI team. Your choice."],
+    subtitle: ["Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity", "in real terminals around a shared task board. macOS & Windows."],
   },
   {
     name: "compare.png",

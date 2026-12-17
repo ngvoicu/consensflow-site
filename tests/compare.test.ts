@@ -54,16 +54,19 @@ describe("compare.json", () => {
   });
 
   it("describes the shipped team, with no retired role wording, in the data and on the page", () => {
-    const retired = /own hands|\b(?:8|eight) task roles\b|\bresearcher|\bintegrator/i;
+    const retired = /own hands|\b(?:6|six|8|eight) task roles\b|\bresearcher|\bintegrator|\barchitect, advisor\b|\bfrontend,/i;
     expect(readText("src/data/compare.json")).not.toMatch(retired);
     expect(comparePage).not.toMatch(retired);
     expect(row(compare, "primary-model").cells.cf4.value).toBe(
       "Start with one Chief or scale to a coordinated team of coding agents on a shared task board",
     );
-    expect(row(compare, "task-board").cells.cf4.value).toContain(
-      "optional private Counsel, optional Leads, six task roles (Worker, Frontend, Architect, Advisor, Reviewer, Tester), and an optional image designer",
+    const taskBoard = row(compare, "task-board").cells.cf4;
+    expect(taskBoard.value).toBe(
+      "Yes — a Chief, up to 3 optional private Counsels, and 7 task roles share one board: Lead, five tiered roles (Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester), and Image Designer",
     );
-    expect(lastChecked(compare)).toBe("2026-12-16");
+    expect(taskBoard.checked).toBe("2026-12-17");
+    expect(comparePage).toContain("up to 3 optional private Counsels and 7 task roles (Lead, five tiered roles, and Image Designer)");
+    expect(lastChecked(compare)).toBe("2026-12-17");
   });
 
   it("gives every cell a non-empty value, an https:// source and a YYYY-MM-DD checked date", () => {

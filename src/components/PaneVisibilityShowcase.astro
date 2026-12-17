@@ -1,31 +1,17 @@
 ---
 /**
- * Zero-JS workspace layout showcase: six native radios and CSS `:has()` rearrange one drawn workspace, so each
- * layout control is seen at work. Layout is independent of team size (that is `WorkspaceToggle`).
+ * Zero-JS workspace layout showcase: six native radios and CSS `:has()` choose between six real captures of one
+ * workspace, so each layout control is seen at work. Layout is independent of team size (that is `WorkspaceToggle`).
  *
- * The drawing is for the eye only and holds no product text but the panes' and lanes' own names. What each control
- * does is one real list: the markdown twin, screen readers and browsers without `:has()` read it whole, under the
- * workspace at rest. Where `:has()` works, the picker appears and the list keeps the chosen control's note.
+ * What each control does is one real list: the markdown twin, screen readers and browsers without `:has()` read it
+ * whole, after the six captures. Where `:has()` works, the picker appears, and the captures and the list keep the
+ * chosen control's. The captures share one frame at one ratio, so a choice never changes the height.
  *
  * A folded Projects or Board rail peeks two ways: its own stop in the picker (touch and keyboard), and, with a
- * pointer that hovers, the drawn rail itself.
+ * pointer that hovers, the rail itself in the folded-rails capture (the two `.pv-hover` zones, for the eye only).
  */
 import { LAYOUT_CONTROLS } from "../core/workspace-demos.ts";
-
-/** The Board's six lanes, each with the number of cards drawn in it. */
-const lanes = [
-  { id: "backlog", label: "Backlog", cards: 2 },
-  { id: "queued", label: "Queued", cards: 3 },
-  { id: "working", label: "Working", cards: 3 },
-  { id: "waiting", label: "Waiting", cards: 1 },
-  { id: "done", label: "Done", cards: 2 },
-  { id: "finished", label: "Finished", cards: 4 },
-] as const;
-
-/** The compact Board: role groups, each a list of task cards by lane. */
-const groups = [["working", "queued"], ["working"], ["waiting", "done"]] as const;
-
-const times = (count: number): number[] => Array.from({ length: count }, (_, index) => index);
+import Screen from "./Screen.astro";
 ---
 
 <div class="pv">
@@ -51,128 +37,21 @@ const times = (count: number): number[] => Array.from({ length: count }, (_, ind
     </div>
   </fieldset>
 
-  <div class="pv-frame" aria-hidden="true" data-md-skip>
-    <div class="pv-bar">
-      <span class="pv-bar-mark" />
-      <span class="pv-bar-title" />
-      <span class="pv-bar-actions">
-        <span />
-        <span />
-        <span />
-      </span>
-    </div>
-
-    <div class="pv-panes">
-      <div class="pv-pane pv-projects">
-        <span class="pv-label">Projects</span>
-        <span class="pv-rail-label">Projects</span>
-        <div class="pv-body pv-stack">{times(3).map(() => <span class="pv-project" />)}</div>
-        <div class="pv-peek">
-          <span class="pv-label">Projects</span>
-          {times(3).map(() => <span class="pv-project" />)}
-        </div>
-        <svg class="pv-pointer" viewBox="0 0 16 16" width="16" height="16">
-          <path d="M3 1.5v11.2l3.1-2.9 2 4.7 2-.9-2-4.6h4.3z" />
-        </svg>
-      </div>
-
-      <div class="pv-pane pv-counsel">
-        <span class="pv-label">Counsel</span>
-        <span class="pv-rail-label">Counsel</span>
-        <div class="pv-body pv-stack">
-          {
-            ["pv-counsel-a", "pv-counsel-b"].map((name) => (
-              <div class:list={["pv-term", name]}>
-                <div class="pv-term-head">
-                  <span class="pv-dot" />
-                  <span class="pv-term-name" />
-                </div>
-                <div class="pv-lines">{times(7).map(() => <span />)}</div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="pv-pane pv-chief">
-        <span class="pv-label">Chief</span>
-        <span class="pv-rail-label">Chief</span>
-        <div class="pv-body pv-stack">
-          <div class="pv-term">
-            <div class="pv-term-head">
-              <span class="pv-dot" />
-              <span class="pv-term-name" />
-            </div>
-            <div class="pv-lines">
-              {times(11).map(() => <span />)}
-              <span class="pv-cursor" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pv-pane pv-board">
-        <span class="pv-label">Board</span>
-        <span class="pv-rail-label">Board</span>
-        <div class="pv-body">
-          <div class="pv-compact">
-            {
-              groups.map((cards) => (
-                <div class="pv-group">
-                  <span class="pv-group-name" />
-                  {cards.map((lane) => <span class:list={["pv-card", `pv-is-${lane}`]} />)}
-                </div>
-              ))
-            }
-          </div>
-          <div class="pv-lanes">
-            {
-              lanes.map((lane) => (
-                <div class="pv-lane">
-                  <span class="pv-lane-head">
-                    <span class:list={["pv-lane-dot", `pv-is-${lane.id}`]} />
-                    <span class="pv-lane-name">{lane.label}</span>
-                  </span>
-                  {times(lane.cards).map(() => <span class:list={["pv-card", `pv-is-${lane.id}`]} />)}
-                </div>
-              ))
-            }
-          </div>
-        </div>
-        <div class="pv-peek">
-          <span class="pv-label">Board</span>
-          {
-            groups.map((cards) => (
-              <div class="pv-group">
-                <span class="pv-group-name" />
-                {cards.map((lane) => <span class:list={["pv-card", `pv-is-${lane}`]} />)}
-              </div>
-            ))
-          }
-        </div>
-        <svg class="pv-pointer" viewBox="0 0 16 16" width="16" height="16">
-          <path d="M3 1.5v11.2l3.1-2.9 2 4.7 2-.9-2-4.6h4.3z" />
-        </svg>
-      </div>
-
-      <div class="pv-pane pv-terminals">
-        <span class="pv-label">Terminals</span>
-        <span class="pv-rail-label">Terminals</span>
-        <div class="pv-body pv-stack">
-          {
-            times(3).map(() => (
-              <div class="pv-term">
-                <div class="pv-term-head">
-                  <span class="pv-dot" />
-                  <span class="pv-term-name" />
-                </div>
-                <div class="pv-lines">{times(4).map(() => <span />)}</div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </div>
+  <div class="pv-stage shot-stack">
+    {
+      LAYOUT_CONTROLS.map((control) => (
+        <Screen
+          class={`pv-shot pv-shot-${control.key}`}
+          slot={control.screen.slot}
+          ratio="16/10"
+          wide
+          alt={control.screen.alt}
+          summary={control.screen.summary}
+        />
+      ))
+    }
+    <span class="pv-hover pv-hover-projects" aria-hidden="true" data-md-skip></span>
+    <span class="pv-hover pv-hover-board" aria-hidden="true" data-md-skip></span>
   </div>
 
   {/* A live region, so a choice's effect is announced: only the note it leaves visible is read. */}
@@ -182,6 +61,12 @@ const times = (count: number): number[] => Array.from({ length: count }, (_, ind
         LAYOUT_CONTROLS.map((control) => (
           <li class:list={["pv-note", `pv-note-${control.key}`]} id={`pv-${control.key}-note`}>
             <strong>{control.title}.</strong> {control.text}
+            {control.key === "rails" && (
+              <span class="pv-hover-hint" data-md-skip>
+                {" "}
+                Hover either rail in the capture to try it.
+              </span>
+            )}
           </li>
         ))
       }

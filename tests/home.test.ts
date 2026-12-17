@@ -1,14 +1,22 @@
 // The home page's two zero-JS demos (src/core/workspace-demos.ts) and the styles that drive them: who is on a project
 // stays apart from which panes show, both folded rails peek, and one folder's several projects lead their own band.
+// Every imported capture has a place on the page, and the team is the one the pinned release ships.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LAYOUT_CONTROLS, TEAM_GOAL, TEAM_SETUPS, TEAM_SWITCHES } from "../src/core/workspace-demos.ts";
+import screensJson from "../src/data/screens.json" with { type: "json" };
 
 const root = new URL("../", import.meta.url);
 const readText = (path: string): string => readFileSync(new URL(path, root), "utf8");
 const homePage = readText("src/pages/index.astro");
 const homeCss = readText("src/styles/home.css");
 const teamDemo = readText("src/components/WorkspaceToggle.astro");
+const layoutDemo = readText("src/components/PaneVisibilityShowcase.astro");
+const boardDemo = readText("src/components/BoardShowcase.astro");
+const teamDiagram = readText("src/components/schematics/WhoTalksToWhom.astro");
+
+/** The slots a source names in its own markup (`slot="…"`). */
+const slotsIn = (source: string): string[] => [...source.matchAll(/\bslot="([a-z0-9-]+)"/g)].map((match) => match[1] ?? "");
 
 /** Every distinct match of a pattern's first group in the home styles. */
 function inCss(pattern: RegExp): string[] {
@@ -16,6 +24,7 @@ function inCss(pattern: RegExp): string[] {
 }
 
 describe("team demo", () => {
+  // The demo's own words. What its captures show (`setup.screen`) is apart: a capture is described pane by pane.
   const teamWords = [
     TEAM_GOAL,
     ...TEAM_SWITCHES.flatMap((item) => [item.label, item.hint]),
@@ -45,7 +54,7 @@ describe("team demo", () => {
         expect(duty.how, setup.key).toMatch(/[.!]$/);
       }
       // Counsel is read-only: it reviews, and never does the work. A Team does the work once there is one.
-      expect(setup.works.who, setup.key).toBe(setup.team ? "Leads and task roles" : "The Chief");
+      expect(setup.works.who, setup.key).toBe(setup.team ? "The Team" : "The Chief");
       expect(setup.works.who + setup.works.how, setup.key).not.toMatch(/counsel/i);
       expect(/counsel/i.test(setup.reviews.who), setup.key).toBe(setup.counsel);
     }
@@ -57,15 +66,53 @@ describe("team demo", () => {
     expect(homeCss).not.toMatch(/\.ws-(?:col|stage)\b/);
   });
 
-  it("gives Counsel no count", () => {
-    for (const words of teamWords) {
-      expect(words).not.toMatch(/\d|counsels/i);
-      if (/counsel/i.test(words)) expect(words).not.toMatch(/\b(?:one|two|three|several|multiple|up to)\b/i);
-    }
+  it("works on the goal its captures were taken on", () => {
+    expect(TEAM_GOAL).toBe("Show which pantry items expire soon");
+    expect(TEAM_SETUPS[0].screen.alt).toContain(`“${TEAM_GOAL}”`);
+    expect(teamDemo.match(/\{TEAM_GOAL\}/g)).toHaveLength(1);
   });
 
-  it("styles exactly the setups and switches it has", () => {
-    expect(inCss(/\.ws-setup-(?!name\b)([a-z-]+)/g)).toEqual(TEAM_SETUPS.map((setup) => setup.key).sort());
+  it("counts 1–3 independent Counsels, whose separate drafts wait for approval, and counts nothing else", () => {
+    expect(TEAM_SWITCHES[0]).toMatchObject({ key: "counsel", hint: "1–3 independent read-only advisors" });
+    for (const setup of TEAM_SETUPS) {
+      expect(/\b(?:1–3 independent|up to 3) Counsels\b/.test(setup.reviews.how), setup.key).toBe(setup.counsel);
+    }
+    expect(TEAM_SETUPS[1].reviews.how).toMatch(/Each drafts separately for the Chief, and every draft waits for your approval\.$/);
+    for (const words of teamWords) {
+      expect(words).not.toMatch(/\b[4-9]\b|\b(?:several|multiple|many) counsels?\b/i);
+      if (!/counsel|advisor/i.test(words)) expect(words).not.toMatch(/\d/);
+    }
+    // Lead is a task role: the Team is never "Leads and task roles".
+    for (const words of teamWords) expect(words).not.toMatch(/\bLeads and task roles\b/i);
+  });
+
+  it("shows each setup's own capture, with the Counsels and the roles that capture has", () => {
+    expect(TEAM_SETUPS.map((setup) => setup.screen.slot)).toEqual([
+      "config-01-chief-only",
+      "config-02-chief-counsel",
+      "config-03-chief-team",
+      "config-04-full-team",
+    ]);
+    for (const setup of TEAM_SETUPS) {
+      const { alt, summary } = setup.screen;
+      expect(alt, setup.key).toMatch(/\bChief of Staff\b[\s\S]*\bBoard\b/);
+      expect(/\bthree private Counsels?\b/.test(alt), setup.key).toBe(setup.counsel);
+      expect(/\btwo Leads, a Worker, a Frontend Designer, and an Architect \/ Advisor\b/.test(alt), setup.key).toBe(setup.team);
+      expect(summary.startsWith(`${setup.name}: `), setup.key).toBe(true);
+    }
+    // One frame for all four, without captions: nothing under a capture can wrap to a different height.
+    expect(teamDemo).toContain('<div class="ws-screens shot-stack">');
+    expect(teamDemo).toMatch(/<Screen\s+class=\{`ws-screen-\$\{setup\.key\}`\}\s+slot=\{setup\.screen\.slot\}\s+ratio="16\/10"\s+wide\s/);
+    expect(teamDemo).not.toMatch(/\bcaption=/);
+    // Outside the live region, which announces the setup's words only.
+    expect(teamDemo.indexOf('class="ws-screens')).toBeGreaterThan(teamDemo.indexOf('role="status"'));
+    expect(teamDemo.slice(teamDemo.indexOf('role="status"'), teamDemo.indexOf('class="ws-screens'))).toMatch(/<\/ul>\s*<\/div>\s*<\/div>/);
+  });
+
+  it("styles exactly the setups, captures and switches it has", () => {
+    const keys = TEAM_SETUPS.map((setup) => setup.key).sort();
+    expect(inCss(/\.ws-setup-(?!name\b)([a-z-]+)/g)).toEqual(keys);
+    expect(inCss(/\.ws-screen-([a-z-]+)/g)).toEqual(keys);
     expect(inCss(/#ws-([a-z-]+)/g)).toEqual(TEAM_SWITCHES.map((item) => item.key).sort());
   });
 });
@@ -93,10 +140,63 @@ describe("layout demo", () => {
     expect(text).toContain("floats over the workspace, so your terminals never shift or reflow");
   });
 
-  it("styles exactly the controls it has", () => {
+  it("shows each control's own capture in one frame", () => {
+    expect(Object.fromEntries(LAYOUT_CONTROLS.map((entry) => [entry.key, entry.screen.slot]))).toEqual({
+      rails: "pane-folded-rails",
+      "peek-projects": "pane-peek-projects",
+      "peek-board": "pane-peek-board",
+      board: "pane-multi-project-sidebar",
+      counsel: "pane-counsel-collapse",
+      terminals: "pane-terminals-column",
+    });
+    expect(layoutDemo).toContain('<div class="pv-stage shot-stack">');
+    expect(layoutDemo).toMatch(/<Screen\s+class=\{`pv-shot pv-shot-\$\{control\.key\}`\}\s+slot=\{control\.screen\.slot\}\s+ratio="16\/10"\s+wide\s/);
+    expect(layoutDemo).not.toMatch(/\bcaption=/);
+  });
+
+  it("describes the Board stop as its capture is: open Projects, a folded Counsel rail, the expanded Board", () => {
+    const { title, text, screen } = control("board");
+    expect(title).toBe("Open Projects, expanded Board");
+    expect(text).toMatch(/Projects sidebar[\s\S]*fold Counsel to a rail[\s\S]*compact list[\s\S]*six-column board/);
+    expect(screen.alt).toMatch(/Projects sidebar open[\s\S]*Counsel folded to a rail[\s\S]*Chief of Staff[\s\S]*Board expanded to six columns/);
+    // The capture holds the expanded Board only: the compact one is the other size, never a second Board in it.
+    expect(screen.alt + screen.summary).not.toMatch(/compact/i);
+  });
+
+  it("styles exactly the controls and captures it has", () => {
     const keys = LAYOUT_CONTROLS.map((entry) => entry.key).sort();
     expect(inCss(/#pv-([a-z-]+)/g)).toEqual(keys);
     expect(inCss(/\.pv-note-([a-z-]+)/g)).toEqual(keys);
+    expect(inCss(/\.pv-shot-([a-z-]+)/g)).toEqual(keys);
+  });
+
+  it("peeks under a hovering pointer from the folded-rails capture only, with zones the twin and a screen reader skip", () => {
+    expect(layoutDemo.match(/<span class="pv-hover pv-hover-(?:projects|board)" aria-hidden="true" data-md-skip><\/span>/g)).toHaveLength(2);
+    expect(inCss(/\.pv-hover-(projects|board)\b/g)).toEqual(["board", "projects"]);
+    expect(homeCss).toContain(".pv:has(#pv-rails:checked) .pv-hover {\n        display: block;");
+    expect(homeCss).toContain(".pv:has(#pv-rails:checked):has(.pv-hover-projects:hover) .pv-shot-peek-projects,");
+    expect(homeCss).toContain(".pv:has(#pv-rails:checked):has(.pv-hover-board:hover) .pv-shot-peek-board {\n        opacity: 1;\n      }");
+    expect(homeCss).toContain(".pv:has(#pv-rails:checked):has(.pv-hover-projects:hover) .pv-shot-peek-projects img,");
+    expect(homeCss).toContain(".pv:has(#pv-rails:checked):has(.pv-hover-board:hover) .pv-shot-peek-board img {\n        visibility: visible;\n      }");
+    // Hovering a rail must never make the preview <figure> (and its <a class="screen-link">) visibility: visible.
+    expect(homeCss).not.toMatch(/\.pv-shot-peek-(?:projects|board)\s*\{[^}]*visibility:\s*visible/);
+    // The zones are laid over the frame: hovering one sizes nothing but itself.
+    expect(homeCss).toMatch(/\.pv-hover \{\s+display: none;\s+position: absolute;/);
+    const hoverBlock = homeCss.slice(homeCss.indexOf("@media (hover: hover)"), homeCss.indexOf("/* Under a pointer a peek waits"));
+    expect(hoverBlock).not.toMatch(/\b(?:height|block-size|margin|padding|grid|flex|aspect-ratio)\b/);
+  });
+
+  it("leaves no rule of the drawn workspace behind", () => {
+    expect(homeCss).not.toMatch(/\.pv-(?:frame|bar|panes?|projects|chief|board|terminals|counsel|label|rail-label|body|stack|project|term|dot|lines|cursor|compact|lanes?|group|card|is-[a-z]+|peek|pointer)\b/);
+    expect(layoutDemo).not.toMatch(/\bpv-(?:frame|pane|peek|pointer)\b/);
+  });
+});
+
+describe("Board demo", () => {
+  it("shows the Board compact and expanded, on captures the page holds", () => {
+    expect(slotsIn(boardDemo)).toEqual(["counsel-workspace", "pane-multi-project-sidebar"]);
+    expect(boardDemo).toContain('<div class="shot-stack">');
+    expect(boardDemo).not.toMatch(/board-dependencies/);
   });
 });
 
@@ -109,9 +209,73 @@ describe("home page", () => {
   });
 
   it("gives every capability its own second-level heading", () => {
-    for (const id of ["remote-heading", "switch-heading", "history-heading"]) {
+    for (const id of ["remote-heading", "switch-heading", "team-setup-heading"]) {
       expect(homePage).toContain(`aria-labelledby="${id}"`);
       expect(homePage).toContain(`<h2 class="capability-title" id="${id}">`);
+    }
+    expect(homePage).not.toMatch(/history-heading|specs-history/);
+    expect(homePage).toContain("Built-in Specs and cross-harness History stay a click away.");
+  });
+
+  it("wires every imported capture, and no other", () => {
+    const wired = [
+      ...slotsIn(homePage),
+      ...slotsIn(boardDemo),
+      ...TEAM_SETUPS.map((setup) => setup.screen.slot),
+      ...LAYOUT_CONTROLS.map((entry) => entry.screen.slot),
+    ];
+    const imported = Object.keys(screensJson.screens).sort();
+    expect(imported).toHaveLength(15);
+    expect([...new Set(wired)].sort()).toEqual(imported);
+    expect(slotsIn(homePage)).toEqual(["hero-team", "counsel-workspace", "remote-machines", "switch-harness", "team-setup"]);
+    expect(homePage).toMatch(/slot="hero-team"\s+ratio="9\/5"\s+priority=\{true\}/);
+  });
+
+  it("shows the machine menu as captured: open on this computer, never switched to a remote machine", () => {
+    const remote = homePage.slice(homePage.indexOf('slot="remote-machines"'), homePage.indexOf('aria-labelledby="switch-heading"'));
+    expect(remote).toContain('alt="The machine menu open in the top bar while the app is connected to Local, this macOS computer.');
+    expect(remote).toContain("Build box (Linux), GPU runner (Linux), and Windows studio (Windows), then Add machine, Machine settings, and Check for updates.");
+    expect(remote).toContain('caption="The machine menu, open while connected to this computer (Local): three SSH machines are configured and one click away."');
+    expect(remote).not.toMatch(/SSH-connected|connected (?:to|over) (?:a |an )?(?:remote|SSH|Build box|GPU runner|Windows studio)|switched to/i);
+  });
+
+  it("lists the team the pinned release ships: a Chief, 0–3 Counsels, and 7 task roles", () => {
+    const roles = homePage.slice(homePage.indexOf('id="roles"'), homePage.indexOf('id="before-you-start"'));
+    expect(roles).toContain("One Chief, up to 3 optional Counsels, and 7 task roles: Lead, five tiered roles, and Image Designer.");
+    const rows = [...roles.matchAll(/<dt class="role-name">([^<]+)<\/dt>\s*<dd class="role-count[^"]*">([^<]+)<\/dd>/g)].map((match) => [match[1], match[2]]);
+    expect(rows).toEqual([
+      ["Chief", "Always 1"],
+      ["Counsel", "0–3"],
+      ["Lead", "0–5"],
+      ["5 tiered roles", "1×–5× each"],
+      ["Image Designer", "0–1"],
+    ]);
+    expect(roles).toMatch(/Worker, Frontend Designer, Architect \/ Advisor, Reviewer, and Tester, at 1×–5× per role and tier\./);
+    expect(roles).toMatch(/up to 3 independent, private, read-only advisors\. Counsels stay isolated from each other, and\s+each one&rsquo;s drafts for the Chief wait for your approval\./);
+  });
+
+  it("draws that team: three isolated Counsels, Leads, five tiered roles and the Image Designer", () => {
+    expect(teamDiagram).toContain('text-anchor="middle">0–3 optional</text>');
+    expect(teamDiagram).toContain("const counselSlots = [46, 144, 242] as const;");
+    expect(teamDiagram).toContain("{`Counsel ${index + 1}`}");
+    expect(teamDiagram).toContain("│ [1] x [2] x [3]      │");
+    expect(teamDiagram).toContain("│ Counsel (0–3)        │");
+    expect(teamDiagram).toContain('text-anchor="middle">5 tiered · 1×–5×</text>');
+    expect(teamDiagram).toContain(">Plus Image Designer (0–1)</text>");
+    expect(teamDiagram).toContain("│ 5 tiered (1x–5x) │");
+    expect(teamDiagram).toContain("│ Leads (0–5)      │");
+    expect(teamDiagram).toMatch(/5 tiered roles \(Worker, Frontend\s+Designer, Architect \/ Advisor, Reviewer, and Tester\)/);
+    // The ASCII mirror stays a drawing: every row of a tier of boxes is as wide as the tier's top edge.
+    const ascii = teamDiagram.slice(teamDiagram.indexOf("const ascii = `") + "const ascii = `".length, teamDiagram.indexOf("`;\n---"));
+    const lines = ascii.split("\n");
+    expect(new Set(lines.slice(6, 11).map((line) => line.length)).size).toBe(1);
+    expect(new Set(lines.slice(15, 21).map((line) => line.length)).size).toBe(1);
+  });
+
+  it("keeps every retired role and count off the page, its demos and its diagram", () => {
+    const retired = /own hands|\bresearcher|\bintegrator|\b(?:6|six|8|eight) (?:task )?roles\b|\barchitect, advisor\b|\bfrontend, architect\b/i;
+    for (const source of [homePage, teamDemo, layoutDemo, boardDemo, teamDiagram, readText("src/core/workspace-demos.ts"), readText("src/components/Relay.astro")]) {
+      expect(source).not.toMatch(retired);
     }
   });
 });

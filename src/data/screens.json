@@ -1,97 +1,201 @@
 {
   "schema": 1,
-  "approvedBy": "chief (delegated by owner 2026-12-10)",
-  "approvedDate": "2026-12-11",
+  "approvedBy": "owner (approved 2026-12-17, m-5075)",
+  "approvedDate": "2026-12-17",
   "screens": {
-    "board-dependencies": {
-      "avifSrcSet": "/screens/board-dependencies-1200.c91dae40.avif 1200w, /screens/board-dependencies-2400.e0a7bc17.avif 2400w",
-      "webpSrc": "/screens/board-dependencies-1200.cc731e6f.webp",
+    "config-01-chief-only": {
+      "avifSrcSet": "/screens/config-01-chief-only-1200.4cea2e64.avif 1200w, /screens/config-01-chief-only-2400.151f6f28.avif 2400w",
+      "webpSrc": "/screens/config-01-chief-only-1200.1146edd7.webp",
       "width": 2400,
       "height": 1500,
       "sourceWidth": 3200,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 21782,
-        "avif2400": 46664,
-        "webp1200": 25804
+        "avif1200": 53988,
+        "avif2400": 125322,
+        "webp1200": 69704
+      }
+    },
+    "config-02-chief-counsel": {
+      "avifSrcSet": "/screens/config-02-chief-counsel-1200.5bb5a0f5.avif 1200w, /screens/config-02-chief-counsel-2400.5d8074ad.avif 2400w",
+      "webpSrc": "/screens/config-02-chief-counsel-1200.dfa73d64.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 67279,
+        "avif2400": 155734,
+        "webp1200": 87392
+      }
+    },
+    "config-03-chief-team": {
+      "avifSrcSet": "/screens/config-03-chief-team-1200.e155fa3d.avif 1200w, /screens/config-03-chief-team-2400.70f94d04.avif 2400w",
+      "webpSrc": "/screens/config-03-chief-team-1200.031b864d.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 52922,
+        "avif2400": 118453,
+        "webp1200": 65392
+      }
+    },
+    "config-04-full-team": {
+      "avifSrcSet": "/screens/config-04-full-team-1200.bb4b87a3.avif 1200w, /screens/config-04-full-team-2400.5580afba.avif 2400w",
+      "webpSrc": "/screens/config-04-full-team-1200.cc88d0a1.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 83044,
+        "avif2400": 178036,
+        "webp1200": 103690
       }
     },
     "counsel-workspace": {
-      "avifSrcSet": "/screens/counsel-workspace-1200.501f95af.avif 1200w, /screens/counsel-workspace-2400.c82720cc.avif 2400w",
-      "webpSrc": "/screens/counsel-workspace-1200.de8bb0b6.webp",
+      "avifSrcSet": "/screens/counsel-workspace-1200.09ac5359.avif 1200w, /screens/counsel-workspace-2400.a4ea4e56.avif 2400w",
+      "webpSrc": "/screens/counsel-workspace-1200.005c1c57.webp",
       "width": 2400,
       "height": 1500,
       "sourceWidth": 3200,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 69855,
-        "avif2400": 159649,
-        "webp1200": 85940
+        "avif1200": 89568,
+        "avif2400": 180146,
+        "webp1200": 113648
       }
     },
     "hero-team": {
-      "avifSrcSet": "/screens/hero-team-1200.e8b877c2.avif 1200w, /screens/hero-team-2400.2060caed.avif 2400w",
-      "webpSrc": "/screens/hero-team-1200.834b2a1a.webp",
+      "avifSrcSet": "/screens/hero-team-1200.e323a685.avif 1200w, /screens/hero-team-2400.682b2c19.avif 2400w",
+      "webpSrc": "/screens/hero-team-1200.8a4e8719.webp",
       "width": 2400,
       "height": 1333,
       "sourceWidth": 3600,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 52069,
-        "avif2400": 120501,
-        "webp1200": 64226
+        "avif1200": 55055,
+        "avif2400": 126729,
+        "webp1200": 68008
+      }
+    },
+    "pane-counsel-collapse": {
+      "avifSrcSet": "/screens/pane-counsel-collapse-1200.4374ba79.avif 1200w, /screens/pane-counsel-collapse-2400.927ad1c9.avif 2400w",
+      "webpSrc": "/screens/pane-counsel-collapse-1200.1705988a.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 71718,
+        "avif2400": 164666,
+        "webp1200": 94148
+      }
+    },
+    "pane-folded-rails": {
+      "avifSrcSet": "/screens/pane-folded-rails-1200.3435ef03.avif 1200w, /screens/pane-folded-rails-2400.fde81456.avif 2400w",
+      "webpSrc": "/screens/pane-folded-rails-1200.699a838c.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 85886,
+        "avif2400": 182954,
+        "webp1200": 107566
+      }
+    },
+    "pane-multi-project-sidebar": {
+      "avifSrcSet": "/screens/pane-multi-project-sidebar-1200.dea8752f.avif 1200w, /screens/pane-multi-project-sidebar-2400.b4dae200.avif 2400w",
+      "webpSrc": "/screens/pane-multi-project-sidebar-1200.8c192c7d.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 53735,
+        "avif2400": 118454,
+        "webp1200": 64684
+      }
+    },
+    "pane-peek-board": {
+      "avifSrcSet": "/screens/pane-peek-board-1200.59d52283.avif 1200w, /screens/pane-peek-board-2400.23153d95.avif 2400w",
+      "webpSrc": "/screens/pane-peek-board-1200.048e01d0.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 40341,
+        "avif2400": 90562,
+        "webp1200": 47964
+      }
+    },
+    "pane-peek-projects": {
+      "avifSrcSet": "/screens/pane-peek-projects-1200.795def1b.avif 1200w, /screens/pane-peek-projects-2400.c94fb32a.avif 2400w",
+      "webpSrc": "/screens/pane-peek-projects-1200.fe0fb577.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 64272,
+        "avif2400": 148473,
+        "webp1200": 77660
+      }
+    },
+    "pane-terminals-column": {
+      "avifSrcSet": "/screens/pane-terminals-column-1200.0a998f0c.avif 1200w, /screens/pane-terminals-column-2400.6777a049.avif 2400w",
+      "webpSrc": "/screens/pane-terminals-column-1200.59a4c50a.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 3200,
+      "sourceHeight": 2000,
+      "bytes": {
+        "avif1200": 78993,
+        "avif2400": 183287,
+        "webp1200": 100048
       }
     },
     "remote-machines": {
-      "avifSrcSet": "/screens/remote-machines-1200.9a228724.avif 1200w, /screens/remote-machines-2400.404c204c.avif 2400w",
-      "webpSrc": "/screens/remote-machines-1200.005e4681.webp",
+      "avifSrcSet": "/screens/remote-machines-1200.7dc48ce8.avif 1200w, /screens/remote-machines-2400.383e0ade.avif 2400w",
+      "webpSrc": "/screens/remote-machines-1200.47dede7e.webp",
       "width": 2400,
       "height": 1500,
       "sourceWidth": 3200,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 71949,
-        "avif2400": 162406,
-        "webp1200": 88916
-      }
-    },
-    "specs-history": {
-      "avifSrcSet": "/screens/specs-history-1200.b841487e.avif 1200w, /screens/specs-history-2400.830a06c0.avif 2400w",
-      "webpSrc": "/screens/specs-history-1200.5e35819f.webp",
-      "width": 2400,
-      "height": 1500,
-      "sourceWidth": 3200,
-      "sourceHeight": 2000,
-      "bytes": {
-        "avif1200": 41975,
-        "avif2400": 95586,
-        "webp1200": 48442
+        "avif1200": 86455,
+        "avif2400": 181939,
+        "webp1200": 108830
       }
     },
     "switch-harness": {
-      "avifSrcSet": "/screens/switch-harness-1200.f37a5228.avif 1200w, /screens/switch-harness-2400.6053b91c.avif 2400w",
-      "webpSrc": "/screens/switch-harness-1200.3ad8a2d3.webp",
+      "avifSrcSet": "/screens/switch-harness-1200.ed3f51c6.avif 1200w, /screens/switch-harness-2400.b5f15af7.avif 2400w",
+      "webpSrc": "/screens/switch-harness-1200.27fddaff.webp",
       "width": 2400,
       "height": 1500,
       "sourceWidth": 3200,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 45224,
-        "avif2400": 104102,
-        "webp1200": 48944
+        "avif1200": 55871,
+        "avif2400": 128312,
+        "webp1200": 62446
       }
     },
     "team-setup": {
-      "avifSrcSet": "/screens/team-setup-1200.816e53ec.avif 1200w, /screens/team-setup-2400.42ca78e1.avif 2400w",
-      "webpSrc": "/screens/team-setup-1200.bd0b4442.webp",
+      "avifSrcSet": "/screens/team-setup-1200.508ed64c.avif 1200w, /screens/team-setup-2400.1a1d6f9b.avif 2400w",
+      "webpSrc": "/screens/team-setup-1200.f0c1ff8a.webp",
       "width": 2400,
       "height": 1500,
       "sourceWidth": 3200,
       "sourceHeight": 2000,
       "bytes": {
-        "avif1200": 28624,
-        "avif2400": 62795,
-        "webp1200": 31778
+        "avif1200": 33091,
+        "avif2400": 76059,
+        "webp1200": 37990
       }
     }
   }

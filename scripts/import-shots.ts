@@ -2,7 +2,7 @@
 //
 //   node scripts/import-shots.ts [--src <dir>] [--out <dir>] [--manifest <file>]
 //
-// Reads the 7 site masters by name from .shots-masters/ (never a glob: the 1920×1080 Store PNGs next to them are for
+// Reads the 15 site masters by name from .shots-masters/alpha34/ (never a glob: the 1920×1080 Store PNGs next to them are for
 // the Microsoft Store listing and never enter the site), and for each writes three content-hashed files into
 // public/screens/: `<slot>-1200.<hash>.avif`, `<slot>-2400.<hash>.avif` and `<slot>-1200.<hash>.webp` (hash = the first
 // 8 hex digits of the SHA-256 of the encoded bytes), then src/data/screens.json for src/components/Screen.astro.
@@ -27,12 +27,28 @@ import sharp from "sharp";
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The site's screenshot slots (src/components/Screen.astro `ScreenSlot`), each a `<slot>.png` master. */
-export const SLOTS = ["hero-team", "counsel-workspace", "board-dependencies", "specs-history", "remote-machines", "switch-harness", "team-setup"] as const;
+export const SLOTS = [
+  "hero-team",
+  "config-01-chief-only",
+  "config-02-chief-counsel",
+  "config-03-chief-team",
+  "config-04-full-team",
+  "counsel-workspace",
+  "pane-folded-rails",
+  "pane-peek-projects",
+  "pane-peek-board",
+  "pane-counsel-collapse",
+  "pane-terminals-column",
+  "pane-multi-project-sidebar",
+  "remote-machines",
+  "switch-harness",
+  "team-setup",
+] as const;
 export type Slot = (typeof SLOTS)[number];
 
-/** Owner Gate 1, as T-232 records it. Fixed values, so a re-import writes the same manifest. */
-export const APPROVED_BY = "chief (delegated by owner 2026-12-10)";
-export const APPROVED_DATE = "2026-12-11";
+/** Owner Gate 1, as m-5075 records it. Fixed values, so a re-import writes the same manifest. */
+export const APPROVED_BY = "owner (approved 2026-12-17, m-5075)";
+export const APPROVED_DATE = "2026-12-17";
 
 /** One encoded variant: its width, starting quality, legibility floor and soft byte budget. */
 interface Variant {
@@ -204,7 +220,7 @@ export interface ImportPaths {
 }
 
 export function defaultPaths(): ImportPaths {
-  return { src: join(ROOT, ".shots-masters"), out: join(ROOT, "public", "screens"), manifest: join(ROOT, "src", "data", "screens.json") };
+  return { src: join(ROOT, ".shots-masters", "alpha34"), out: join(ROOT, "public", "screens"), manifest: join(ROOT, "src", "data", "screens.json") };
 }
 
 export interface ImportResult {

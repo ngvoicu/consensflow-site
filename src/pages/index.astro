@@ -121,8 +121,8 @@ const storeLive = storeRecord.status === "live";
           slot="hero-team"
           ratio="9/5"
           priority={true}
-          alt="ConsensFlow 4 workspace with the Projects sidebar, a read-only Counsel pane running Codex, the Chief pane running Claude Code, and the shared task board expanded to six columns, side by side."
-          summary="Projects sidebar, read-only Counsel pane, Chief pane, and the six-column shared task board side by side."
+          alt="ConsensFlow 4 workspace, side by side: the Projects sidebar with three projects that share one folder, three private Counsel panes (@counsel, @counsel2, and @counsel3), the Chief of Staff pane on Claude Code, and the Board expanded to six columns with rows for Leads, Workers, Frontend Designers, and Architects / Advisors."
+          summary="Projects sidebar, three private Counsel panes, the Chief of Staff, and the six-column Board side by side."
         />
       </div>
     </div>
@@ -133,8 +133,8 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <h2 class="section-title" id="workspace-heading">Give each project exactly the team it needs</h2>
       <p class="section-intro">
-        Every project starts with a Chief. Add private Counsel, a Team, or both: the same project, four ways to run
-        it.
+        Every project starts with a Chief. Add up to 3 private Counsels, a Team, or both: the same project, four ways
+        to run it.
       </p>
       <WorkspaceToggle />
     </div>
@@ -205,26 +205,28 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <div class="capability-row">
         <div class="feature-copy">
-          <h2 class="section-title" id="counsel-heading">Put a private, read-only Counsel beside your Chief</h2>
+          <h2 class="section-title" id="counsel-heading">
+            Put up to 3 private, read-only Counsels beside your Chief
+          </h2>
           <p class="feature-intro">
-            Counsel is an independent peer in its own terminal. Ask it about a plan, a diff, or a teammate&rsquo;s
-            result, and get a second opinion from an agent that isn&rsquo;t doing the work.
+            Counsel is optional: add 1–3 independent advisors, each in its own terminal. Ask one about a plan, a
+            diff, or a teammate&rsquo;s result, and get a second opinion from an agent that isn&rsquo;t doing the work.
           </p>
           <ul class="fact-list">
             <li>
               <strong>Reads</strong> the board, your code and specs, and teammates&rsquo; conversations and history.
             </li>
             <li><strong>Never</strong> edits files, runs tasks, or changes the team.</li>
-            <li><strong>Drafts</strong> notes for the Chief that wait for your approval.</li>
-            <li><strong>Stays private</strong>: sibling Counsels are isolated from each other.</li>
+            <li><strong>Drafts</strong> its own notes for the Chief, each waiting for your approval.</li>
+            <li><strong>Stays private</strong>: Counsels are isolated from each other.</li>
           </ul>
         </div>
         <div class="capability-media">
           <Screen
             slot="counsel-workspace"
             ratio="16/10"
-            alt="ConsensFlow 4 workspace with a Counsel pane open to the left of the Chief and the compact Board, showing Counsel's read-only review of the Chief's plan."
-            summary="Counsel, the Chief, and the compact Board side by side: a read-only second opinion on the plan in progress."
+            alt="ConsensFlow 4 workspace with two private Counsel panes, @counsel on Codex and @counsel2 on Claude Code, each giving a read-only second opinion beside the Chief of Staff and a compact Board that lists Leads and Workers with their backups."
+            summary="Two private Counsel panes, the Chief of Staff, and the compact Board side by side: read-only second opinions on the work in progress."
           />
         </div>
       </div>
@@ -274,7 +276,8 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 6: Three more capabilities, each a peer of the bands around it under its own heading */}
+  {/* Band 6: Three more capabilities, each a peer of the bands around it under its own heading. Each caption says
+      what its capture shows, where the copy beside it says what the capability does. */}
   <div class="band band-ruled">
     <div class="site-wrap">
       <div class="capability-list">
@@ -282,16 +285,17 @@ const storeLive = storeRecord.status === "live";
           <div class="capability-copy">
             <h2 class="capability-title" id="remote-heading">Run agents on a remote machine over SSH, no open ports</h2>
             <p>
-              Point the desktop app at a macOS, Windows, or headless Linux host over SSH — keeping terminals running on
-              the remote machine with no inbound ports opened.
+              Add a macOS, Windows, or headless Linux host over SSH, then pick it from the machine menu. Its terminals
+              keep running on that machine, with no inbound ports opened.
             </p>
           </div>
           <div class="capability-media">
             <Screen
               slot="remote-machines"
               ratio="16/10"
-              alt="Remote Machines panel showing an SSH-connected workspace host."
-              summary="Remote Machines workspace connected over SSH without opening inbound network ports."
+              alt="The machine menu open in the top bar while the app is connected to Local, this macOS computer. Below Local it lists three configured SSH machines, Build box (Linux), GPU runner (Linux), and Windows studio (Windows), then Add machine, Machine settings, and Check for updates."
+              summary="The machine menu, open while connected to this computer: Local, three configured SSH machines, Add machine, and Machine settings."
+              caption="The machine menu, open while connected to this computer (Local): three SSH machines are configured and one click away."
             />
           </div>
         </article>
@@ -310,26 +314,29 @@ const storeLive = storeRecord.status === "live";
             <Screen
               slot="switch-harness"
               ratio="16/10"
-              alt="Switch dialog for @lead1: pick a harness, model, and effort, switch after its current turn or right away, and choose whether the new session reads its earlier history."
-              summary="Switching a Lead onto another harness and model: after its turn or right away, with a handover or a fresh start, while earlier conversations stay in History."
+              alt="Switch @lead1 dialog: @lead1 currently runs Codex, and the pickers are set to the Claude Code harness, a Sonnet model, and medium effort. Below them: let it finish its turn and then switch, or switch now; and continue with context or start fresh, with earlier conversations staying in History either way."
+              summary="Switching @lead1 from Codex to Claude Code: after its turn or right away, with context or a fresh start, while earlier conversations stay in History."
+              caption="Switching @lead1 from Codex to Claude Code on a Sonnet model at medium effort."
             />
           </div>
         </article>
 
-        <article class="capability-row" aria-labelledby="history-heading">
+        <article class="capability-row" aria-labelledby="team-setup-heading">
           <div class="capability-copy">
-            <h2 class="capability-title" id="history-heading">Built-in Specs and cross-harness History</h2>
+            <h2 class="capability-title" id="team-setup-heading">Set up each project&rsquo;s team in one place</h2>
             <p>
-              Read project specifications right beside the board and search prior conversations across every connected
-              harness inside one unified History view.
+              Project settings holds the whole team: the mandatory Chief of Staff, up to 3 optional Counsels, up to 5
+              Leads, and each tiered role at 1×–5× per tier, with optional backups. It also names the
+              other projects that share the folder. Built-in Specs and cross-harness History stay a click away.
             </p>
           </div>
           <div class="capability-media">
             <Screen
-              slot="specs-history"
+              slot="team-setup"
               ratio="16/10"
-              alt="Built-in specifications reader and cross-harness conversation history inside ConsensFlow 4."
-              summary="Integrated Specs viewer beside unified cross-harness session History."
+              alt="Project settings. A notice names the three other projects that share the folder. Under Leadership: the required Chief of Staff, two Counsels, and an open third Counsel slot (2/3). Under Team slots: two of five Leads, one with a backup, and the Worker row across the Critical, Complex, Standard, and Light tiers, with one Standard Worker that has a backup and room to hire up to five."
+              summary="Project settings: the projects sharing the folder, the Chief of Staff and two of three Counsels, two of five Leads, and the Worker row across four tiers."
+              caption="Project settings: the Chief of Staff, 2 of 3 Counsels, 2 of 5 Leads, and the first tiered role, Worker, across its four tiers."
             />
           </div>
         </article>
@@ -348,7 +355,7 @@ const storeLive = storeRecord.status === "live";
       <PaneVisibilityShowcase />
 
       <div class="layout-board">
-        <h3 class="item-title">The Board at both sizes, in the real app</h3>
+        <h3 class="item-title">The Board at both sizes</h3>
         <BoardShowcase />
       </div>
     </div>
@@ -372,8 +379,8 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <h2 class="section-title" id="roles-heading">Roles with plain boundaries</h2>
       <p class="section-intro">
-        Mix harnesses and models across the team so each role does one clear job without talking past you or each
-        other.
+        One Chief, up to 3 optional Counsels, and 7 task roles: Lead, five tiered roles, and Image Designer. Mix
+        harnesses and models across the team so each role does one clear job without talking past you or each other.
       </p>
 
       <dl class="role-list">
@@ -385,15 +392,15 @@ const storeLive = storeRecord.status === "live";
 
         <div class="role-row">
           <dt class="role-name">Counsel</dt>
-          <dd class="role-count">Optional</dd>
+          <dd class="role-count">0–3</dd>
           <dd>
-            Private read-only advisors. Sibling Counsels stay isolated, and any draft for the Chief waits for your
-            approval.
+            Optional: up to 3 independent, private, read-only advisors. Counsels stay isolated from each other, and
+            each one&rsquo;s drafts for the Chief wait for your approval.
           </dd>
         </div>
 
         <div class="role-row">
-          <dt class="role-name">Leads</dt>
+          <dt class="role-name">Lead</dt>
           <dd class="role-count">0–5</dd>
           <dd>
             Feature coordinators that track larger streams of work and guide assigned teammates without bypassing the
@@ -402,13 +409,15 @@ const storeLive = storeRecord.status === "live";
         </div>
 
         <div class="role-row">
-          <dt class="role-name">6 task roles</dt>
+          <dt class="role-name">5 tiered roles</dt>
           <dd class="role-count tabular">1×–5× each</dd>
-          <dd>Worker, Frontend, Architect, Advisor, Reviewer, and Tester, at 1×–5× per role and tier.</dd>
+          <dd>
+            Worker, Frontend Designer, Architect / Advisor, Reviewer, and Tester, at 1×–5× per role and tier.
+          </dd>
         </div>
 
         <div class="role-row">
-          <dt class="role-name">Image designer</dt>
+          <dt class="role-name">Image Designer</dt>
           <dd class="role-count">0–1</dd>
           <dd>Dedicated visual asset role invoked when a task calls for generating or editing images.</dd>
         </div>
@@ -419,7 +428,7 @@ const storeLive = storeRecord.status === "live";
       </p>
 
       <WhoTalksToWhom
-        caption="You talk directly to the Chief and privately to each Counsel advisor. Draft messages from Counsel wait at your approval gate before reaching the Chief."
+        caption="You talk directly to the Chief and privately to each of up to 3 Counsels. Each Counsel drafts separately, and every draft waits at your approval gate before reaching the Chief."
       />
     </div>
   </section>
