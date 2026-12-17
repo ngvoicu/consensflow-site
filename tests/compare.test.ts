@@ -94,8 +94,13 @@ describe("compare.json", () => {
     for (const id of CF4_NO_ROW_IDS) expect(row(compare, id).cells.cf4.value).toBe("No");
   });
 
-  it("claims no Linux desktop app for ConsensFlow 4", () => {
+  it("claims no Linux desktop app for ConsensFlow 4 and states existing SSH access with no extra ports", () => {
     expect(row(compare, "desktop-os").cells.cf4.value).toBe("macOS, Windows (Linux headless host)");
+    const remote = row(compare, "remote-machines").cells.cf4;
+    expect(remote.value).toBe(
+      "Yes — macOS, Linux, or Windows hosts over existing SSH access, with no extra ports opened for ConsensFlow",
+    );
+    expect(remote.checked).toBe("2026-12-17");
   });
 
   it("states the shared project folder without Git, independent projects in it, worktrees left to the agents", () => {

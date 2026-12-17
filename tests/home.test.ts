@@ -13,6 +13,7 @@ const homeCss = readText("src/styles/home.css");
 const teamDemo = readText("src/components/WorkspaceToggle.astro");
 const layoutDemo = readText("src/components/PaneVisibilityShowcase.astro");
 const boardDemo = readText("src/components/BoardShowcase.astro");
+const remoteDiagram = readText("src/components/schematics/RemoteSeparation.astro");
 const teamDiagram = readText("src/components/schematics/WhoTalksToWhom.astro");
 
 /** The slots a source names in its own markup (`slot="…"`). */
@@ -211,12 +212,65 @@ describe("home page", () => {
   });
 
   it("gives every capability its own second-level heading", () => {
-    for (const id of ["remote-heading", "switch-heading", "team-setup-heading"]) {
+    for (const id of ["switch-heading", "team-setup-heading"]) {
       expect(homePage).toContain(`aria-labelledby="${id}"`);
       expect(homePage).toContain(`<h2 class="capability-title" id="${id}">`);
     }
+    // Remote Machines lives in its own dedicated band immediately after #workspace (one explanation on the page).
+    expect(homePage.match(/id="remote-heading"/g)).toHaveLength(1);
     expect(homePage).not.toMatch(/history-heading|specs-history/);
     expect(homePage).toContain("Built-in Specs and cross-harness History stay a click away.");
+  });
+
+  it("places the single Remote Machines spotlight immediately after #workspace with accurate SSH/ports and optional-local copy", () => {
+    const workspaceAt = homePage.indexOf('id="workspace"');
+    const remoteAt = homePage.indexOf('id="remote-machines"');
+    const terminalsAt = homePage.indexOf('id="real-terminals"');
+    expect(workspaceAt).toBeGreaterThan(-1);
+    expect(remoteAt).toBeGreaterThan(workspaceAt);
+    expect(terminalsAt).toBeGreaterThan(remoteAt);
+
+    const remoteBand = homePage.slice(remoteAt, terminalsAt);
+    expect(remoteBand).toContain('aria-labelledby="remote-heading"');
+    expect(remoteBand).toContain("Your agents run on one machine. You work from another.");
+    expect(remoteBand).toMatch(
+      /Keep your projects, files, board, and history on a workstation or server\. Install and sign in to your coding\s+tools there\. Connect from the ConsensFlow desktop app over SSH\. Close your laptop and your agents keep running\s+on the host\. Reconnect later to see their progress\./,
+    );
+    expect(remoteBand).toMatch(/running everything locally on one computer is fully supported/i);
+    expect(remoteBand).toMatch(/existing SSH access, with no extra ports opened for ConsensFlow/i);
+    expect(remoteBand).toContain("<RemoteSeparation");
+    expect(remoteBand).toContain('slot="remote-machines"');
+    expect(remoteBand).toMatch(
+      /<strong>Working entirely remotely\?<\/strong> All you need on your laptop is the desktop app and SSH access\.\s+Choose &lsquo;\+ Add machine&hellip;&rsquo;, enter your SSH host, then select &lsquo;Install &amp;\s+connect&rsquo; to install the ConsensFlow host\. Your coding tools run on the remote machine\./,
+    );
+
+    // No vague "no open ports" / "no inbound ports" phrasing and no duplicate Remote Machines row later on the page.
+    expect(homePage).not.toMatch(/no open ports|no inbound ports/i);
+    const afterTerminals = homePage.slice(terminalsAt);
+    expect(afterTerminals).not.toMatch(/id="remote-heading"|slot="remote-machines"/);
+  });
+
+  it("draws the two-machine SSH separation diagram cleanly with accessible semantics and aligned ASCII mirror", () => {
+    expect(remoteDiagram).toContain('role="group"');
+    expect(remoteDiagram).toContain("aria-labelledby={titleId}");
+    expect(remoteDiagram).toContain("aria-describedby={descId}");
+    expect(remoteDiagram).toContain("Your laptop or desktop");
+    expect(remoteDiagram).toContain("macOS · Windows");
+    expect(remoteDiagram).toContain("ConsensFlow desktop app");
+    expect(remoteDiagram).toContain("Existing SSH");
+    expect(remoteDiagram).toContain("No extra ConsensFlow ports");
+    expect(remoteDiagram).toContain("Remote host");
+    expect(remoteDiagram).toContain("macOS · Windows · headless Linux");
+    expect(remoteDiagram).toContain("data-md-ascii");
+    expect(remoteDiagram).not.toMatch(/\bstyle=/i);
+
+    const ascii = remoteDiagram.slice(
+      remoteDiagram.indexOf("const ascii = `") + "const ascii = `".length,
+      remoteDiagram.indexOf("`;\n---"),
+    );
+    const lines = ascii.split("\n");
+    expect(lines.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(lines.map((line) => line.length)).size).toBe(1);
   });
 
   it("wires every imported capture, and no other", () => {
@@ -229,16 +283,25 @@ describe("home page", () => {
     const imported = Object.keys(screensJson.screens).sort();
     expect(imported).toHaveLength(15);
     expect([...new Set(wired)].sort()).toEqual(imported);
-    expect(slotsIn(homePage)).toEqual(["hero-team", "counsel-workspace", "remote-machines", "switch-harness", "team-setup"]);
+    expect(slotsIn(homePage)).toEqual(["hero-team", "remote-machines", "counsel-workspace", "switch-harness", "team-setup"]);
     expect(homePage).toMatch(/slot="hero-team"\s+ratio="9\/5"\s+priority=\{true\}/);
   });
 
   it("shows the machine menu as captured: open on this computer, never switched to a remote machine", () => {
-    const remote = homePage.slice(homePage.indexOf('slot="remote-machines"'), homePage.indexOf('aria-labelledby="switch-heading"'));
+    const remote = homePage.slice(homePage.indexOf('slot="remote-machines"'), homePage.indexOf('id="real-terminals"'));
     expect(remote).toContain('alt="The machine menu open in the top bar while the app is connected to Local, this macOS computer.');
     expect(remote).toContain("Build box (Linux), GPU runner (Linux), and Windows studio (Windows), then Add machine, Machine settings, and Check for updates.");
     expect(remote).toContain('caption="The machine menu, open while connected to this computer (Local): three SSH machines are configured and one click away."');
     expect(remote).not.toMatch(/SSH-connected|connected (?:to|over) (?:a |an )?(?:remote|SSH|Build box|GPU runner|Windows studio)|switched to/i);
+  });
+
+  it("clarifies in Before you start which machine needs coding harnesses without duplicating the SSH install steps", () => {
+    const before = homePage.slice(homePage.indexOf('id="before-you-start"'), homePage.indexOf("<CompanionStrip"));
+    expect(before).toMatch(
+      /Install and sign in to at least one supported harness CLI on the machine\s+where your agents run — locally, or only on the remote host if you work exclusively over SSH\./,
+    );
+    expect(before).toMatch(/Linux is supported\s+as a headless remote host only\./);
+    expect(before).not.toMatch(/Add machine|Install &amp; connect/i);
   });
 
   it("lists the team the pinned release ships: a Chief, 0–3 Counsels, and 7 task roles", () => {
@@ -276,7 +339,7 @@ describe("home page", () => {
 
   it("keeps every retired role and count off the page, its demos and its diagram", () => {
     const retired = /own hands|\bresearcher|\bintegrator|\b(?:6|six|8|eight) (?:task )?roles\b|\barchitect, advisor\b|\bfrontend, architect\b/i;
-    for (const source of [homePage, teamDemo, layoutDemo, boardDemo, teamDiagram, readText("src/core/workspace-demos.ts"), readText("src/components/Relay.astro")]) {
+    for (const source of [homePage, teamDemo, layoutDemo, boardDemo, remoteDiagram, teamDiagram, readText("src/core/workspace-demos.ts"), readText("src/components/Relay.astro")]) {
       expect(source).not.toMatch(retired);
     }
   });

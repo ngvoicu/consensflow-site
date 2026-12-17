@@ -1011,7 +1011,321 @@
     }
   }
 
-  /* ---- Band 3: Why real terminals (kept-setup ledger, ruled 3-way prose contrast + SVG) ---- */
+  /* ---- Band 3: Remote machines spotlight & two-machine separation diagram ---- */
+  .remote-title {
+    max-inline-size: 32ch;
+    text-wrap: balance;
+  }
+
+  .remote-optional {
+    margin-block-start: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--muted);
+    max-inline-size: 64ch;
+  }
+
+  .remote-optional strong {
+    color: var(--text);
+    font-weight: 560;
+  }
+
+  .remote-diagram {
+    margin-block-start: 2rem;
+  }
+
+  .rsep-stage {
+    container-type: inline-size;
+    padding: clamp(0.875rem, 2.2vw, 1.5rem);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-deep);
+  }
+
+  .rsep-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  .rsep-node {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-inline-size: 0;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+  }
+
+  .rsep-node-host {
+    border-color: var(--violet-line);
+    background-color: var(--violet-surface);
+  }
+
+  .rsep-node-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .rsep-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .rsep-icon {
+    flex: none;
+    margin-block-start: 0.125rem;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .rsep-dot {
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 9999px;
+  }
+
+  .rsep-dot-violet {
+    margin-block-start: 0.4375rem;
+    background-color: var(--violet);
+  }
+
+  .rsep-dot-ok {
+    margin-block-start: 0.3125rem;
+    background-color: var(--ok);
+  }
+
+  .rsep-node-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 620;
+    line-height: 1.3;
+    letter-spacing: -0.014em;
+    color: var(--text);
+  }
+
+  .rsep-os {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .rsep-os-host {
+    color: var(--violet-muted);
+  }
+
+  .rsep-node-sub {
+    margin: 0;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--line-soft);
+    font-size: 0.875rem;
+    font-weight: 540;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .rsep-node-sub-host {
+    border-block-end-color: color-mix(in srgb, var(--violet-line) 35%, transparent);
+    color: var(--violet-muted);
+  }
+
+  .rsep-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .rsep-points li {
+    position: relative;
+    padding-inline-start: 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .rsep-points li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.55em;
+    inline-size: 0.3125rem;
+    block-size: 0.3125rem;
+    border-radius: 9999px;
+    background-color: var(--line-strong);
+  }
+
+  .rsep-host-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+
+  .rsep-host-grid li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding-block: 0.5rem;
+    border-block-end: 1px solid color-mix(in srgb, var(--violet-line) 24%, transparent);
+  }
+
+  .rsep-host-grid li:first-child {
+    padding-block-start: 0;
+  }
+
+  .rsep-host-grid li:last-child {
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  .rsep-host-grid strong {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .rsep-host-grid span {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--violet-muted);
+  }
+
+  .rsep-persist {
+    margin: auto 0 0;
+    padding: 0.5625rem 0.75rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    border: 1px solid var(--ok-line);
+    border-radius: var(--radius-sm);
+    background-color: var(--ok-surface);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ok-muted);
+  }
+
+  /* Middle SSH bridge: stacks vertically on phones, spans horizontally on wide containers */
+  .rsep-bridge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    padding-block: 0.125rem;
+  }
+
+  .rsep-connector {
+    flex: none;
+    display: block;
+  }
+
+  .rsep-connector-h {
+    display: none;
+  }
+
+  .rsep-connector-line {
+    fill: none;
+    stroke: var(--violet-line);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 4 3;
+  }
+
+  .rsep-connector-arrow {
+    fill: var(--violet-line);
+  }
+
+  .rsep-bridge-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.125rem;
+    padding: 0.4375rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+  }
+
+  .rsep-bridge-proto {
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--violet);
+    white-space: nowrap;
+  }
+
+  .rsep-bridge-note {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+
+  @container (min-width: 34rem) {
+    .rsep-host-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rsep-host-grid li:nth-child(2) {
+      padding-block-start: 0;
+    }
+
+    .rsep-host-grid li:nth-last-child(2) {
+      border-block-end: 0;
+      padding-block-end: 0;
+    }
+  }
+
+  @container (min-width: 44rem) {
+    .rsep-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(10.5rem, 12.75rem) minmax(0, 1.42fr);
+      gap: 0.75rem;
+    }
+
+    .rsep-bridge {
+      gap: 0.5rem;
+      padding-block: 0;
+    }
+
+    .rsep-connector-v {
+      display: none;
+    }
+
+    .rsep-connector-h {
+      display: block;
+      inline-size: 100%;
+      max-inline-size: 10.5rem;
+      block-size: auto;
+    }
+  }
+
+  .remote-switcher {
+    margin-block-start: clamp(2rem, 4vw, 3rem);
+    padding-block-start: clamp(2rem, 4vw, 3rem);
+    border-block-start: 1px solid var(--line-soft);
+  }
+
+  /* ---- Band 4: Why real terminals (kept-setup ledger, ruled 3-way prose contrast + SVG) ---- */
   .kept {
     margin-block-start: 2.5rem;
     display: grid;
@@ -1666,6 +1980,11 @@
     max-inline-size: 48ch;
   }
 
+  .capability-copy strong {
+    color: var(--text);
+    font-weight: 560;
+  }
+
   /* ---- Band 5: One folder, several projects (drawn in the page's own colours) ---- */
   .folder {
     display: flex;
@@ -1997,6 +2316,10 @@
   .seg,
   .ws-member,
   .ws-project,
+  .rsep-stage,
+  .rsep-node,
+  .rsep-bridge-pill,
+  .rsep-persist,
   .folder,
   .folder-project,
   .relay-stage,
@@ -2006,6 +2329,24 @@
   .relay-step,
   .lightbox-stage {
     border-color: CanvasText;
+  }
+
+  .rsep-node-host {
+    border-color: Highlight;
+  }
+
+  .rsep-connector-line,
+  .rsep-icon {
+    stroke: CanvasText;
+  }
+
+  .rsep-connector-arrow {
+    fill: CanvasText;
+  }
+
+  .rsep-dot,
+  .rsep-points li::before {
+    background-color: CanvasText;
   }
 
   .install-tab[aria-selected="true"]::after {

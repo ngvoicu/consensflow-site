@@ -250,9 +250,9 @@
       "label": "Remote machines",
       "cells": {
         "cf4": {
-          "value": "Yes — macOS, Linux, or Windows hosts over SSH, with no inbound ports",
+          "value": "Yes — macOS, Linux, or Windows hosts over existing SSH access, with no extra ports opened for ConsensFlow",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
-          "checked": "2026-12-10"
+          "checked": "2026-12-17"
         },
         "orca": {
           "value": "Yes — SSH hosts, Remote Orca Servers, or a cloud VM per worktree",

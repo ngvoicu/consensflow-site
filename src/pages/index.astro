@@ -8,6 +8,7 @@ import Relay from "../components/Relay.astro";
 import Screen from "../components/Screen.astro";
 import WorkspaceToggle from "../components/WorkspaceToggle.astro";
 import RealTerminals from "../components/schematics/RealTerminals.astro";
+import RemoteSeparation from "../components/schematics/RemoteSeparation.astro";
 import WhoTalksToWhom from "../components/schematics/WhoTalksToWhom.astro";
 import { PRODUCT_NAME, REPOSITORY_URL } from "../core/product-agents.ts";
 import { parseRelease } from "../core/release-schema.ts";
@@ -140,7 +141,51 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 3: Why real terminals */}
+  {/* Band 3: Remote machines — dedicated spotlight immediately after #workspace */}
+  <section class="band band-ruled" id="remote-machines" aria-labelledby="remote-heading">
+    <div class="site-wrap">
+      <h2 class="section-title remote-title" id="remote-heading">
+        Your agents run on one machine. You work from another.
+      </h2>
+      <p class="section-intro">
+        Keep your projects, files, board, and history on a workstation or server. Install and sign in to your coding
+        tools there. Connect from the ConsensFlow desktop app over SSH. Close your laptop and your agents keep running
+        on the host. Reconnect later to see their progress.
+      </p>
+      <p class="remote-optional">
+        <strong>Optional:</strong> running everything locally on one computer is fully supported. Remote connections
+        use your existing SSH access, with no extra ports opened for ConsensFlow.
+      </p>
+
+      <RemoteSeparation class="remote-diagram" />
+
+      <div class="capability-row remote-switcher">
+        <div class="capability-copy">
+          <h3 class="item-title">No coding tools needed on your laptop</h3>
+          <p>
+            <strong>Working entirely remotely?</strong> All you need on your laptop is the desktop app and SSH access.
+            Choose &lsquo;+ Add machine&hellip;&rsquo;, enter your SSH host, then select &lsquo;Install &amp;
+            connect&rsquo; to install the ConsensFlow host. Your coding tools run on the remote machine.
+          </p>
+          <p>
+            Pick between Local and any configured macOS, Windows, or headless Linux host from the machine menu in the
+            top bar.
+          </p>
+        </div>
+        <div class="capability-media">
+          <Screen
+            slot="remote-machines"
+            ratio="16/10"
+            alt="The machine menu open in the top bar while the app is connected to Local, this macOS computer. Below Local it lists three configured SSH machines, Build box (Linux), GPU runner (Linux), and Windows studio (Windows), then Add machine, Machine settings, and Check for updates."
+            summary="The machine menu, open while connected to this computer: Local, three configured SSH machines, Add machine, and Machine settings."
+            caption="The machine menu, open while connected to this computer (Local): three SSH machines are configured and one click away."
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Band 4: Why real terminals */}
   <section class="band band-ruled" id="real-terminals" aria-labelledby="real-terminals-heading">
     <div class="site-wrap">
       <h2 class="section-title" id="real-terminals-heading">Keep every harness&rsquo;s real terminal</h2>
@@ -276,31 +321,12 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 6: Three more capabilities, each a peer of the bands around it under its own heading. Each caption says
+  {/* Band 7: Two more capabilities, each a peer of the bands around it under its own heading. Each caption says
       what its capture shows, where the copy beside it says what the capability does. */}
   <div class="band band-ruled">
     <div class="site-wrap">
       <div class="capability-list">
-        <article class="capability-row" aria-labelledby="remote-heading">
-          <div class="capability-copy">
-            <h2 class="capability-title" id="remote-heading">Run agents on a remote machine over SSH, no open ports</h2>
-            <p>
-              Add a macOS, Windows, or headless Linux host over SSH, then pick it from the machine menu. Its terminals
-              keep running on that machine, with no inbound ports opened.
-            </p>
-          </div>
-          <div class="capability-media">
-            <Screen
-              slot="remote-machines"
-              ratio="16/10"
-              alt="The machine menu open in the top bar while the app is connected to Local, this macOS computer. Below Local it lists three configured SSH machines, Build box (Linux), GPU runner (Linux), and Windows studio (Windows), then Add machine, Machine settings, and Check for updates."
-              summary="The machine menu, open while connected to this computer: Local, three configured SSH machines, Add machine, and Machine settings."
-              caption="The machine menu, open while connected to this computer (Local): three SSH machines are configured and one click away."
-            />
-          </div>
-        </article>
-
-        <article class="capability-row capability-row-reverse" aria-labelledby="switch-heading">
+        <article class="capability-row" aria-labelledby="switch-heading">
           <div class="capability-copy">
             <h2 class="capability-title" id="switch-heading">
               Switch the Chief, Counsel, or a Lead to another harness or model
@@ -321,7 +347,7 @@ const storeLive = storeRecord.status === "live";
           </div>
         </article>
 
-        <article class="capability-row" aria-labelledby="team-setup-heading">
+        <article class="capability-row capability-row-reverse" aria-labelledby="team-setup-heading">
           <div class="capability-copy">
             <h2 class="capability-title" id="team-setup-heading">Set up each project&rsquo;s team in one place</h2>
             <p>
@@ -441,8 +467,9 @@ const storeLive = storeRecord.status === "live";
         <div class="prereq-item">
           <h3 class="item-title">System requirements</h3>
           <p>
-            macOS 11.0+ (Apple Silicon and Intel), or Windows 10 build 19041+ / 11 (x64), with at least one supported
-            harness CLI installed. Linux is supported as a headless remote host only.
+            Desktop app: macOS 11.0+ (Apple Silicon and Intel) or Windows 10 build 19041+ / 11 (x64). Linux is supported
+            as a headless remote host only. Install and sign in to at least one supported harness CLI on the machine
+            where your agents run — locally, or only on the remote host if you work exclusively over SSH.
           </p>
         </div>
 

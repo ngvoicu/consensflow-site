@@ -1,0 +1,147 @@
+---
+export interface Props {
+  idPrefix?: string;
+  caption?: string;
+  class?: string;
+}
+
+const { idPrefix = "remote-separation", caption, class: className } = Astro.props;
+const titleId = `${idPrefix}-title`;
+const descId = `${idPrefix}-desc`;
+
+const ascii = `┌────────────────────────────┐                       ┌──────────────────────────────────────┐
+│ Your laptop or desktop     │     Existing SSH      │ Remote host                          │
+│ macOS · Windows            │◄─────────────────────►│ macOS · Windows · headless Linux     │
+├────────────────────────────┤    no extra ports     ├──────────────────────────────────────┤
+│ ConsensFlow desktop app    │    for ConsensFlow    │ Projects & files                     │
+│                            │                       │ Installed & signed-in harnesses      │
+│ - Desktop UI & switcher    │                       │ Active sessions & terminals          │
+│ - No local CLIs required   │                       │ Shared board & history               │
+│ - Close lid anytime        │                       │                                      │
+│                            │                       │ Agents keep running; reconnect later │
+└────────────────────────────┘                       └──────────────────────────────────────┘`;
+---
+
+<figure class:list={["schematic", "rsep", className]}>
+  <div class="rsep-stage" role="group" aria-labelledby={titleId} aria-describedby={descId} data-md-skip>
+    <p id={titleId} class="sr-only">
+      Two-machine architecture: ConsensFlow desktop app connected over SSH to a remote host
+    </p>
+    <p id={descId} class="sr-only">
+      Your laptop or desktop (macOS or Windows) runs the ConsensFlow desktop app with no local coding CLIs required and
+      connects over your existing SSH access, with no extra ports opened for ConsensFlow, to a remote host (macOS,
+      Windows, or headless Linux) that holds your projects and files, installed and signed-in coding harnesses, active
+      sessions and terminals, and shared board and history. When you close your laptop, agents keep running on the
+      remote host until you reconnect.
+    </p>
+
+    <div class="rsep-layout">
+      {/* Left: Your laptop or desktop */}
+      <div class="rsep-node rsep-node-client">
+        <div class="rsep-node-head">
+          <div class="rsep-title-row">
+            <svg class="rsep-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+              <rect x="3" y="4" width="14" height="9.5" rx="1.5"></rect>
+              <path d="M1.5 15.5h17"></path>
+            </svg>
+            <p class="rsep-node-title">Your laptop or desktop</p>
+          </div>
+          <p class="rsep-os">macOS · Windows</p>
+        </div>
+
+        <p class="rsep-node-sub">ConsensFlow desktop app</p>
+
+        <ul class="rsep-points" role="list">
+          <li>Desktop UI and machine switcher</li>
+          <li>No local coding CLIs required</li>
+          <li>Close your laptop or disconnect anytime</li>
+        </ul>
+      </div>
+
+      {/* Middle: Existing SSH connection */}
+      <div class="rsep-bridge">
+        <svg
+          class="rsep-connector rsep-connector-h"
+          viewBox="0 0 112 16"
+          width="112"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path class="rsep-connector-line" d="M 10 8 L 102 8"></path>
+          <path class="rsep-connector-arrow" d="M 12 4.5 L 4 8 L 12 11.5 Z"></path>
+          <path class="rsep-connector-arrow" d="M 100 4.5 L 108 8 L 100 11.5 Z"></path>
+        </svg>
+
+        <svg
+          class="rsep-connector rsep-connector-v"
+          viewBox="0 0 16 28"
+          width="16"
+          height="28"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path class="rsep-connector-line" d="M 8 6 L 8 22"></path>
+          <path class="rsep-connector-arrow" d="M 4.5 8 L 8 1.5 L 11.5 8 Z"></path>
+        </svg>
+
+        <div class="rsep-bridge-pill">
+          <span class="rsep-bridge-proto">Existing SSH</span>
+          <span class="rsep-bridge-note">No extra ConsensFlow ports</span>
+        </div>
+
+        <svg
+          class="rsep-connector rsep-connector-v"
+          viewBox="0 0 16 28"
+          width="16"
+          height="28"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path class="rsep-connector-line" d="M 8 6 L 8 22"></path>
+          <path class="rsep-connector-arrow" d="M 4.5 20 L 8 26.5 L 11.5 20 Z"></path>
+        </svg>
+      </div>
+
+      {/* Right: Remote host */}
+      <div class="rsep-node rsep-node-host">
+        <div class="rsep-node-head">
+          <div class="rsep-title-row">
+            <span class="rsep-dot rsep-dot-violet" aria-hidden="true"></span>
+            <p class="rsep-node-title">Remote host</p>
+          </div>
+          <p class="rsep-os rsep-os-host">macOS · Windows · headless Linux</p>
+        </div>
+
+        <p class="rsep-node-sub rsep-node-sub-host">Entire agent workspace runs here</p>
+
+        <ul class="rsep-host-grid" role="list">
+          <li>
+            <strong>Projects &amp; files</strong>
+            <span>Repositories and folders stay on the host</span>
+          </li>
+          <li>
+            <strong>Coding harnesses</strong>
+            <span>Installed and signed in on this machine</span>
+          </li>
+          <li>
+            <strong>Active sessions</strong>
+            <span>Real interactive CLI terminals stay live</span>
+          </li>
+          <li>
+            <strong>Board &amp; history</strong>
+            <span>Tasks, notes, and transcripts persist here</span>
+          </li>
+        </ul>
+
+        <p class="rsep-persist">
+          <span class="rsep-dot rsep-dot-ok" aria-hidden="true"></span>
+          <span>Close your laptop — agents keep running until you reconnect</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <pre class="sr-only" aria-hidden="true" data-md-ascii>{ascii}</pre>
+  {caption && <figcaption class="schematic-caption">{caption}</figcaption>}
+</figure>
