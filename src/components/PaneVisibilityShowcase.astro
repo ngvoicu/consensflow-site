@@ -1,49 +1,16 @@
 ---
 /**
- * Zero-JS workspace layout showcase: five native radios and CSS `:has()` rearrange one drawn workspace, so each
+ * Zero-JS workspace layout showcase: six native radios and CSS `:has()` rearrange one drawn workspace, so each
  * layout control is seen at work. Layout is independent of team size (that is `WorkspaceToggle`).
  *
  * The drawing is for the eye only and holds no product text but the panes' and lanes' own names. What each control
  * does is one real list: the markdown twin, screen readers and browsers without `:has()` read it whole, under the
  * workspace at rest. Where `:has()` works, the picker appears and the list keeps the chosen control's note.
+ *
+ * A folded Projects or Board rail peeks two ways: its own stop in the picker (touch and keyboard), and, with a
+ * pointer that hovers, the drawn rail itself.
  */
-const controls = [
-  {
-    id: "pv-rails",
-    key: "rails",
-    label: "Folded rails",
-    title: "Folded rails",
-    text: "Fold Projects and Board into thin vertical rails so the terminals you are working in get the full width.",
-  },
-  {
-    id: "pv-peek",
-    key: "peek",
-    label: "Hover-to-peek",
-    title: "Hover-to-peek",
-    text: "Hover the folded Board rail to peek at task progress. The Board floats over the workspace, so your terminals never shift or reflow.",
-  },
-  {
-    id: "pv-board",
-    key: "board",
-    label: "Board size",
-    title: "Compact or expanded Board",
-    text: "Narrow, the Board is a compact side rail grouped by role. Give it room and it opens into the full six-column board.",
-  },
-  {
-    id: "pv-counsel",
-    key: "counsel",
-    label: "Counsel collapse",
-    title: "Individual Counsel collapse",
-    text: "Collapse any single Counsel pane out of the way while its session stays live.",
-  },
-  {
-    id: "pv-terminals",
-    key: "terminals",
-    label: "Terminals",
-    title: "On-demand Terminals",
-    text: "Open the Terminals column beside the Board to inspect or steer active roles, then tuck it back when done.",
-  },
-] as const;
+import { LAYOUT_CONTROLS } from "../core/workspace-demos.ts";
 
 /** The Board's six lanes, each with the number of cards drawn in it. */
 const lanes = [
@@ -66,16 +33,16 @@ const times = (count: number): number[] => Array.from({ length: count }, (_, ind
     <legend class="sr-only">Show a workspace layout control</legend>
     <div class="seg">
       {
-        controls.map((control, index) => (
-          <label class="seg-stop" for={control.id}>
+        LAYOUT_CONTROLS.map((control, index) => (
+          <label class="seg-stop" for={`pv-${control.key}`}>
             <input
               class="seg-radio"
               type="radio"
               name="pane-visibility"
-              id={control.id}
+              id={`pv-${control.key}`}
               value={control.key}
               checked={index === 0}
-              aria-describedby={`${control.id}-note`}
+              aria-describedby={`pv-${control.key}-note`}
             />
             <span>{control.label}</span>
           </label>
@@ -99,11 +66,14 @@ const times = (count: number): number[] => Array.from({ length: count }, (_, ind
       <div class="pv-pane pv-projects">
         <span class="pv-label">Projects</span>
         <span class="pv-rail-label">Projects</span>
-        <div class="pv-body pv-stack">
-          <span class="pv-project" />
-          <span class="pv-project" />
-          <span class="pv-project" />
+        <div class="pv-body pv-stack">{times(3).map(() => <span class="pv-project" />)}</div>
+        <div class="pv-peek">
+          <span class="pv-label">Projects</span>
+          {times(3).map(() => <span class="pv-project" />)}
         </div>
+        <svg class="pv-pointer" viewBox="0 0 16 16" width="16" height="16">
+          <path d="M3 1.5v11.2l3.1-2.9 2 4.7 2-.9-2-4.6h4.3z" />
+        </svg>
       </div>
 
       <div class="pv-pane pv-counsel">
@@ -209,8 +179,8 @@ const times = (count: number): number[] => Array.from({ length: count }, (_, ind
   <div role="status">
     <ul class="pv-notes">
       {
-        controls.map((control) => (
-          <li class:list={["pv-note", `pv-note-${control.key}`]} id={`${control.id}-note`}>
+        LAYOUT_CONTROLS.map((control) => (
+          <li class:list={["pv-note", `pv-note-${control.key}`]} id={`pv-${control.key}-note`}>
             <strong>{control.title}.</strong> {control.text}
           </li>
         ))

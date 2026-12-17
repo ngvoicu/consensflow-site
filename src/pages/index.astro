@@ -204,9 +204,9 @@ const storeLive = storeRecord.status === "live";
   <section class="band band-ruled" id="counsel" aria-labelledby="counsel-heading">
     <div class="site-wrap">
       <div class="capability-row">
-        <div class="counsel-copy">
+        <div class="feature-copy">
           <h2 class="section-title" id="counsel-heading">Put a private, read-only Counsel beside your Chief</h2>
-          <p class="counsel-intro">
+          <p class="feature-intro">
             Counsel is an independent peer in its own terminal. Ask it about a plan, a diff, or a teammate&rsquo;s
             result, and get a second opinion from an agent that isn&rsquo;t doing the work.
           </p>
@@ -231,53 +231,56 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 5: Capability rows */}
+  {/* Band 5: One folder, several projects */}
   <section class="band band-ruled" id="capabilities" aria-labelledby="capabilities-heading">
     <div class="site-wrap">
-      <h2 class="section-title" id="capabilities-heading">Built for direct, everyday engineering work</h2>
-
-      <div class="capability-list">
-        <article class="capability-row capability-row-reverse">
-          <div class="capability-copy">
-            <h3>One folder. Multiple independent projects.</h3>
-            <p>
-              Open the same folder as several independent projects. Each has its own team, board, tasks, and history,
-              while all of them share the same files and Git state. It works even without Git: ConsensFlow runs zero
-              git commands and never forces worktrees, leaving branching and worktrees to the agents.
+      <div class="capability-row capability-row-reverse">
+        <div class="feature-copy">
+          <h2 class="section-title" id="capabilities-heading">One folder. Multiple independent projects.</h2>
+          <p class="feature-intro">
+            Open the same folder as several independent projects. Each has its own team, board, tasks, and history,
+            while all of them share the same files and Git state. It works even without Git: ConsensFlow runs zero git
+            commands and never forces worktrees, leaving branching and worktrees to the agents.
+          </p>
+        </div>
+        <div class="capability-media">
+          <div class="folder">
+            <p class="folder-head" aria-hidden="true" data-md-skip>
+              <svg class="folder-icon" viewBox="0 0 20 20" width="20" height="20">
+                <path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.7 1.9h6.7a1.5 1.5 0 0 1 1.5 1.5v7.1a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z" />
+              </svg>
+              <span class="folder-name">One folder</span>
+              <span class="folder-shared">same files · same Git state</span>
             </p>
+            <p class="sr-only">For example, three projects in one folder:</p>
+            <ul class="folder-projects">
+              {
+                folderProjects.map((name) => (
+                  <li class="folder-project">
+                    <span class="folder-project-name">{name}</span>
+                    <span class="folder-project-own" aria-hidden="true" data-md-skip>
+                      <span>own team</span>
+                      <span>own board</span>
+                      <span>own tasks</span>
+                      <span>own history</span>
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
           </div>
-          <div class="capability-media">
-            <div class="folder">
-              <p class="folder-head" aria-hidden="true" data-md-skip>
-                <svg class="folder-icon" viewBox="0 0 20 20" width="20" height="20">
-                  <path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.7 1.9h6.7a1.5 1.5 0 0 1 1.5 1.5v7.1a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z" />
-                </svg>
-                <span class="folder-name">One folder</span>
-                <span class="folder-shared">same files · same Git state</span>
-              </p>
-              <p class="sr-only">For example, three projects in one folder:</p>
-              <ul class="folder-projects">
-                {
-                  folderProjects.map((name) => (
-                    <li class="folder-project">
-                      <span class="folder-project-name">{name}</span>
-                      <span class="folder-project-own" aria-hidden="true" data-md-skip>
-                        <span>own team</span>
-                        <span>own board</span>
-                        <span>own tasks</span>
-                        <span>own history</span>
-                      </span>
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
-          </div>
-        </article>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <article class="capability-row">
+  {/* Band 6: Three more capabilities, each a peer of the bands around it under its own heading */}
+  <div class="band band-ruled">
+    <div class="site-wrap">
+      <div class="capability-list">
+        <article class="capability-row" aria-labelledby="remote-heading">
           <div class="capability-copy">
-            <h3>Run agents on a remote machine over SSH, no open ports</h3>
+            <h2 class="capability-title" id="remote-heading">Run agents on a remote machine over SSH, no open ports</h2>
             <p>
               Point the desktop app at a macOS, Windows, or headless Linux host over SSH — keeping terminals running on
               the remote machine with no inbound ports opened.
@@ -293,9 +296,11 @@ const storeLive = storeRecord.status === "live";
           </div>
         </article>
 
-        <article class="capability-row capability-row-reverse">
+        <article class="capability-row capability-row-reverse" aria-labelledby="switch-heading">
           <div class="capability-copy">
-            <h3>Switch the Chief, Counsel, or a Lead to another harness or model</h3>
+            <h2 class="capability-title" id="switch-heading">
+              Switch the Chief, Counsel, or a Lead to another harness or model
+            </h2>
             <p>
               Move the Chief, a Counsel, or any Lead onto another harness or model, after its current turn or right
               away. Continue with a context handover or start fresh; either way, earlier conversations stay in History.
@@ -311,9 +316,9 @@ const storeLive = storeRecord.status === "live";
           </div>
         </article>
 
-        <article class="capability-row">
+        <article class="capability-row" aria-labelledby="history-heading">
           <div class="capability-copy">
-            <h3>Built-in Specs and cross-harness History</h3>
+            <h2 class="capability-title" id="history-heading">Built-in Specs and cross-harness History</h2>
             <p>
               Read project specifications right beside the board and search prior conversations across every connected
               harness inside one unified History view.
@@ -330,9 +335,9 @@ const storeLive = storeRecord.status === "live";
         </article>
       </div>
     </div>
-  </section>
+  </div>
 
-  {/* Band 6: Workspace layout, independent of team size */}
+  {/* Band 7: Workspace layout, independent of team size */}
   <section class="band band-ruled" id="layout" aria-labelledby="layout-heading">
     <div class="site-wrap">
       <h2 class="section-title" id="layout-heading">Arrange the workspace your way, at any team size</h2>
@@ -349,7 +354,7 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 7: Board-to-Terminal Relay */}
+  {/* Band 8: Board-to-Terminal Relay */}
   <section class="band band-ruled" id="how-it-works" aria-labelledby="relay-heading">
     <div class="site-wrap">
       <h2 class="section-title" id="relay-heading">How a delegated task moves from prompt to finish</h2>
@@ -362,7 +367,7 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 8: Roles in plain English */}
+  {/* Band 9: Roles in plain English */}
   <section class="band band-ruled" id="roles" aria-labelledby="roles-heading">
     <div class="site-wrap">
       <h2 class="section-title" id="roles-heading">Roles with plain boundaries</h2>
@@ -419,7 +424,7 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 9: Before you start */}
+  {/* Band 10: Before you start */}
   <section class="band band-ruled" id="before-you-start" aria-labelledby="before-heading">
     <div class="site-wrap">
       <h2 class="section-title" id="before-heading">Before you start</h2>
@@ -459,7 +464,7 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
-  {/* Band 10: Companion strip */}
+  {/* Band 11: Companion strip */}
   <CompanionStrip />
 
   {/* The one shared viewer every screenshot above opens */}

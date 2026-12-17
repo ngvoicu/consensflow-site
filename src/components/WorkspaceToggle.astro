@@ -1,68 +1,50 @@
 ---
 /**
  * Zero-JS team demo: two native checkbox switches (Private Counsel, Team) and CSS `:has()` show the four ways to
- * staff one project. The stage shows who is in the project, not a pane layout (that is `PaneVisibilityShowcase`).
+ * staff one project. It says who works on the project and who reviews it, never which panes show (that is
+ * `PaneVisibilityShowcase`).
  *
  * The four setups are one real list: the markdown twin, screen readers and browsers without `:has()` read it whole.
- * Where `:has()` works, the switches appear, the list keeps the one setup they describe, and the stage keeps its parts.
+ * Where `:has()` works, the roster and its switches appear, and the list keeps the one setup they describe. All four
+ * share one cell, as tall as the longest, so a switch changes the words and never the height.
  */
-const switches = [
-  { id: "ws-counsel", label: "Private Counsel", hint: "Read-only second opinions", checked: false },
-  { id: "ws-team", label: "Team", hint: "Leads and task roles on a shared board", checked: true },
-] as const;
+import { TEAM_GOAL, TEAM_SETUPS, TEAM_SWITCHES } from "../core/workspace-demos.ts";
 
-const setups = [
-  {
-    key: "chief",
-    name: "Chief only",
-    parts: "Chief",
-    summary:
-      "The Chief works directly on your goal in its own unmodified terminal. No team overhead when one agent is enough.",
-  },
-  {
-    key: "counsel",
-    name: "Chief + Private Counsel",
-    parts: "Counsel · Chief",
-    summary:
-      "Get private, read-only second opinions beside the Chief. Any draft a Counsel writes for the Chief waits at your approval gate.",
-  },
-  {
-    key: "team",
-    name: "Chief + Team",
-    parts: "Chief · Board · Terminals",
-    summary:
-      "The Chief delegates tasks to Leads and specialized roles on the shared board, and you open their live terminals on demand.",
-  },
-  {
-    key: "full",
-    name: "Chief + Private Counsel + Team",
-    parts: "Counsel · Chief · Board · Terminals",
-    summary:
-      "Run the full coordinated team, and ask private Counsel for an independent evaluation of its plans and results.",
-  },
+const duties = [
+  { key: "works", label: "Works on it" },
+  { key: "reviews", label: "Reviews it" },
 ] as const;
 ---
 
 <div class="ws">
-  <fieldset class="ws-switches" data-md-skip>
+  <fieldset class="ws-roster" data-md-skip>
     <legend class="sr-only">Choose who works on the project</legend>
+
+    <p class="ws-member ws-member-fixed">
+      <span class="ws-member-text">
+        <span class="ws-member-label">Chief</span>
+        <span class="ws-member-hint">Your main thread, on every project</span>
+      </span>
+      <span class="ws-member-always">Always on</span>
+    </p>
+
     {
-      switches.map((item) => (
-        <label class="ws-switch" for={item.id}>
+      TEAM_SWITCHES.map((item) => (
+        <label class="ws-member ws-switch" for={`ws-${item.key}`}>
           <input
             class="ws-check"
             type="checkbox"
             role="switch"
-            id={item.id}
-            checked={item.checked}
-            aria-labelledby={`${item.id}-label`}
-            aria-describedby={`${item.id}-hint`}
+            id={`ws-${item.key}`}
+            checked={item.on}
+            aria-labelledby={`ws-${item.key}-label`}
+            aria-describedby={`ws-${item.key}-hint`}
           />
-          <span class="ws-switch-text">
-            <span class="ws-switch-label" id={`${item.id}-label`}>
+          <span class="ws-member-text">
+            <span class="ws-member-label" id={`ws-${item.key}-label`}>
               {item.label}
             </span>
-            <span class="ws-switch-hint" id={`${item.id}-hint`}>
+            <span class="ws-member-hint" id={`ws-${item.key}-hint`}>
               {item.hint}
             </span>
           </span>
@@ -76,61 +58,38 @@ const setups = [
     }
   </fieldset>
 
-  {/* A live region, so a switch's effect is announced: only the setup it leaves visible is read. */}
-  <div role="status">
-    <ul class="ws-setups">
-      {
-        setups.map((setup) => (
-          <li class:list={["ws-setup", `ws-setup-${setup.key}`]}>
-            <p class="ws-setup-head">
-              <strong class="ws-setup-name">{setup.name}</strong>
-              <span class="ws-setup-parts">
-                <span class="sr-only">(</span>{setup.parts}<span class="sr-only">)</span>
-              </span>
-            </p>
-            <p class="ws-setup-text">{setup.summary}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
+  <div class="ws-project">
+    <p class="ws-goal">
+      <span class="ws-goal-label">Example goal<span class="sr-only">:</span></span>
+      <span class="ws-goal-text">&ldquo;{TEAM_GOAL}&rdquo;</span>
+    </p>
 
-  <div class="ws-stage" aria-hidden="true" data-md-skip>
-    <div class="ws-col ws-col-counsel">
-      <div class="ws-col-head">
-        <span class="ws-col-name">Counsel</span>
-        <span class="ws-col-tag">read-only</span>
-      </div>
-      <p class="ws-col-desc">
-        Optional private read-only advisors. Sibling Counsels stay isolated; drafts wait for your approval.
-      </p>
-    </div>
-
-    <div class="ws-col ws-col-chief">
-      <div class="ws-col-head">
-        <span class="ws-col-name">Chief</span>
-        <span class="ws-col-tag">always there</span>
-      </div>
-      <p class="ws-col-desc">
-        <span class="ws-chief-team">Plans the work, delegates tasks, and reviews the results.</span>
-        <span class="ws-chief-solo">Works directly on your goal, start to finish.</span>
-      </p>
-    </div>
-
-    <div class="ws-col ws-col-board">
-      <div class="ws-col-head">
-        <span class="ws-col-name">Board</span>
-        <span class="ws-col-tag">shared</span>
-      </div>
-      <p class="ws-col-desc">Tasks, lanes, dependencies, and open questions for the whole team.</p>
-    </div>
-
-    <div class="ws-col ws-col-terminals">
-      <div class="ws-col-head">
-        <span class="ws-col-name">Terminals</span>
-        <span class="ws-col-tag">on demand</span>
-      </div>
-      <p class="ws-col-desc">Live CLI terminals of Leads and task roles, opened when you want to watch or steer.</p>
+    {/* A live region, so a switch's effect is announced: only the setup it leaves visible is read. */}
+    <div role="status">
+      <ul class="ws-setups">
+        {
+          TEAM_SETUPS.map((setup) => (
+            <li class:list={["ws-setup", `ws-setup-${setup.key}`]}>
+              <p>
+                <strong class="ws-setup-name">{setup.name}</strong>
+              </p>
+              <dl class="ws-duties">
+                {
+                  duties.map((duty) => (
+                    <div class="ws-duty">
+                      <dt>{duty.label}</dt>
+                      <dd>
+                        <strong class="ws-duty-who">{setup[duty.key].who}<span class="sr-only">.</span></strong>{" "}
+                        <span class="ws-duty-how">{setup[duty.key].how}</span>
+                      </dd>
+                    </div>
+                  ))
+                }
+              </dl>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
 </div>
