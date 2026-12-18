@@ -158,18 +158,22 @@ const storeLive = storeRecord.status === "live";
       <div class="capability-row">
         <div class="feature-copy">
           <h2 class="section-title" id="counsel-heading">
-            Who checks the Chief’s work?
+            Plan in parallel with Private Counsel
           </h2>
           <p class="feature-intro">
-            Ask a private Counsel for a second opinion before you accept a change. Try asking
-            “Which case would break this fix even if all the tests pass?”
+            While your team fixes the stock display, you can plan two features and a launch in three separate conversations.
           </p>
           <ul class="fact-list">
-            <li>Add up to three independent, read-only advisors. Each has a separate terminal.</li>
-            <li>Each can inspect the code, specs, board and team conversations. They can’t see each other’s advice.</li>
-            <li>You decide which drafts reach the Chief. Counsel can’t edit files or take tasks.</li>
+            <li><strong>Counsel 1</strong> · Plan back-in-stock alerts. Who gets notified first?</li>
+            <li><strong>Counsel 2</strong> · Design preorders. When should customers pay?</li>
+            <li><strong>Counsel 3</strong> · Plan the marketing campaign. Which customers should hear about the launch?</li>
           </ul>
-          <p class="contrast-more"><a href="/ai-code-review/#second-opinion">See what the four checks missed</a></p>
+          <p class="feature-intro">
+            Each advisor is read-only. Their conversations stay separate, and only drafts you approve reach the Chief.
+          </p>
+          <p class="contrast-more">
+            <a href="/ai-coding-agents/#planning">Try three planning prompts</a> or <a href="/ai-code-review/#second-opinion">get a second opinion on a fix</a>.
+          </p>
         </div>
         <div class="capability-media">
           <Screen
@@ -432,7 +436,8 @@ const storeLive = storeRecord.status === "live";
           <dd class="role-count">0–3</dd>
           <dd>
             Optional: up to 3 independent, private, read-only advisors. Counsels stay isolated from each other, and
-            each one&rsquo;s drafts for the Chief wait for your approval.
+            each one&rsquo;s drafts for the Chief wait for your approval. Each can read the code, specs, board and
+            team discussions to help you plan or review work. They can’t edit files or take tasks.
           </dd>
         </div>
 

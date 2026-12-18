@@ -64,7 +64,7 @@ export const TEAM_SETUPS = [
     works: CHIEF_WORKS,
     reviews: {
       who: "You, with private Counsel",
-      how: "Ask 1–3 independent Counsels for read-only second opinions. Each drafts separately for the Chief, and every draft waits for your approval.",
+      how: "Plan features or review changes with 1–3 independent Counsels. Each drafts separately for the Chief, and every draft waits for your approval.",
     },
     screen: {
       slot: "config-02-chief-counsel",
@@ -96,7 +96,7 @@ export const TEAM_SETUPS = [
     works: TEAM_WORKS,
     reviews: {
       who: "The Team, then you with Counsel",
-      how: "The Team checks its own work; ask up to 3 Counsels for independent, read-only evaluations.",
+      how: "The Team checks its work. Plan ahead or get a second opinion from up to 3 Counsels.",
     },
     screen: {
       slot: "config-04-full-team",
