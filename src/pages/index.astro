@@ -17,9 +17,9 @@ import storeJson from "../data/store.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/home.css";
 
-const title = `${PRODUCT_NAME} — One agent or an entire AI team`;
+const title = `${PRODUCT_NAME} | One task board for AI coding agents`;
 const description =
-  "Open-source desktop app that runs Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity in real terminals: one agent or a coordinated AI team.";
+  "Coordinate Claude Code, Codex and other AI coding agents on a shared task board. Run each in its original terminal with this open-source desktop app.";
 
 /** The example of the "one folder, several projects" capability: three projects that share one folder. */
 const folderProjects = ["Development", "Independent Review", "Release Preparation"] as const;
@@ -35,19 +35,20 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <div class="hero-header">
         <h1 class="display hero-title" id="hero-heading">
-          <span class="hero-title-line">One agent or an entire AI team.</span>{" "}
-          <span class="hero-title-line hero-title-turn">Your choice.</span>
+          <span class="hero-title-line">Your AI coding agents.</span>{" "}
+          <span class="hero-title-line hero-title-turn">One shared task board.</span>
         </h1>
         <p class="lede">
-          Run <strong>Claude Code</strong>, <strong>Codex</strong>, <strong>Pi</strong>, <strong>Devin</strong>,{" "}
-          <strong>Muse Code</strong>, and <strong>Antigravity</strong> (<code>agy</code>) in their real, unmodified
-          interactive CLI terminals: one agent, or a whole team around a shared task board. Your existing logins and
-          configured tools, MCP servers, plugins, and skills keep working, with zero writes to your harness config
-          folders.
+          Give your main agent, the Chief, a goal. It can work alone or delegate tasks to a team and review the results.
+          Each agent runs in its own unmodified terminal with your existing logins, tools and settings.
         </p>
 
-        {/* The lede names all six: the logo strip repeats them for the eye only. */}
-        <ul class="harness-strip" aria-hidden="true" data-md-skip>
+        <div class="hero-actions" data-md-skip>
+          <a class="btn btn-primary" href="#install">Get ConsensFlow</a>
+          <a class="btn btn-secondary" href="#how-it-works">See how it works</a>
+        </div>
+
+        <ul class="harness-strip" aria-label="Supported coding agents">
           <li class="harness-item">
             <img
               class="harness-icon"
@@ -113,10 +114,6 @@ const storeLive = storeRecord.status === "live";
         </ul>
       </div>
 
-      <div class="hero-install">
-        <InstallBlock release={release} storeLive={storeLive} storeUrl={storeRecord.url} />
-      </div>
-
       <div class="hero-screen">
         <Screen
           slot="hero-team"
@@ -126,6 +123,28 @@ const storeLive = storeRecord.status === "live";
           summary="Projects sidebar, three private Counsel panes, the Chief of Staff, and the six-column Board side by side."
         />
       </div>
+
+      <div class="hero-install" id="install">
+        <h2 class="section-title">Install ConsensFlow 4</h2>
+        <p class="install-context">
+          {release.channel === "alpha" && <strong>Alpha release.{" "}</strong>}
+          Free and open source. Team members run unattended with full permissions.{" "}
+          <a href="#before-you-start">Check requirements and safety</a>
+        </p>
+        <InstallBlock release={release} storeLive={storeLive} storeUrl={storeRecord.url} />
+      </div>
+    </div>
+  </section>
+
+  {/* Board-to-Terminal Relay */}
+  <section class="band band-ruled" id="how-it-works" aria-labelledby="relay-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="relay-heading">How a delegated task moves from prompt to finish</h2>
+      <p class="section-intro">
+        In this example, the Chief assigns a bug fix to a worker. The worker asks how to handle an empty key,
+        so the task passes through all six columns on the board, from <strong>Backlog</strong> to <strong>Finished</strong>.
+      </p>
+      <Relay />
     </div>
   </section>
 
@@ -384,19 +403,6 @@ const storeLive = storeRecord.status === "live";
         <h3 class="item-title">The Board at both sizes</h3>
         <BoardShowcase />
       </div>
-    </div>
-  </section>
-
-  {/* Band 8: Board-to-Terminal Relay */}
-  <section class="band band-ruled" id="how-it-works" aria-labelledby="relay-heading">
-    <div class="site-wrap">
-      <h2 class="section-title" id="relay-heading">How a delegated task moves from prompt to finish</h2>
-      <p class="section-intro">
-        Simple goals can stay directly with the Chief. In this example of a delegated task, a teammate asks a question
-        along the way, so the work visits all six board lanes: <strong>Backlog</strong>, <strong>Queued</strong>,{" "}
-        <strong>Working</strong>, <strong>Waiting</strong>, <strong>Done</strong>, and <strong>Finished</strong>.
-      </p>
-      <Relay />
     </div>
   </section>
 

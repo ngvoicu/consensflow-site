@@ -24,6 +24,24 @@ function inCss(pattern: RegExp): string[] {
   return [...new Set([...homeCss.matchAll(pattern)].map((match) => match[1] ?? ""))].sort();
 }
 
+describe("homepage discovery", () => {
+  it("links directly to installation and the task walkthrough before the team options", () => {
+    const hero = homePage.split('class="hero-screen"')[0]!;
+    for (const id of ["install", "how-it-works"]) {
+      expect(hero).toContain(`href="#${id}"`);
+      expect(homePage).toContain(`id="${id}"`);
+    }
+    expect(homePage).toMatch(/<Relay \/>[\s\S]*<WorkspaceToggle \/>/);
+  });
+
+  it("uses the release channel for the alpha notice and explains permissions before downloads", () => {
+    const intro = homePage.slice(homePage.indexOf('id="install"'), homePage.indexOf("<InstallBlock "));
+    expect(intro).toMatch(/release\.channel === "alpha" && <strong>Alpha release/);
+    expect(intro).toContain("full permissions");
+    expect(intro).toContain('href="#before-you-start"');
+  });
+});
+
 describe("team demo", () => {
   // The demo's own words. What its captures show (`setup.screen`) is apart: a capture is described pane by pane.
   const teamWords = [

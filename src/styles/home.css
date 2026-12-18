@@ -17,7 +17,7 @@
     gap: 1.25rem;
   }
 
-  /* The headline's two sentences each start a line; the second, the reader's part, takes the accent */
+  /* Keep the shared board on its own line. */
   .hero-header .hero-title {
     max-inline-size: none;
   }
@@ -32,6 +32,23 @@
 
   .hero-header .lede {
     max-inline-size: 70ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .hero-actions .btn {
+    min-block-size: 2.75rem;
+  }
+
+  @media (max-width: 24rem) {
+    .hero-actions .btn {
+      flex: 1 1 100%;
+    }
   }
 
   .harness-strip {
@@ -73,7 +90,34 @@
   }
 
   .hero-install {
-    margin-block-start: clamp(1.75rem, 3.5vw, 2.25rem);
+    margin-block-start: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .install-context {
+    margin-block: 0.75rem 1.5rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .install-context strong {
+    color: var(--text);
+  }
+
+  .install .cmd-block code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 32rem) {
+    .install .cmd-block {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .install .cmd-block code {
+      font-size: 0.8125rem;
+    }
   }
 
   .hero-screen {
@@ -314,7 +358,7 @@
     margin-block-start: 0.25rem;
   }
 
-  /* On a wide screen the downloads sit beside the command, not under it: the screenshot starts a row higher */
+  /* On a wide screen the downloads sit beside the command, not under it */
   @media (min-width: 70rem) {
     .install {
       max-inline-size: none;
