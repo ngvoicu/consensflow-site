@@ -1,0 +1,71 @@
+---
+import Guide from "../../layouts/Guide.astro";
+import { after, before, inputs } from "../../core/stock-example.ts";
+const sample = `const before = n => n || "unknown"
+const after  = n => n ?? "unknown"
+const cases = [
+  [7, 7],
+  [0, 0],
+  [null, "unknown"],
+  [undefined, "unknown"]
+]
+for (const [n, expected] of cases) {
+  const check = fn =>
+    fn(n) === expected ? "pass" : "FAIL"
+  console.log(n, check(before), check(after))
+}`;
+---
+<Guide path="/ai-code-review/" title="AI code review with a runnable example | ConsensFlow 4"
+  heading="Would you accept this fix?"
+  description="Run four checks on a stock display bug. See how a worker’s report, a private second opinion and the Chief’s acceptance fit together in ConsensFlow.">
+  <p>A store shows “unknown” for a sold-out item. A worker changes the code and reports that zero now displays correctly.
+    But what should the label say if the supplier sends a blank instead of a number?</p>
+  <h2 id="example">Check the stock display</h2>
+  <div class="stock-try" data-md-skip hidden>
+    <label for="stock-input">Try a supplier value</label>
+    <select id="stock-input">
+      {inputs.map((n) => (
+        <option selected={n === 0}>{n === "" ? "Empty string" : n === undefined ? "Missing (undefined)" : String(n)}</option>
+      ))}
+    </select>
+    <output id="stock-result" for="stock-input" aria-live="polite"></output>
+  </div>
+  <table>
+    <thead><tr><th scope="col">Count</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody>
+      {inputs.slice(0, 4).map(n => (
+        <tr><td>{String(n)}</td><td>{before(n)}</td><td>{after(n)}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <p>The original <code>||</code> treats zero as a reason to use the fallback. The replacement <code>??</code> uses the fallback
+    only for <code>null</code> and <code>undefined</code>. Three checks pass before the fix and all four pass after it.</p>
+  <details>
+    <summary>Show the four checks in JavaScript</summary>
+    <p>Run this with Node.js. The first column is the input. The next two show whether the original code and the fix produce the expected result.</p>
+    <pre><code>{sample}</code></pre>
+  </details>
+  <h2 id="second-opinion">Give Private Counsel a different question</h2>
+  <blockquote><p>Read the stock data contract. Can the supplier send an empty string? Find one input these checks miss and tell me whether it matters. Leave the files alone.</p></blockquote>
+  <p>Now try an empty string as the fifth input. The new implementation displays a blank where the original showed “unknown”.
+    If the supplier permits that input, return the task for another change. If the contract rules it out,
+    record that assumption and keep the smaller fix.</p>
+  <h2>Decide what counts as finished</h2>
+  <p>In the <a href="/#how-it-works">illustrated board walkthrough</a>, Done means the worker has reported back.
+    The Chief checks the evidence before accepting the task as Finished. A private advisor can read the code
+    and board independently. You choose whether to share its draft with the Chief.</p>
+  <p>The numbers above come from the JavaScript example. The conversation illustrates how to review it in ConsensFlow.
+    To test whether delegation improves your own results, <a href="/benchmarks/">compare a solo run with a team run</a>.</p>
+</Guide>
+<script src="../../scripts/stock-review.ts"></script>
+<style>
+  .stock-try:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-block: 1.5rem; }
+  select { padding: 0.45rem 0.6rem; color: var(--text); background: var(--violet-surface); border: 1px solid var(--violet-line); border-radius: 0.4rem; }
+  output { display: block; flex-basis: 100%; background: var(--violet-soft); padding: 1rem; border-inline-start: 3px solid var(--violet-line); font-weight: 580; }
+  summary { color: var(--accent); cursor: pointer; }
+  details[open] summary { margin-block-end: 1rem; }
+  table { display: table; }
+  @media (max-width: 28rem) {
+    table td, table th { padding-inline: 0.25rem; }
+  }
+</style>

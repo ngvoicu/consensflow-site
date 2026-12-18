@@ -32,6 +32,36 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
   Link: <https://consensflow.ngvoicu.dev/compare/>; rel="canonical"
 
+/ai-coding-agents/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/ai-coding-agents/>; rel="canonical"
+
+/claude-code-codex/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/claude-code-codex/>; rel="canonical"
+
+/ai-code-review/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/ai-code-review/>; rel="canonical"
+
+/benchmarks/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/benchmarks/>; rel="canonical"
+
+/compare/orca/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/compare/orca/>; rel="canonical"
+
+/compare/t3-code/index.html.md
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+  Link: <https://consensflow.ngvoicu.dev/compare/t3-code/>; rel="canonical"
+
 /privacy/index.html.md
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=300, stale-while-revalidate=3600

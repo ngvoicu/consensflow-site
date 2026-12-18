@@ -66,7 +66,7 @@ describe("compare.json", () => {
     );
     expect(taskBoard.checked).toBe("2026-12-17");
     expect(comparePage).toContain("up to 3 optional private Counsels and 7 task roles (Lead, five tiered roles, and Image Designer)");
-    expect(lastChecked(compare)).toBe("2026-12-17");
+    expect(lastChecked(compare)).toBe("2026-12-18");
   });
 
   it("gives every cell a non-empty value, an https:// source and a YYYY-MM-DD checked date", () => {

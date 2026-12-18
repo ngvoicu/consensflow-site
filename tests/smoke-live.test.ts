@@ -87,7 +87,7 @@ function buildMockFetch(config: MockConfig): { fetchImpl: FetchLike; seenInits: 
       const h = baseHeaders();
       h.set("Location", new URL(target, config.origin).toString());
       response = new Response(null, { status: 301, headers: h });
-    } else if (path === "/index.md" || /^\/(?:privacy|code-signing|compare)(?:\/index)?\.md$/.test(path)) {
+    } else if (PAGE_PATHS.some((p) => path === `${p}index.md` || (p !== "/" && path === `${p.slice(0, -1)}.md`))) {
       const slug = path === "/index.md" ? "/" : `/${path.slice(1).replace(/(?:\/index)?\.md$/, "")}/`;
       const h = baseHeaders();
       h.set("Location", new URL(twinPath(slug as (typeof PAGE_PATHS)[number]), SITE_ORIGIN).toString());
@@ -582,8 +582,8 @@ describe("#3 PII_DENY_PATTERNS: one shared parser, nothing private printed", () 
       () => runSmoke({ origin: PROD, fetchImpl: buildMockFetch({ origin: PROD }).fetchImpl, piiDenyPatterns: "evergreen" }),
       /PII_DENY_PATTERNS rule #1/,
     );
-    // 4 negotiated twins + 4 direct twins ("Evergreen docs.") and /llms.txt ("Evergreen site.").
-    expect(err.failures.filter((failure) => failure.includes("PII_DENY_PATTERNS rule #1"))).toHaveLength(9);
+    // Negotiated twins + direct twins ("Evergreen docs.") and /llms.txt ("Evergreen site.").
+    expect(err.failures.filter((failure) => failure.includes("PII_DENY_PATTERNS rule #1"))).toHaveLength(2 * PAGE_PATHS.length + 1);
   });
 });
 

@@ -1,0 +1,50 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { GUIDE_DATES, type GuidePath } from "../core/product-agents.ts";
+interface Props {
+  path: GuidePath;
+  title: string;
+  description: string;
+  heading: string;
+}
+const { path, title, description, heading } = Astro.props;
+const links: Record<GuidePath, string> = {
+  "/ai-coding-agents/": "Choosing your team",
+  "/claude-code-codex/": "Claude Code and Codex",
+  "/ai-code-review/": "Review a fix",
+  "/benchmarks/": "Test solo vs team",
+  "/compare/orca/": "Compare Orca",
+  "/compare/t3-code/": "Compare T3 Code",
+};
+---
+<BaseLayout path={path} title={title} description={description}>
+  <div class="site-wrap band-tight guide-wrap">
+    <article class="prose">
+      <h1>{heading}</h1>
+      <slot />
+      <p class="meta">Updated <time datetime={GUIDE_DATES[path]}>{GUIDE_DATES[path]}</time></p>
+    </article>
+    <aside aria-label="More on ConsensFlow" class="guide-links" data-md-skip>
+      <nav aria-label="Engineering guides" class="stack">
+        {Object.entries(links).map(([href, label]) => (
+          <a href={href} aria-current={path === href ? "page" : undefined}>{label}</a>
+        ))}
+        <a class="btn btn-primary" href="/#install">Get ConsensFlow</a>
+      </nav>
+    </aside>
+  </div>
+</BaseLayout>
+<style>
+  .guide-wrap { display: grid; gap: 2rem; }
+  .guide-links { border-block-start: 1px solid var(--line); padding-block-start: 1.25rem; }
+  .guide-links nav { align-items: flex-start; font-size: 0.9375rem; }
+  .guide-links [aria-current] { color: var(--text); font-weight: 620; text-decoration: none; }
+  .guide-links .btn { margin-block-start: 0.5rem; }
+  .guide-wrap article { min-width: 0; overflow-wrap: anywhere; }
+  .guide-wrap :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (min-width: 58rem) {
+    .guide-wrap { grid-template-columns: minmax(0, 1fr) 14rem; gap: 4rem; }
+    .guide-links { border: 0; padding: 0; }
+    .guide-links nav { position: sticky; top: var(--header-offset); }
+  }
+</style>

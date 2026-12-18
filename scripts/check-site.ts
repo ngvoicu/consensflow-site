@@ -6,14 +6,14 @@
 // the page, the data or the copy. Every failure prints its rule, its file and an excerpt.
 //
 // Rules (SPEC §2, §3, §5.3, §6.1 and WEB-10; T-232 Part E):
-//   artifacts     4 pages + 4 twins + 404 + llms.txt + sitemap.xml (exactly the 4 canonical URLs) + robots.txt +
+//   artifacts     pages + twins + 404 + llms.txt + sitemap.xml (exactly the canonical URLs) + robots.txt +
 //                 release.json + og/{default,compare}.png (1200×630) + install.{sh,ps1} byte-equal to public/
 //   html          per HTML page: one <h1>, a <title> of 1–60 characters, a description of 70–160, no <style>, no
 //                 style="", no inline <script> but JSON-LD, no data: URI in an attribute (nor in _astro/*.css)
 //   json-ld       #website, #app (SoftwareApplication, no softwareVersion), #source, author = ngvoicu.dev/#person,
 //                 no forbidden key (src/core/structured-data.ts); 404 is noindex
 //   js-budget     every _astro/*.js, gzip -9, < 3,072 B in all
-//   altitude      the §2 denylist on the authored pages (/, /compare/, 404), their twins and llms.txt
+//   altitude      the §2 denylist on the authored pages (all except the pinned policies), their twins and llms.txt
 //   versions      no 4.x.y / v4.x.y / v4.x.y-alpha.n there either (download URLs and release.json carry versions: D-11)
 //   install-copy  no Ed25519 / Authenticode in /'s hero and #install section (D-11)
 //   unshipped     no claim of what ConsensFlow 4 does not ship; /compare/ shows "No" where it must
@@ -521,7 +521,7 @@ export function checkSite(dist: string, options: CheckOptions = {}): CheckResult
   const pages: Page[] = [];
   for (const path of PAGE_PATHS) {
     const html = read(`${path}index.html`);
-    if (html !== null) pages.push({ name: path, path, rel: `${path.slice(1)}index.html`, html, tree: parseHtml(html), authored: path === "/" || path === "/compare/" });
+    if (html !== null) pages.push({ name: path, path, rel: `${path.slice(1)}index.html`, html, tree: parseHtml(html), authored: path !== "/privacy/" && path !== "/code-signing/" });
   }
   const notFound = read("/404.html");
   if (notFound !== null) pages.push({ name: "404", path: null, rel: "404.html", html: notFound, tree: parseHtml(notFound), authored: true });
@@ -598,7 +598,7 @@ export function checkSite(dist: string, options: CheckOptions = {}): CheckResult
   // altitude, versions: the authored pages, their twins, llms.txt ---------------------------------------------------
   const twins = PAGE_PATHS.flatMap((path) => {
     const text = read(twinPath(path));
-    return text === null ? [] : [{ path, rel: twinPath(path).slice(1), text, authored: path === "/" || path === "/compare/" }];
+    return text === null ? [] : [{ path, rel: twinPath(path).slice(1), text, authored: path !== "/privacy/" && path !== "/code-signing/" }];
   });
   const authoredTexts = [
     ...pages.filter((page) => page.authored).map((page) => ({ rel: page.rel, text: readableHtml(page.tree) })),

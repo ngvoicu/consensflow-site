@@ -25,11 +25,15 @@ npm run check      # lint + typecheck + tests
 
 Node 24 or later is required.
 
+For local verification of canonical headers and redirects, run `npm run preview -- --infer-origin-from-routes=false`
+after building, then `node scripts/smoke-live.ts http://127.0.0.1:8791` from another terminal.
+The flag keeps Wrangler’s local proxy from rewriting production links to the preview address.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `src/pages/` | The pages (`/`, `/privacy/`, `/code-signing/`, `/compare/`, `404`) |
+| `src/pages/` | Home, product guides, comparisons, policy pages and 404 |
 | `src/core/` | Pure shared modules: content negotiation, markdown twins, JSON-LD, cache lifetimes |
 | `src/data/` | Generated release data and the site's own data files |
 | `public/` | Static files: icons, harness icons, install scripts |

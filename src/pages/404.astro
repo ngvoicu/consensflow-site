@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 const pages: readonly { label: string; href: string }[] = [
   { label: "Home", href: "/" },
+  { label: "Guides", href: "/ai-coding-agents/" },
   { label: "Compare", href: "/compare/" },
   { label: "Code signing", href: "/code-signing/" },
   { label: "Privacy", href: "/privacy/" },
@@ -12,7 +13,7 @@ const pages: readonly { label: string; href: string }[] = [
 <BaseLayout
   path="/404.html"
   title="Page not found — ConsensFlow 4"
-  description="The page you asked for is not on consensflow.ngvoicu.dev. Choose one of the four pages below."
+  description="The page you asked for is not on consensflow.ngvoicu.dev. Find guides, comparisons and downloads below."
   noindex
   includeGraph={false}
 >
@@ -20,8 +21,7 @@ const pages: readonly { label: string; href: string }[] = [
     <div class="stack">
       <h1 class="page-title" id="not-found-heading">Page not found</h1>
       <p class="lede">
-        There is nothing at this address. Older pages of this site have been retired, and everything about
-        ConsensFlow 4 now lives on these four pages.
+        This address is missing or has moved. Start with the homepage or choose a section below.
       </p>
       <nav aria-label="Site pages">
         <ul class="cluster">

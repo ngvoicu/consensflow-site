@@ -2,7 +2,7 @@
 //
 //   node scripts/smoke-live.ts <origin> [--allow-http] [--public-dir <dir>] [--release-file <file>] [--retries <n>]
 //
-// Checks all 4 canonical pages (HTML + Accept: text/markdown twins, with their exact Link targets), redirects, 405
+// Checks all canonical pages (HTML + Accept: text/markdown twins, with their exact Link targets), redirects, 405
 // method guard, 404, retired 410 paths, byte-exact /install.sh and /install.ps1, /llms.txt, /release.json (a valid
 // release, the one pinned in src/data/release.json), /robots.txt, zero .msix leaks, §5.3 security headers, HSTS
 // without includeSubDomains on HTTPS (absent on HTTP), and no noindex on the pages, twins and served files. Every body

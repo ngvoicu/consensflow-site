@@ -4,10 +4,10 @@
 //
 // Written into the build (Astro has already copied public/ there), every time, from the pages as built, so nothing
 // here can fall out of step with them:
-//   - `<page>index.html.md` for each of the 4 pages (src/core/product-agents.ts `pageMarkdown`: front matter, the
+//   - `<page>index.html.md` for each canonical page (src/core/product-agents.ts `pageMarkdown`: front matter, the
 //     page's <main> and footer, `data-md-skip` left out, drawings as their `data-md-ascii` mirrors, absolute links);
 //   - `llms.txt` (`llmsTxt`: the pages' own titles and descriptions) plus the two install scripts;
-//   - `sitemap.xml` (the 4 canonical URLs, `<lastmod>` = the pinned release's date, so a rebuild is byte-identical);
+//   - `sitemap.xml` (the canonical URLs, stable per-page dates, so a rebuild is byte-identical);
 //   - `robots.txt` (everything allowed, the owner's content signals, the sitemap);
 //   - `release.json` (src/data/release.json, validated by `parseRelease`: never an `.msix`).
 // Any page without <main>, an empty twin, a relative link left in a twin, or an invalid release fails the build.
@@ -19,6 +19,7 @@ import {
   canonicalUrl,
   CONTENT_SIGNAL,
   llmsTxt,
+  GUIDE_DATES,
   PAGE_PATHS,
   pageHead,
   pageMarkdown,
@@ -108,7 +109,7 @@ export function twinOf(path: PagePath, html: string): string {
   return markdown;
 }
 
-/** llms.txt: primary pages (`Home`, `Compare`), `## Install` (scripts + release.json), source, and `## Optional`. */
+/** llms.txt: primary pages (home, comparison and guides), `## Install` (scripts + release.json), source, and `## Optional`. */
 export function siteLlmsTxt(pages: readonly { path: PagePath; html: string }[]): string {
   return llmsTxt(pages, {
     sections: [{ title: "Install", links: INSTALL_LINKS }],
@@ -116,7 +117,7 @@ export function siteLlmsTxt(pages: readonly { path: PagePath; html: string }[]):
   });
 }
 
-/** Per-page `<lastmod>` dates (`YYYY-MM-DD`): `/compare/` from compare.json, policies from release.json, `/` max of both. */
+/** Per-page `<lastmod>` dates (`YYYY-MM-DD`): `/compare/` from compare.json, policies from release.json, `/` max of both, guides from GUIDE_DATES. */
 export function sitemapDates(release: Release, compare: Compare): Record<PagePath, string> {
   const releaseDate = release.pubDate.slice(0, 10);
   const compareDate = lastChecked(compare);
@@ -124,12 +125,13 @@ export function sitemapDates(release: Release, compare: Compare): Record<PagePat
   return {
     "/": homeDate,
     "/compare/": compareDate,
+    ...GUIDE_DATES,
     "/privacy/": releaseDate,
     "/code-signing/": releaseDate,
   };
 }
 
-/** sitemap.xml: the 4 canonical URLs, each with its `<lastmod>` date (`YYYY-MM-DD`). */
+/** sitemap.xml: the canonical URLs, each with its `<lastmod>` date (`YYYY-MM-DD`). */
 export function sitemapXml(lastmod: string | Readonly<Record<PagePath, string>>): string {
   const dateFor = (path: PagePath): string => {
     const date = typeof lastmod === "string" ? lastmod : lastmod[path];

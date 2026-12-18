@@ -301,7 +301,7 @@ describe("home page", () => {
     const imported = Object.keys(screensJson.screens).sort();
     expect(imported).toHaveLength(15);
     expect([...new Set(wired)].sort()).toEqual(imported);
-    expect(slotsIn(homePage)).toEqual(["hero-team", "remote-machines", "counsel-workspace", "switch-harness", "team-setup"]);
+    expect(slotsIn(homePage)).toEqual(["hero-team", "counsel-workspace", "remote-machines", "switch-harness", "team-setup"]);
     expect(homePage).toMatch(/slot="hero-team"\s+ratio="9\/5"\s+priority=\{true\}/);
   });
 
@@ -360,5 +360,12 @@ describe("home page", () => {
     for (const source of [homePage, teamDemo, layoutDemo, boardDemo, remoteDiagram, teamDiagram, readText("src/core/workspace-demos.ts"), readText("src/components/Relay.astro")]) {
       expect(source).not.toMatch(retired);
     }
+  });
+});
+
+describe("delegated stock review", () => {
+  it("takes the reader from the task to private review before team sizing", () => {
+    expect(homePage).toMatch(/<Relay \/>[\s\S]*href="\/ai-code-review\/#example"[\s\S]*id="counsel"[\s\S]*<WorkspaceToggle \/>/);
+    expect(readText("src/pages/ai-code-review/index.astro")).toContain('id="example"');
   });
 });

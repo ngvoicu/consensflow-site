@@ -1,0 +1,29 @@
+---
+import Guide from "../../../layouts/Guide.astro";
+---
+<Guide path="/compare/orca/" title="ConsensFlow 4 vs Orca for coding teams"
+  heading="ConsensFlow vs Orca"
+  description="Compare Orca and ConsensFlow on a stock display bug. See how each coordinates workers, separates edits and handles a decision during review.">
+  <p>Both tools can coordinate workers and handle questions that block a task. The choice comes down to how you want
+    to separate edits and where you want to review the result.</p>
+  <h2>One task, two ways to handle it</h2>
+  <p>Imagine a worker fixes a stock label that displays “unknown” for zero. Another worker is already changing checkout.
+    Can they work independently, and who decides what a missing count means?</p>
+  <h2>With Orca</h2>
+  <p>An Orca coordinator can give a worker the current Git working copy or create a separate one for the task.
+    Work can depend on earlier tasks. A worker can stop for a decision, such as whether a missing count should disable checkout,
+    and the coordinator resolves it.</p>
+  <p>Choose Orca if you want to keep parallel changes in separate working copies and put review comments directly on changed lines.
+    That is handy when the two patches touch the same component.</p>
+  <h2>With ConsensFlow</h2>
+  <p>The Chief can sequence the tasks on a shared board. Agents normally work in the same project folder,
+    even without Git. If they need separate working copies, ask the agents to create them.</p>
+  <p>When the worker reports success, you can privately ask a read-only Counsel to check the supplier’s data contract.
+    You decide which concerns to pass to the Chief before it accepts the task. Review the changed lines in your usual editor.</p>
+  <p>Choose ConsensFlow if you want a shared project folder, the original coding terminals and a private second opinion
+    alongside the task history.</p>
+  <h2>Check the details</h2>
+  <p>Read <a href="https://orca.dev/docs/cli/orchestration">Orca’s orchestration guide</a>,
+    the <a href="https://github.com/stablyai/orca">Orca overview</a> and the <a href="https://github.com/ngvoicu/consensflow-4#workspace--team-model">ConsensFlow team model</a>.</p>
+  <p><a href="/ai-code-review/">Try the stock review</a> or <a href="/compare/">see the full comparison with sources</a>.</p>
+</Guide>

@@ -1,0 +1,24 @@
+---
+import Guide from "../../layouts/Guide.astro";
+---
+<Guide path="/claude-code-codex/" title="Use Claude Code and Codex together | ConsensFlow 4"
+  heading="Pair Claude Code with Codex"
+  description="Give Claude Code and Codex distinct roles in one project. Try a short task brief, check the worker’s report and decide who should edit files.">
+  <p>Use Claude Code to coordinate a change and Codex to implement it, or swap the roles.
+    In ConsensFlow each runs in its own terminal. The board keeps the task, questions and decision together.</p>
+  <h2>Check each login first</h2>
+  <p>Install both command-line tools and confirm you can start each in a terminal.
+    Follow the <a href="https://code.claude.com/docs/en/setup">Claude Code setup guide</a> and the <a href="https://developers.openai.com/codex/cli/">Codex CLI guide</a>.
+    Each tool uses its own account and permissions. Signing in to one does not give you access to the other.</p>
+  <h2>Choose who writes the change</h2>
+  <p>Open a small test project in <a href="/#install">ConsensFlow</a>. Choose Claude Code as Chief and add one Codex worker.
+    Give the Chief a goal with a testable boundary. For example, try this on a store project.</p>
+  <blockquote><p>Delegate the stock label fix to Codex. Ask it to show the failure first, then change only the display logic
+    and its tests. Zero should display as 0. Missing counts should display as “unknown”. Check both cases before accepting.</p></blockquote>
+  <h2>Read the handoff</h2>
+  <p>Look for the original failure, changed files and exact test output in the report. Have the Chief check a case
+    the worker may have missed, such as a null count. If the report only says “tests passed”, ask which cases ran.</p>
+  <p>Both agents can see the same project files. Give only one the editing task. If you want Codex to critique an existing patch
+    privately instead, use a read-only Counsel and decide which comments to forward.</p>
+  <p><a href="/ai-code-review/">Run the four stock checks yourself</a> or <a href="/#workspace">see how a team fits in the workspace</a>.</p>
+</Guide>

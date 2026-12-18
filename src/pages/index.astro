@@ -39,8 +39,9 @@ const storeLive = storeRecord.status === "live";
           <span class="hero-title-line hero-title-turn">One shared task board.</span>
         </h1>
         <p class="lede">
-          Give your main agent, the Chief, a goal. It can work alone or delegate tasks to a team and review the results.
-          Each agent runs in its own unmodified terminal with your existing logins, tools and settings.
+          Give your main agent, the Chief, a goal. It can work alone or delegate to a team.
+          Follow the changes, see what the team tested and ask for another review.
+          Each agent keeps its own terminal, tools and logins.
         </p>
 
         <div class="hero-actions" data-md-skip>
@@ -139,12 +140,46 @@ const storeLive = storeRecord.status === "live";
   {/* Board-to-Terminal Relay */}
   <section class="band band-ruled" id="how-it-works" aria-labelledby="relay-heading">
     <div class="site-wrap">
-      <h2 class="section-title" id="relay-heading">How a delegated task moves from prompt to finish</h2>
+      <h2 class="section-title" id="relay-heading">When “done” still needs a review</h2>
       <p class="section-intro">
-        In this example, the Chief assigns a bug fix to a worker. The worker asks how to handle an empty key,
-        so the task passes through all six columns on the board, from <strong>Backlog</strong> to <strong>Finished</strong>.
+        In this example, a store shows “unknown” when an item sells out. Follow the task from the first report
+        to the Chief’s decision, then test the fix yourself.
       </p>
       <Relay />
+      <p class="contrast-more">
+        <a href="/ai-code-review/#example">Test the fix with five stock values</a>
+      </p>
+    </div>
+  </section>
+
+  {/* Private Counsel */}
+  <section class="band band-ruled" id="counsel" aria-labelledby="counsel-heading">
+    <div class="site-wrap">
+      <div class="capability-row">
+        <div class="feature-copy">
+          <h2 class="section-title" id="counsel-heading">
+            Who checks the Chief’s work?
+          </h2>
+          <p class="feature-intro">
+            Ask a private Counsel for a second opinion before you accept a change. Try asking
+            “Which case would break this fix even if all the tests pass?”
+          </p>
+          <ul class="fact-list">
+            <li>Add up to three independent, read-only advisors. Each has a separate terminal.</li>
+            <li>Each can inspect the code, specs, board and team conversations. They can’t see each other’s advice.</li>
+            <li>You decide which drafts reach the Chief. Counsel can’t edit files or take tasks.</li>
+          </ul>
+          <p class="contrast-more"><a href="/ai-code-review/#second-opinion">See what the four checks missed</a></p>
+        </div>
+        <div class="capability-media">
+          <Screen
+            slot="counsel-workspace"
+            ratio="16/10"
+            alt="ConsensFlow 4 workspace with two private Counsel panes, @counsel on Codex and @counsel2 on Claude Code, each giving a read-only second opinion beside the Chief of Staff and a compact Board that lists Leads and Workers with their backups."
+            summary="Two private Counsel panes, the Chief of Staff, and the compact Board side by side: read-only second opinions on the work in progress."
+          />
+        </div>
+      </div>
     </div>
   </section>
 
@@ -157,6 +192,9 @@ const storeLive = storeRecord.status === "live";
         to run it.
       </p>
       <WorkspaceToggle />
+      <p class="contrast-more">
+        <a href="/ai-coding-agents/">Choose a team for your task</a> or <a href="/claude-code-codex/">pair Claude Code with Codex</a>.
+      </p>
     </div>
   </section>
 
@@ -259,41 +297,8 @@ const storeLive = storeRecord.status === "live";
 
       <p class="contrast-more">
         <a href="/compare/">See how {PRODUCT_NAME} compares</a> with other open-source tools for multi-agent coding:
-        Orca, T3 Code, bb, and cmux.
+        Orca, T3 Code, bb, and cmux. <a href="/benchmarks/">Measure when a team is worth the extra work</a>.
       </p>
-    </div>
-  </section>
-
-  {/* Band 4: Private Counsel */}
-  <section class="band band-ruled" id="counsel" aria-labelledby="counsel-heading">
-    <div class="site-wrap">
-      <div class="capability-row">
-        <div class="feature-copy">
-          <h2 class="section-title" id="counsel-heading">
-            Put up to 3 private, read-only Counsels beside your Chief
-          </h2>
-          <p class="feature-intro">
-            Counsel is optional: add 1–3 independent advisors, each in its own terminal. Ask one about a plan, a
-            diff, or a teammate&rsquo;s result, and get a second opinion from an agent that isn&rsquo;t doing the work.
-          </p>
-          <ul class="fact-list">
-            <li>
-              <strong>Reads</strong> the board, your code and specs, and teammates&rsquo; conversations and history.
-            </li>
-            <li><strong>Never</strong> edits files, runs tasks, or changes the team.</li>
-            <li><strong>Drafts</strong> its own notes for the Chief, each waiting for your approval.</li>
-            <li><strong>Stays private</strong>: Counsels are isolated from each other.</li>
-          </ul>
-        </div>
-        <div class="capability-media">
-          <Screen
-            slot="counsel-workspace"
-            ratio="16/10"
-            alt="ConsensFlow 4 workspace with two private Counsel panes, @counsel on Codex and @counsel2 on Claude Code, each giving a read-only second opinion beside the Chief of Staff and a compact Board that lists Leads and Workers with their backups."
-            summary="Two private Counsel panes, the Chief of Staff, and the compact Board side by side: read-only second opinions on the work in progress."
-          />
-        </div>
-      </div>
     </div>
   </section>
 

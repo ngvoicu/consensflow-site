@@ -1,0 +1,26 @@
+---
+import Guide from "../../layouts/Guide.astro";
+---
+<Guide path="/ai-coding-agents/" title="How to work with AI coding agents | ConsensFlow 4"
+  heading="How many AI coding agents do you need?"
+  description="Start with a single coding agent, then decide when to delegate implementation, ask for a private review or split work across a shared task board.">
+  <p>Start with one Chief. Add a worker when you can name a separate piece of work and say how you will know it is finished.
+    If you just need someone to challenge the plan, ask for a private review.</p>
+  <h2>One small change</h2>
+  <p>A label is wrong in the checkout. Ask the Chief to correct it, show where the text appears and run the relevant checks.
+    You can review that change in one terminal without opening a task for another agent.</p>
+  <h2>Two pieces of work</h2>
+  <p>Now imagine checkout lets a customer buy the last item twice. Someone needs to reproduce two simultaneous orders.
+    Someone else needs to change how the store reserves stock. A useful brief gives each agent a clear boundary.</p>
+  <ol>
+    <li><strong>Worker one</strong> writes a failing test in the checkout test folder and reports how to reproduce it.</li>
+    <li><strong>Worker two</strong> waits for that test, then changes the reservation logic and shows the result.</li>
+    <li><strong>The Chief</strong> reviews both changes together and checks that a failed payment releases the reservation.</li>
+  </ol>
+  <p>The team normally shares a folder. If two workers need to edit the same file, queue one behind the other or ask
+    the agents to use separate Git worktrees, which give each change its own working copy.</p>
+  <h2>A second opinion without a second editor</h2>
+  <p>Ask a private Counsel what happens if payment succeeds but the connection drops. It can inspect the code,
+    project board and discussions without changing files. You can send its draft to the Chief if the concern is worth pursuing.</p>
+  <p>Try <a href="/claude-code-codex/">pairing Claude Code with Codex</a> or <a href="/benchmarks/">measure whether another agent helps</a> before adding more workers.</p>
+</Guide>

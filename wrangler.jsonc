@@ -24,6 +24,12 @@
       "/privacy", "/privacy/", "/privacy/index.html", "/privacy.md", "/privacy/index.md",
       "/code-signing", "/code-signing/", "/code-signing/index.html", "/code-signing.md", "/code-signing/index.md",
       "/compare", "/compare/", "/compare/index.html", "/compare.md", "/compare/index.md",
+      "/ai-coding-agents", "/ai-coding-agents/", "/ai-coding-agents/index.html", "/ai-coding-agents.md", "/ai-coding-agents/index.md",
+      "/claude-code-codex", "/claude-code-codex/", "/claude-code-codex/index.html", "/claude-code-codex.md", "/claude-code-codex/index.md",
+      "/ai-code-review", "/ai-code-review/", "/ai-code-review/index.html", "/ai-code-review.md", "/ai-code-review/index.md",
+      "/benchmarks", "/benchmarks/", "/benchmarks/index.html", "/benchmarks.md", "/benchmarks/index.md",
+      "/compare/orca", "/compare/orca/", "/compare/orca/index.html", "/compare/orca.md", "/compare/orca/index.md",
+      "/compare/t3-code", "/compare/t3-code/", "/compare/t3-code/index.html", "/compare/t3-code.md", "/compare/t3-code/index.md",
       "/status", "/status/*", "/tools/*", "/models/*"
     ]
   }

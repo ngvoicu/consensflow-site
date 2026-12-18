@@ -17,12 +17,24 @@ export const RELEASES_URL = `${REPOSITORY_URL}/releases`;
 /** The file that describes the site for agents. */
 export const LLMS_PATH = "/llms.txt";
 
+/** Long-form pages. Keep the date of the last substantive edit, independent of installer updates. */
+export const GUIDE_DATES = {
+  "/ai-coding-agents/": "2026-12-18",
+  "/claude-code-codex/": "2026-12-18",
+  "/ai-code-review/": "2026-12-18",
+  "/benchmarks/": "2026-12-18",
+  "/compare/orca/": "2026-12-18",
+  "/compare/t3-code/": "2026-12-18",
+} as const;
+export type GuidePath = keyof typeof GUIDE_DATES;
+export const GUIDE_PATHS = Object.keys(GUIDE_DATES) as GuidePath[];
+
 /** The site's indexable pages, in the order the sitemap lists them. Every path ends in `/`. */
-export const PAGE_PATHS = ["/", "/compare/", "/privacy/", "/code-signing/"] as const;
+export const PAGE_PATHS = ["/", "/compare/", ...GUIDE_PATHS, "/privacy/", "/code-signing/"] as const;
 export type PagePath = (typeof PAGE_PATHS)[number];
 
 /** Primary pages listed under `## Pages` in /llms.txt; policy pages move under `## Optional`. */
-export const PRIMARY_PAGE_PATHS: readonly PagePath[] = ["/", "/compare/"];
+export const PRIMARY_PAGE_PATHS: readonly PagePath[] = ["/", "/compare/", ...GUIDE_PATHS];
 export const OPTIONAL_PAGE_PATHS: readonly PagePath[] = ["/privacy/", "/code-signing/"];
 
 /** Crisp 1-line product definition used as the /llms.txt blockquote. */

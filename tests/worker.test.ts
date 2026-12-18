@@ -5,7 +5,7 @@ import type { Fetcher } from "@cloudflare/workers-types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTENT_SIGNAL, MARKDOWN_TYPE } from "../src/core/agents.ts";
 import { IMMUTABLE_CACHE, INSTALL_SCRIPT_CACHE, PAGE_CACHE, RETIRED_CACHE, TWIN_CACHE } from "../src/core/cache-control.ts";
-import { isRetiredPath, PAGE_PATHS, SITE_ORIGIN } from "../src/core/product-agents.ts";
+import { GUIDE_PATHS, isRetiredPath, PAGE_PATHS, SITE_ORIGIN } from "../src/core/product-agents.ts";
 import * as workerModule from "../worker/index.ts";
 import worker, { handleRequest, type Env } from "../worker/index.ts";
 
@@ -30,6 +30,7 @@ const twin = (name: string): FakeFile => ({ body: `---\ntitle: ${name}\n---\n\n#
 
 /** The built site as the file layer sees it, by the path env.ASSETS is asked for. */
 const SITE: Record<string, FakeFile> = {
+  ...Object.fromEntries(GUIDE_PATHS.flatMap((path) => [[path, page(path)], [`${path}index.html.md`, twin(path)]])),
   "/": page("home"),
   "/privacy/": page("privacy"),
   "/code-signing/": page("code-signing"),
@@ -567,6 +568,7 @@ describe("wrangler.jsonc", () => {
       "/privacy", "/privacy/", "/privacy/index.html", "/privacy.md", "/privacy/index.md",
       "/code-signing", "/code-signing/", "/code-signing/index.html", "/code-signing.md", "/code-signing/index.md",
       "/compare", "/compare/", "/compare/index.html", "/compare.md", "/compare/index.md",
+      ...GUIDE_PATHS.flatMap((p) => [p.slice(0, -1), p, `${p}index.html`, `${p.slice(0, -1)}.md`, `${p}index.md`]),
       "/status", "/status/*", "/tools/*", "/models/*",
     ]);
     for (const path of [
@@ -628,6 +630,7 @@ describe("public/_headers", () => {
       "/install.ps1": text,
       "/release.json": { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": INSTALL_SCRIPT_CACHE },
       "/llms.txt": text,
+      ...Object.fromEntries(GUIDE_PATHS.map((path) => [`${path}index.html.md`, twinHeaders(path)])),
       "/index.html.md": twinHeaders("/"),
       "/compare/index.html.md": twinHeaders("/compare/"),
       "/privacy/index.html.md": twinHeaders("/privacy/"),

@@ -26,7 +26,7 @@ const checkedLabel = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZ
 const alternatives: readonly { key: Exclude<CompareToolKey, "cf4">; text: string }[] = [
   {
     key: "orca",
-    text: "Choose Orca if you want every agent isolated in its own git worktree, diff review with notes on changed lines, a built-in browser, bots you can ask from Slack, Linear, or GitHub, and desktop builds for Linux as well as macOS and Windows.",
+    text: "Choose Orca if you want a choice of shared or separate Git worktrees for workers, diff review with notes on changed lines, a built-in browser, bots you can ask from Slack, Linear, or GitHub, and desktop builds for Linux as well as macOS and Windows.",
   },
   {
     key: "t3code",
@@ -61,6 +61,7 @@ const cf4Class = (key: CompareToolKey): string | undefined => (key === "cf4" ? "
           own real terminal, around a shared task board. Here is how it compares with four other open-source
           coding-agent orchestrators and terminal workspaces, including where they go further.
         </p>
+        <p>For a closer look, compare ConsensFlow with <a href="/compare/orca/">Orca</a> or <a href="/compare/t3-code/">T3 Code</a> on the same engineering task.</p>
       </header>
 
       <div class="table-wrap" role="region" aria-labelledby="compare-caption" tabindex="0">

@@ -83,7 +83,7 @@ export interface PageInfo {
   ogImage?: string;
 }
 
-const PAGE_OG_IMAGE: Readonly<Record<PagePath, string>> = {
+const PAGE_OG_IMAGE: Readonly<Partial<Record<PagePath, string>>> = {
   "/": "/og/default.png",
   "/compare/": "/og/compare.png",
   "/privacy/": "/og/default.png",
@@ -113,7 +113,7 @@ export function breadcrumbNode(page: PageInfo): JsonLd | null {
 /** A page of the site: part of the website, about the application. */
 export function webPageNode(page: PageInfo): JsonLd {
   const url = canonicalUrl(page.path);
-  const ogUrl = new URL(page.ogImage ?? PAGE_OG_IMAGE[page.path], SITE_ORIGIN).toString();
+  const ogUrl = new URL(page.ogImage ?? PAGE_OG_IMAGE[page.path] ?? "/og/default.png", SITE_ORIGIN).toString();
   return {
     "@type": "WebPage",
     "@id": url,

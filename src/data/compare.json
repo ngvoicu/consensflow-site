@@ -193,14 +193,14 @@
           "checked": "2026-12-17"
         },
         "orca": {
-          "value": "A coordinator agent splits work across worker agents; GitHub and Linear task views",
-          "source": "https://github.com/stablyai/orca/blob/main/README.md",
-          "checked": "2026-12-10"
+          "value": "Coordinators assign tasks with dependencies, supervise workers and resolve blocking questions through decision gates",
+          "source": "https://orca.dev/docs/cli/orchestration",
+          "checked": "2026-12-18"
         },
         "t3code": {
-          "value": "Threads delegate tasks to child agent threads",
+          "value": "Parent threads can delegate to interactive child threads across providers, models and linked machines, with approvals surfaced to the parent",
           "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md",
-          "checked": "2026-12-10"
+          "checked": "2026-12-18"
         },
         "bb": {
           "value": "Optional Tasks plugin: a Linear-style tracker for delegating work to agents",
@@ -224,14 +224,14 @@
           "checked": "2026-12-16"
         },
         "orca": {
-          "value": "An isolated git worktree per workspace",
-          "source": "https://github.com/stablyai/orca/blob/main/README.md",
-          "checked": "2026-12-10"
+          "value": "Workers can use the current Git worktree or start in a new child worktree",
+          "source": "https://orca.dev/docs/cli/orchestration",
+          "checked": "2026-12-18"
         },
         "t3code": {
-          "value": "Optional git worktree per thread",
-          "source": "https://github.com/pingdotgg/t3code/blob/main/README.md",
-          "checked": "2026-12-10"
+          "value": "A delegated task can run in its own Git worktree",
+          "source": "https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md",
+          "checked": "2026-12-18"
         },
         "bb": {
           "value": "Your checkout, or a managed git worktree per thread",
