@@ -17,7 +17,7 @@
 //   versions      no 4.x.y / v4.x.y / v4.x.y-alpha.n there either (download URLs and release.json carry versions: D-11)
 //   install-copy  no Ed25519 / Authenticode in /'s hero and #install section (D-11)
 //   unshipped     no claim of what ConsensFlow 4 does not ship; /compare/ shows "No" where it must
-//   site-wide     no .msix, 1Code or Vibe Kanban in any text file of the build, nor .msix in a decoded href/src
+//   site-wide     no .msix downloads, 1Code or Vibe Kanban. Only the signing policy can name the extension in inline code.
 //   companions    /'s companion strip: verbatim sentence, framing, order, pi-cache-keeper's 4 benefits in order
 //   pi-case       "Pi" capitalized in /'s prose
 //   footer        "Gabriel Voicu" → https://ngvoicu.dev/ in every page's footer
@@ -271,6 +271,13 @@ function excerpt(text: string, index: number, length: number): string {
   const start = Math.max(0, index - 60);
   const end = Math.min(text.length, index + length + 60);
   return `${start > 0 ? "…" : ""}${normalize(text.slice(start, end))}${end < text.length ? "…" : ""}`;
+}
+
+/** The pinned signing policy explains the Store format. Only an isolated extension in inline code is prose. */
+export function hasForbiddenMsix(text: string, resource?: string): boolean {
+  if (resource === "/code-signing/index.html") text = text.replaceAll("<code>.msix</code>", "");
+  if (resource === twinPath("/code-signing/")) text = text.replaceAll("`.msix`", "");
+  return /(?:\.|%2e)msix/i.test(decodeEntities(text));
 }
 
 /** Every match of every pattern in a text, once per pattern and matched text. */
@@ -675,7 +682,8 @@ export function checkSite(dist: string, options: CheckOptions = {}): CheckResult
   const textFiles = filesUnder(dist).filter((file) => TEXT_EXTENSIONS.has(extname(file)) || file.endsWith(`${sep}_headers`));
   for (const file of textFiles.filter((item) => SITE_WIDE_EXTENSIONS.has(extname(item)))) {
     const text = readFileSync(file, "utf8");
-    for (const hit of matches(text, [/\.msix\b/i, EXCLUDED_TOOLS])) fail("site-wide", rel(file), `${hit.pattern}: ${excerpt(text, hit.index, hit.match.length)}`);
+    if (hasForbiddenMsix(text, `/${rel(file)}`)) fail("site-wide", rel(file), "forbidden .msix reference");
+    for (const hit of matches(text, [EXCLUDED_TOOLS])) fail("site-wide", rel(file), `${hit.pattern}: ${excerpt(text, hit.index, hit.match.length)}`);
   }
   // What a browser requests, not what the file spells: an href or src as the parser decodes it (`installer&#46;msix`),
   // and then percent-decoded (`installer%2Emsix`), in every HTML file of the build.

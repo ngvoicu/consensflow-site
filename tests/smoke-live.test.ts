@@ -326,9 +326,27 @@ describe("smoke-live failure detections", () => {
     );
   });
 
+  it("allows the signing policy to name the extension in inline code in HTML and both Markdown responses", async () => {
+    const { fetchImpl } = buildMockFetch({
+      origin: SITE_ORIGIN,
+      mutate: ({ path, accept, response }) => {
+        if (path !== "/code-signing/" && path !== twinPath("/code-signing/")) return response;
+        const html = path === "/code-signing/" && !accept.includes("text/markdown");
+        const body = html ? "<p>The Store package uses <code>.msix</code>.</p>" : "The Store package uses `.msix`.";
+        return new Response(body, { status: response.status, headers: response.headers });
+      },
+    });
+    await runSmoke({ origin: SITE_ORIGIN, fetchImpl });
+  });
+
   it("fails on any .msix leak across HTML, Markdown twins, /llms.txt, and /release.json", async () => {
     const cases: { path: string; accept: string; body: string }[] = [
       { path: "/", accept: "", body: '<!doctype html><a href="ConsensFlow4-x64.msix">dl</a>' },
+      { path: "/code-signing/", accept: "", body: '<code>.msix</code><a href="app.MSIX">Download</a>' },
+      { path: "/code-signing/", accept: "", body: '<a href="app&#46;msix">Download</a>' },
+      { path: "/code-signing/", accept: "text/markdown", body: "`.msix` [Download](app.msix)" },
+      { path: twinPath("/code-signing/"), accept: "", body: "[Download](app%2Emsix)" },
+      { path: "/privacy/", accept: "", body: "<code>.msix</code>" },
       { path: "/compare/", accept: "text/markdown", body: "# Compare\n\nDownload `.MSIX`.\n" },
       { path: "/llms.txt", accept: "", body: "# ConsensFlow 4\n- ConsensFlow4.msix\n" },
       { path: "/release.json", accept: "", body: JSON.stringify({ version: "4.0.0", extra: "app.msix" }) },

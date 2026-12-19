@@ -15,7 +15,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { canonicalUrl, PAGE_PATHS, SITE_ORIGIN, twinPath, type PagePath } from "../src/core/product-agents.ts";
 import { parseRelease, type Release } from "../src/core/release-schema.ts";
-import { parsePiiPatterns } from "./check-site.ts";
+import { hasForbiddenMsix, parsePiiPatterns } from "./check-site.ts";
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -372,8 +372,9 @@ function checkBodySafety(
   label: string,
   piiPatterns: readonly RegExp[],
   fail: (msg: string) => void,
+  resource?: string,
 ): void {
-  if (body.toLowerCase().includes(".msix")) {
+  if (hasForbiddenMsix(body, resource)) {
     fail(`${label}: response body contains forbidden ".msix" reference`);
   }
   for (const [index, pattern] of piiPatterns.entries()) {
@@ -536,7 +537,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     if (body.trim() === "") {
       fail(`${label}: HTML body is empty`);
     }
-    checkBodySafety(body, label, piiPatterns, fail);
+    checkBodySafety(body, label, piiPatterns, fail, `${path}index.html`);
     log(`ok ${label}`);
   }
 
@@ -570,7 +571,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     if (body.trim() === "") {
       fail(`${label}: markdown twin body is empty`);
     }
-    checkBodySafety(body, label, piiPatterns, fail);
+    checkBodySafety(body, label, piiPatterns, fail, twinPath(path));
     log(`ok ${label}`);
   }
 
@@ -601,7 +602,7 @@ export async function runSmoke(options: SmokeOptions): Promise<SmokeReport> {
     if (body.trim() === "") {
       fail(`${label}: markdown twin body is empty`);
     }
-    checkBodySafety(body, label, piiPatterns, fail);
+    checkBodySafety(body, label, piiPatterns, fail, twin);
     log(`ok ${label}`);
   }
 
