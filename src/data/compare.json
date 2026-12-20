@@ -188,9 +188,9 @@
       "label": "Task board & roles",
       "cells": {
         "cf4": {
-          "value": "Yes — a Chief, up to 3 optional private Counsels, and 7 task roles share one board: Lead, five tiered roles (Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester), and Image Designer",
+          "value": "Yes — a Chief, up to 3 optional private Counsels, and 6 tiered task roles (Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, Image Designer) share one board with built-in Specs and Project Memory",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#workspace--team-model",
-          "checked": "2026-12-17"
+          "checked": "2026-12-20"
         },
         "orca": {
           "value": "Coordinators assign tasks with dependencies, supervise workers and resolve blocking questions through decision gates",

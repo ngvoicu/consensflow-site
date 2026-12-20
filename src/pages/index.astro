@@ -9,6 +9,7 @@ import Screen from "../components/Screen.astro";
 import WorkspaceToggle from "../components/WorkspaceToggle.astro";
 import RealTerminals from "../components/schematics/RealTerminals.astro";
 import RemoteSeparation from "../components/schematics/RemoteSeparation.astro";
+import SpecsAndMemory from "../components/schematics/SpecsAndMemory.astro";
 import WhoTalksToWhom from "../components/schematics/WhoTalksToWhom.astro";
 import { PRODUCT_NAME, REPOSITORY_URL } from "../core/product-agents.ts";
 import { parseRelease } from "../core/release-schema.ts";
@@ -120,7 +121,7 @@ const storeLive = storeRecord.status === "live";
           slot="hero-team"
           ratio="9/5"
           priority={true}
-          alt="ConsensFlow 4 workspace, side by side: the Projects sidebar with three projects that share one folder, three private Counsel panes (@counsel, @counsel2, and @counsel3), the Chief of Staff pane on Claude Code, and the Board expanded to six columns with rows for Leads, Workers, Frontend Designers, and Architects / Advisors."
+          alt="ConsensFlow 4 workspace, side by side: the Projects sidebar with three projects that share one folder, three private Counsel panes (@counsel, @counsel2, and @counsel3), the Chief of Staff pane on Claude Code, and the Board expanded to six columns with rows for Workers, Frontend Designers, and Architects / Advisors."
           summary="Projects sidebar, three private Counsel panes, the Chief of Staff, and the six-column Board side by side."
         />
       </div>
@@ -179,7 +180,7 @@ const storeLive = storeRecord.status === "live";
           <Screen
             slot="counsel-workspace"
             ratio="16/10"
-            alt="ConsensFlow 4 workspace with two private Counsel panes, @counsel on Codex and @counsel2 on Claude Code, each giving a read-only second opinion beside the Chief of Staff and a compact Board that lists Leads and Workers with their backups."
+            alt="ConsensFlow 4 workspace with two private Counsel panes, @counsel on Codex and @counsel2 on Claude Code, each giving a read-only second opinion beside the Chief of Staff and a compact Board that lists team members by role."
             summary="Two private Counsel panes, the Chief of Staff, and the compact Board side by side: read-only second opinions on the work in progress."
           />
         </div>
@@ -313,9 +314,9 @@ const storeLive = storeRecord.status === "live";
         <div class="feature-copy">
           <h2 class="section-title" id="capabilities-heading">One folder. Multiple independent projects.</h2>
           <p class="feature-intro">
-            Open the same folder as several independent projects. Each has its own team, board, tasks, and history,
-            while all of them share the same files and Git state. It works even without Git: ConsensFlow runs zero git
-            commands and never forces worktrees, leaving branching and worktrees to the agents.
+            Open the same folder as several independent projects. Each has its own team, board, tasks, specs, memory,
+            and history, while all of them share the same files and Git state. It works even without Git: ConsensFlow
+            runs zero git commands and never forces worktrees, leaving branching and worktrees to the agents.
           </p>
         </div>
         <div class="capability-media">
@@ -336,7 +337,7 @@ const storeLive = storeRecord.status === "live";
                     <span class="folder-project-own" aria-hidden="true" data-md-skip>
                       <span>own team</span>
                       <span>own board</span>
-                      <span>own tasks</span>
+                      <span>own specs &amp; memory</span>
                       <span>own history</span>
                     </span>
                   </li>
@@ -349,6 +350,46 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
+  {/* Band 6: Built-in Specs and Project Memory */}
+  <section class="band band-ruled" id="specs-memory" aria-labelledby="specs-memory-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="specs-memory-heading">Built-in Specs and Project Memory</h2>
+      <p class="section-intro">
+        Keep scope, acceptance criteria, and reusable project knowledge right beside the task board in local SQLite —
+        shared across every harness, portable as Markdown, and automatically withheld from blind reviews.
+      </p>
+
+      <ul class="contrast-row">
+        <li class="contrast-col contrast-col-featured">
+          <h3 class="item-title">Native Specs</h3>
+          <p>
+            Track objectives, milestones, and acceptance criteria with offline Mermaid diagrams and portable Markdown
+            export. Pausing a spec holds its unstarted tasks, and criteria stay open until verified — finishing a task
+            never auto-accepts them.
+          </p>
+        </li>
+        <li class="contrast-col">
+          <h3 class="item-title">Project Memory</h3>
+          <p>
+            Save decisions, verified findings, constraints, and failed attempts once. Every harness searches the same
+            project memory across fresh sessions and supersedes stale entries while keeping full audit history.
+          </p>
+        </li>
+        <li class="contrast-col">
+          <h3 class="item-title">Auto-attached, blind-safe</h3>
+          <p>
+            Regular tasks start with linked spec outlines and relevant memory attached so agents skip cold starts and
+            write back what they verify. Blind review tasks have spec links and memory withheld at the host boundary.
+          </p>
+        </li>
+      </ul>
+
+      <SpecsAndMemory
+        caption="Native Specs track scope and verified criteria while Project Memory carries decisions and findings across harnesses. Regular tasks receive linked context automatically; blind reviews stay isolated at the host boundary."
+      />
+    </div>
+  </section>
+
   {/* Band 7: Two more capabilities, each a peer of the bands around it under its own heading. Each caption says
       what its capture shows, where the copy beside it says what the capability does. */}
   <div class="band band-ruled">
@@ -357,20 +398,20 @@ const storeLive = storeRecord.status === "live";
         <article class="capability-row" aria-labelledby="switch-heading">
           <div class="capability-copy">
             <h2 class="capability-title" id="switch-heading">
-              Switch the Chief, Counsel, or a Lead to another harness or model
+              Switch the Chief or a Counsel to another harness or model
             </h2>
             <p>
-              Move the Chief, a Counsel, or any Lead onto another harness or model, after its current turn or right
-              away. Continue with a context handover or start fresh; either way, earlier conversations stay in History.
+              Move the Chief or any Counsel onto another harness or model, after its current turn or right away.
+              Continue with a context handover or start fresh; either way, earlier conversations stay in History.
             </p>
           </div>
           <div class="capability-media">
             <Screen
               slot="switch-harness"
               ratio="16/10"
-              alt="Switch @lead1 dialog: @lead1 currently runs Codex, and the pickers are set to the Claude Code harness, a Sonnet model, and medium effort. Below them: let it finish its turn and then switch, or switch now; and continue with context or start fresh, with earlier conversations staying in History either way."
-              summary="Switching @lead1 from Codex to Claude Code: after its turn or right away, with context or a fresh start, while earlier conversations stay in History."
-              caption="Switching @lead1 from Codex to Claude Code on a Sonnet model at medium effort."
+              alt="Switch dialog: a standing seat currently runs Codex, and the pickers are set to the Claude Code harness, a Sonnet model, and medium effort. Below them: let it finish its turn and then switch, or switch now; and continue with context or start fresh, with earlier conversations staying in History either way."
+              summary="Switching a standing seat from Codex to Claude Code: after its turn or right away, with context or a fresh start, while earlier conversations stay in History."
+              caption="Switching a standing seat from Codex to Claude Code on a Sonnet model at medium effort."
             />
           </div>
         </article>
@@ -379,18 +420,18 @@ const storeLive = storeRecord.status === "live";
           <div class="capability-copy">
             <h2 class="capability-title" id="team-setup-heading">Set up each project&rsquo;s team in one place</h2>
             <p>
-              Project settings holds the whole team: the mandatory Chief of Staff, up to 3 optional Counsels, up to 5
-              Leads, and each tiered role at 1×–5× per tier, with optional backups. It also names the
-              other projects that share the folder. Built-in Specs and cross-harness History stay a click away.
+              Project settings holds the whole team: the mandatory Chief of Staff, up to 3 optional Counsels, and all 6
+              tiered task roles at 1×–5× per tier. It also names the other projects that share the folder. Built-in
+              Specs, Project Memory, and cross-harness History stay a click away.
             </p>
           </div>
           <div class="capability-media">
             <Screen
               slot="team-setup"
               ratio="16/10"
-              alt="Project settings. A notice names the three other projects that share the folder. Under Leadership: the required Chief of Staff, two Counsels, and an open third Counsel slot (2/3). Under Team slots: two of five Leads, one with a backup, and the Worker row across the Critical, Complex, Standard, and Light tiers, with one Standard Worker that has a backup and room to hire up to five."
-              summary="Project settings: the projects sharing the folder, the Chief of Staff and two of three Counsels, two of five Leads, and the Worker row across four tiers."
-              caption="Project settings: the Chief of Staff, 2 of 3 Counsels, 2 of 5 Leads, and the first tiered role, Worker, across its four tiers."
+              alt="Project settings. A notice names the three other projects that share the folder. Under Leadership: the required Chief of Staff, two Counsels, and an open third Counsel slot (2/3). Under Team slots: the Worker row across the Critical, Complex, Standard, and Light tiers, with room to hire up to five per tier."
+              summary="Project settings: the projects sharing the folder, the Chief of Staff and two of three Counsels, and the tiered role slots across four tiers."
+              caption="Project settings: the Chief of Staff, 2 of 3 Counsels, and tiered task role slots across Critical, Complex, Standard, and Light."
             />
           </div>
         </article>
@@ -420,8 +461,9 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <h2 class="section-title" id="roles-heading">Roles with plain boundaries</h2>
       <p class="section-intro">
-        One Chief, up to 3 optional Counsels, and 7 task roles: Lead, five tiered roles, and Image Designer. Mix
-        harnesses and models across the team so each role does one clear job without talking past you or each other.
+        One Chief, up to 3 optional Counsels, and 6 tiered task roles across four tiers (Light, Standard, Complex,
+        Critical). Mix harnesses and models across the team so each role does one clear job without talking past you or
+        each other.
       </p>
 
       <dl class="role-list">
@@ -436,37 +478,25 @@ const storeLive = storeRecord.status === "live";
           <dd class="role-count">0–3</dd>
           <dd>
             Optional: up to 3 independent, private, read-only advisors. Counsels stay isolated from each other, and
-            each one&rsquo;s drafts for the Chief wait for your approval. Each can read the code, specs, board and
-            team discussions to help you plan or review work. They can’t edit files or take tasks.
+            each one&rsquo;s drafts for the Chief wait for your approval. Each can read the code, specs, memory, board
+            and team discussions to help you plan or review work. They can’t edit files or take tasks.
           </dd>
         </div>
 
         <div class="role-row">
-          <dt class="role-name">Lead</dt>
-          <dd class="role-count">0–5</dd>
+          <dt class="role-name">6 tiered roles</dt>
+          <dd class="role-count tabular">1×–5× per tier</dd>
           <dd>
-            Feature coordinators that track larger streams of work and guide assigned teammates without bypassing the
-            Chief.
+            Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, and Image Designer — each configurable
+            across Light, Standard, Complex, and Critical tiers with any supported harness and model.
           </dd>
-        </div>
-
-        <div class="role-row">
-          <dt class="role-name">5 tiered roles</dt>
-          <dd class="role-count tabular">1×–5× each</dd>
-          <dd>
-            Worker, Frontend Designer, Architect / Advisor, Reviewer, and Tester, at 1×–5× per role and tier.
-          </dd>
-        </div>
-
-        <div class="role-row">
-          <dt class="role-name">Image Designer</dt>
-          <dd class="role-count">0–1</dd>
-          <dd>Dedicated visual asset role invoked when a task calls for generating or editing images.</dd>
         </div>
       </dl>
 
-      <p class="roles-backup">
-        Give a role an optional backup on another harness or model to take over when its primary can&rsquo;t continue.
+      <p class="roles-routing">
+        The Chief routes tasks by role and tier; the board picks the first free member regardless of harness. When a
+        tier hits a usage limit, automatic quota recovery shifts unstarted work to the closest available tier and
+        retries blocked members once a reset time is known.
       </p>
 
       <WhoTalksToWhom

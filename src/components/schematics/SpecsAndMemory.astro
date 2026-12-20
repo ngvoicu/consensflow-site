@@ -1,0 +1,235 @@
+---
+export interface Props {
+  idPrefix?: string;
+  caption?: string;
+  class?: string;
+}
+
+const { idPrefix = "specs-memory", caption, class: className } = Astro.props;
+const titleId = `${idPrefix}-title`;
+const descId = `${idPrefix}-desc`;
+
+const arrowEnd = `${idPrefix}-arrow-end`;
+const arrowStart = `${idPrefix}-arrow-start`;
+const arrowVioletEnd = `${idPrefix}-arrow-violet-end`;
+const arrowVioletStart = `${idPrefix}-arrow-violet-start`;
+
+const ascii = `┌──────────────────────────────────────┐   linked   ┌──────────────────────────────────────┐
+│ Native Specs (structured)            │◄──────────►│ Project Memory (project-scoped)      │
+│ - Objective, milestones & criteria   │            │ - Decisions, findings & constraints  │
+│ - Pause/resume holds unstarted tasks │            │ - Search by topic, kind, or task     │
+│ - Criteria stay open until verified  │            │ - Supersede/withdraw; history stays  │
+│ - Mermaid diagrams · Markdown export │            │ - Shared across every harness        │
+└──────────┬───────────────────────┬───┘            └───┬───────────────────────┬──────────┘
+           │ plans & verifies      │ spec outline       │ context & findings    ┆ withheld
+           ▼                       ▼                    ▼                       x
+┌───────────────────────┐   ┌───────────────────────────┐   ┌──────────────────────────────┐
+│ Chief & Counsel       │   │ Regular task runs         │   │ Blind review tasks           │
+│                       │   │ (auto-attached)           │   │ (isolated)                   │
+│ - Chief links tasks   │   │ - Receive linked spec     │   │ - Spec links & memory        │
+│   & accepts criteria  │   │   and memory on start     │   │   withheld at host boundary  │
+│ - Counsel reads       │   │ - Search memory first     │   │ - Independent check          │
+│   read-only           │   │ - Save findings on finish │   │   without prior bias         │
+└──────────┬────────────┘   └─────────────┬─────────────┘   └──────────────┬───────────────┘
+           ┆                              ┆                                ┆
+┌──────────┴──────────────────────────────┴────────────────────────────────┴───────────────┐
+│ Local SQLite project board — Specs · Memory · Tasks · History across every harness       │
+└──────────────────────────────────────────────────────────────────────────────────────────┘`;
+---
+
+<figure class:list={["schematic", className]}>
+  <div
+    class="schematic-frame"
+    tabindex="0"
+    role="region"
+    aria-label="Diagram showing how Native Specs and Project Memory connect to the Chief, Counsel, regular tasks, and blind reviews"
+    data-md-skip
+  >
+    <svg
+      class="schematic-svg"
+      viewBox="0 0 960 462"
+      width="960"
+      height="462"
+      role="img"
+      aria-labelledby={`${titleId} ${descId}`}
+      data-md-skip
+    >
+      <title id={titleId}>How Native Specs and Project Memory work in ConsensFlow 4</title>
+      <desc id={descId}>
+        Data flow for built-in Specs and Project Memory stored on the local SQLite project board. Native Specs hold
+        objectives, milestones, verifiable acceptance criteria, offline Mermaid diagrams, and portable Markdown export;
+        pausing a spec holds its unstarted tasks, and criteria stay open until verified. Project Memory stores
+        project-scoped decisions, verified findings, constraints, and failed attempts across harnesses, searchable by
+        topic, kind, or task, with auditable supersede and withdraw history. Native Specs and Project Memory link to
+        each other. The Chief updates specs, links tasks and memory, and accepts criteria after verification, while
+        Private Counsel reads both read-only. Regular task runs automatically receive linked spec outlines and memory
+        context at start, search memory before exploring, and save new verified findings when finished. Blind review
+        tasks have spec links and Project Memory withheld at the host boundary so reviews stay independent.
+      </desc>
+
+      <defs>
+        <marker id={arrowEnd} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path class="sch-arrow" d="M 1 1.5 L 9 5 L 1 8.5 Z" />
+        </marker>
+        <marker id={arrowStart} viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path class="sch-arrow" d="M 9 1.5 L 1 5 L 9 8.5 Z" />
+        </marker>
+        <marker
+          id={arrowVioletEnd}
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path class="sch-arrow-violet" d="M 1 1.5 L 9 5 L 1 8.5 Z" />
+        </marker>
+        <marker
+          id={arrowVioletStart}
+          viewBox="0 0 10 10"
+          refX="1.5"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path class="sch-arrow-violet" d="M 9 1.5 L 1 5 L 9 8.5 Z" />
+        </marker>
+      </defs>
+
+      {/* Top link: Native Specs <-> Project Memory */}
+      <line
+        class="sch-edge-violet"
+        x1="455"
+        y1="94"
+        x2="505"
+        y2="94"
+        marker-start={`url(#${arrowVioletStart})`}
+        marker-end={`url(#${arrowVioletEnd})`}
+      />
+      <text class="sch-edge-label" x="480" y="81" text-anchor="middle">linked</text>
+
+      {/* Top -> Middle connectors (clean vertical rails, zero crossings) */}
+      <line
+        class="sch-edge-violet"
+        x1="169"
+        y1="167"
+        x2="169"
+        y2="227"
+        marker-start={`url(#${arrowVioletStart})`}
+        marker-end={`url(#${arrowVioletEnd})`}
+      />
+      <text class="sch-edge-label" x="180" y="201">plans &amp; verifies</text>
+
+      <line
+        class="sch-edge-violet"
+        x1="406"
+        y1="167"
+        x2="406"
+        y2="227"
+        marker-end={`url(#${arrowVioletEnd})`}
+      />
+      <text class="sch-edge-label" x="396" y="201" text-anchor="end">spec outline</text>
+
+      <line
+        class="sch-edge"
+        x1="554"
+        y1="167"
+        x2="554"
+        y2="227"
+        marker-start={`url(#${arrowStart})`}
+        marker-end={`url(#${arrowEnd})`}
+      />
+      <text class="sch-edge-label" x="565" y="201">context &amp; findings</text>
+
+      {/* Blocked boundary: Project Memory -x- Blind review tasks */}
+      <line class="sch-edge-amber-dashed" x1="791" y1="167" x2="791" y2="227" />
+      <circle class="sch-iso-badge" cx="791" cy="197" r="9" />
+      <path class="sch-icon-cross" d="M 787.8 193.8 L 794.2 200.2 M 794.2 193.8 L 787.8 200.2" />
+      <text class="sch-edge-label-amber" x="808" y="201">withheld</text>
+
+      {/* Middle -> Foundation SQLite bar */}
+      <line class="sch-board-link" x1="169" y1="354" x2="169" y2="389" />
+      <line class="sch-board-link" x1="480" y1="354" x2="480" y2="389" />
+      <line class="sch-board-link" x1="791" y1="354" x2="791" y2="389" />
+
+      {/* Top Left: Native Specs */}
+      <g>
+        <rect class="sch-node-featured" x="28" y="24" width="424" height="140" rx="12" />
+        <circle class="sch-dot-violet" cx="50" cy="47" r="4" />
+        <text class="sch-node-title" x="62" y="52">Native Specs</text>
+        <rect class="sch-tag-violet" x="348" y="36" width="88" height="21" rx="10.5" />
+        <text class="sch-tag-violet-text" x="392" y="50" text-anchor="middle">structured</text>
+
+        <circle class="sch-dot-violet" cx="50" cy="78" r="2.2" />
+        <text class="sch-node-sub-violet" x="60" y="82">Objectives, milestones &amp; verifiable criteria</text>
+        <circle class="sch-dot-violet" cx="50" cy="100" r="2.2" />
+        <text class="sch-node-sub-violet" x="60" y="104">Pause or resume to hold or release queued tasks</text>
+        <circle class="sch-dot-violet" cx="50" cy="122" r="2.2" />
+        <text class="sch-node-sub-violet" x="60" y="126">Criteria stay open until verified &amp; accepted</text>
+        <text class="sch-mono-violet" x="46" y="149">Offline Mermaid diagrams · Markdown export</text>
+      </g>
+
+      {/* Top Right: Project Memory */}
+      <g>
+        <rect class="sch-node" x="508" y="24" width="424" height="140" rx="12" />
+        <text class="sch-node-title" x="526" y="52">Project Memory</text>
+        <rect class="sch-tag" x="798" y="36" width="118" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="857" y="50" text-anchor="middle">project-scoped</text>
+
+        <circle class="sch-dot-muted" cx="530" cy="78" r="2.2" />
+        <text class="sch-node-sub" x="540" y="82">Decisions, verified findings, constraints &amp; failures</text>
+        <circle class="sch-dot-muted" cx="530" cy="100" r="2.2" />
+        <text class="sch-node-sub" x="540" y="104">Search by topic, kind, or task across sessions</text>
+        <circle class="sch-dot-muted" cx="530" cy="122" r="2.2" />
+        <text class="sch-node-sub" x="540" y="126">Supersede or withdraw stale notes; history stays</text>
+        <text class="sch-subnode-meta" x="526" y="149">Shared across Claude Code, Codex, Pi, Devin, Muse &amp; agy</text>
+      </g>
+
+      {/* Middle Left: Chief & Counsel */}
+      <g>
+        <rect class="sch-node" x="28" y="230" width="282" height="122" rx="10" />
+        <text class="sch-node-title" x="46" y="258">Chief &amp; Counsel</text>
+        <text class="sch-node-sub" x="46" y="284">Chief links tasks &amp; memory</text>
+        <text class="sch-node-sub" x="46" y="304">Accepts criteria after review</text>
+        <text class="sch-node-sub" x="46" y="328">Counsel reads both read-only</text>
+      </g>
+
+      {/* Middle Center: Regular task runs */}
+      <g>
+        <rect class="sch-node-featured" x="338" y="230" width="284" height="122" rx="10" />
+        <text class="sch-node-title" x="356" y="258">Regular task runs</text>
+        <rect class="sch-tag-violet" x="502" y="242" width="104" height="21" rx="10.5" />
+        <text class="sch-tag-violet-text" x="554" y="256" text-anchor="middle">auto-attached</text>
+        <text class="sch-node-sub-violet" x="356" y="284">Start with linked spec &amp; memory</text>
+        <text class="sch-node-sub-violet" x="356" y="304">Search memory before exploring</text>
+        <text class="sch-mono-violet" x="356" y="330">Save verified findings on finish</text>
+      </g>
+
+      {/* Middle Right: Blind review tasks */}
+      <g>
+        <rect class="sch-gate" x="650" y="230" width="282" height="122" rx="10" />
+        <text class="sch-gate-title" x="668" y="258">Blind review tasks</text>
+        <rect class="sch-tag" x="846" y="242" width="70" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="881" y="256" text-anchor="middle">isolated</text>
+        <text class="sch-gate-sub" x="668" y="284">Spec links &amp; memory withheld</text>
+        <text class="sch-gate-sub" x="668" y="304">at the host boundary</text>
+        <text class="sch-gate-sub" x="668" y="328">Independent check without bias</text>
+      </g>
+
+      {/* Foundation bar: Local SQLite project board */}
+      <g>
+        <rect class="sch-board-bar" x="28" y="390" width="904" height="48" rx="10" />
+        <circle class="sch-dot-ok" cx="48" cy="414" r="4" />
+        <text class="sch-board-title" x="60" y="418">Local SQLite project board</text>
+        <text class="sch-board-meta" x="912" y="418" text-anchor="end">
+          Specs · Memory · Tasks · History — portable across every harness
+        </text>
+      </g>
+    </svg>
+  </div>
+
+  <pre class="sr-only" aria-hidden="true" data-md-ascii>{ascii}</pre>
+  {caption && <figcaption class="schematic-caption">{caption}</figcaption>}
+</figure>

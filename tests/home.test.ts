@@ -14,6 +14,7 @@ const teamDemo = readText("src/components/WorkspaceToggle.astro");
 const layoutDemo = readText("src/components/PaneVisibilityShowcase.astro");
 const boardDemo = readText("src/components/BoardShowcase.astro");
 const remoteDiagram = readText("src/components/schematics/RemoteSeparation.astro");
+const specsMemoryDiagram = readText("src/components/schematics/SpecsAndMemory.astro");
 const teamDiagram = readText("src/components/schematics/WhoTalksToWhom.astro");
 
 /** The slots a source names in its own markup (`slot="…"`). */
@@ -101,8 +102,8 @@ describe("team demo", () => {
       expect(words).not.toMatch(/\b[4-9]\b|\b(?:several|multiple|many) counsels?\b/i);
       if (!/counsel|advisor/i.test(words)) expect(words).not.toMatch(/\d/);
     }
-    // Lead is a task role: the Team is never "Leads and task roles".
-    for (const words of teamWords) expect(words).not.toMatch(/\bLeads and task roles\b/i);
+    // Leads are retired: never mention Lead or Leads in the team demo copy.
+    for (const words of teamWords) expect(words).not.toMatch(/\bleads?\b/i);
   });
 
   it("shows each setup's own capture, with the Counsels and the roles that capture has", () => {
@@ -116,7 +117,7 @@ describe("team demo", () => {
       const { alt, summary } = setup.screen;
       expect(alt, setup.key).toMatch(/\bChief of Staff\b[\s\S]*\bBoard\b/);
       expect(/\bthree private Counsels?\b/.test(alt), setup.key).toBe(setup.counsel);
-      expect(/\btwo Leads, a Worker, a Frontend Designer, and an Architect \/ Advisor\b/.test(alt), setup.key).toBe(setup.team);
+      expect(/\ba Worker, a Frontend Designer, and an Architect \/ Advisor\b/.test(alt), setup.key).toBe(setup.team);
       expect(/Projects[\s\S]*Board[\s\S]*folded to side rails/i.test(alt), setup.key).toBe(!setup.team);
       expect(/Projects and Board folded to side rails/i.test(summary), setup.key).toBe(!setup.team);
       expect(summary.startsWith(`${setup.name}: `), setup.key).toBe(true);
@@ -237,7 +238,44 @@ describe("home page", () => {
     // Remote Machines lives in its own dedicated band immediately after #workspace (one explanation on the page).
     expect(homePage.match(/id="remote-heading"/g)).toHaveLength(1);
     expect(homePage).not.toMatch(/history-heading|specs-history/);
-    expect(homePage).toContain("Built-in Specs and cross-harness History stay a click away.");
+    expect(homePage).toMatch(/Built-in\s+Specs, Project Memory, and cross-harness History stay a click away\./);
+  });
+
+  it("explains built-in Specs and Project Memory with an accessible schematic and aligned ASCII mirror", () => {
+    const capAt = homePage.indexOf('id="capabilities"');
+    const smAt = homePage.indexOf('id="specs-memory"');
+    const switchAt = homePage.indexOf('id="switch-heading"');
+    expect(capAt).toBeGreaterThan(-1);
+    expect(smAt).toBeGreaterThan(capAt);
+    expect(switchAt).toBeGreaterThan(smAt);
+
+    const smBand = homePage.slice(smAt, switchAt);
+    expect(smBand).toContain('aria-labelledby="specs-memory-heading"');
+    expect(smBand).toContain("Built-in Specs and Project Memory");
+    expect(smBand).toContain("Native Specs");
+    expect(smBand).toContain("Project Memory");
+    expect(smBand).toContain("Auto-attached, blind-safe");
+    expect(smBand).toContain("<SpecsAndMemory");
+
+    expect(specsMemoryDiagram).toContain('role="img"');
+    expect(specsMemoryDiagram).toContain("aria-labelledby={`${titleId} ${descId}`}");
+    expect(specsMemoryDiagram).toContain(">Native Specs</text>");
+    expect(specsMemoryDiagram).toContain(">Project Memory</text>");
+    expect(specsMemoryDiagram).toContain(">Regular task runs</text>");
+    expect(specsMemoryDiagram).toContain(">Blind review tasks</text>");
+    expect(specsMemoryDiagram).toContain(">withheld</text>");
+    expect(specsMemoryDiagram).toContain("data-md-ascii");
+    expect(specsMemoryDiagram).not.toMatch(/\bstyle=/i);
+
+    const ascii = specsMemoryDiagram.slice(
+      specsMemoryDiagram.indexOf("const ascii = `") + "const ascii = `".length,
+      specsMemoryDiagram.indexOf("`;\n---"),
+    );
+    const lines = ascii.split("\n");
+    expect(lines.length).toBeGreaterThanOrEqual(16);
+    expect(new Set(lines.slice(0, 7).map((line) => line.length)).size).toBe(1);
+    expect(new Set(lines.slice(9, 17).map((line) => line.length)).size).toBe(1);
+    expect(new Set(lines.slice(18, 21).map((line) => line.length)).size).toBe(1);
   });
 
   it("places the single Remote Machines spotlight immediately after #workspace with accurate SSH/ports and optional-local copy", () => {
@@ -322,42 +360,55 @@ describe("home page", () => {
     expect(before).not.toMatch(/Add machine|Install &amp; connect/i);
   });
 
-  it("lists the team the pinned release ships: a Chief, 0–3 Counsels, and 7 task roles", () => {
+  it("lists the team the pinned release ships: a Chief, 0–3 Counsels, and 6 tiered task roles", () => {
     const roles = homePage.slice(homePage.indexOf('id="roles"'), homePage.indexOf('id="before-you-start"'));
-    expect(roles).toContain("One Chief, up to 3 optional Counsels, and 7 task roles: Lead, five tiered roles, and Image Designer.");
+    expect(roles).toContain(
+      "One Chief, up to 3 optional Counsels, and 6 tiered task roles across four tiers (Light, Standard, Complex,",
+    );
     const rows = [...roles.matchAll(/<dt class="role-name">([^<]+)<\/dt>\s*<dd class="role-count[^"]*">([^<]+)<\/dd>/g)].map((match) => [match[1], match[2]]);
     expect(rows).toEqual([
       ["Chief", "Always 1"],
       ["Counsel", "0–3"],
-      ["Lead", "0–5"],
-      ["5 tiered roles", "1×–5× each"],
-      ["Image Designer", "0–1"],
+      ["6 tiered roles", "1×–5× per tier"],
     ]);
-    expect(roles).toMatch(/Worker, Frontend Designer, Architect \/ Advisor, Reviewer, and Tester, at 1×–5× per role and tier\./);
-    expect(roles).toMatch(/up to 3 independent, private, read-only advisors\. Counsels stay isolated from each other, and\s+each one&rsquo;s drafts for the Chief wait for your approval\./);
+    expect(roles).toMatch(
+      /Worker, Frontend Designer, Architect \/ Advisor, Reviewer, Tester, and Image Designer/,
+    );
+    expect(roles).toMatch(
+      /up to 3 independent, private, read-only advisors\. Counsels stay isolated from each other, and\s+each one&rsquo;s drafts for the Chief wait for your approval\./,
+    );
   });
 
-  it("draws that team: three isolated Counsels, Leads, five tiered roles and the Image Designer", () => {
+  it("draws that team: three isolated Counsels, one Chief, and 6 tiered task roles with no Leads", () => {
     expect(teamDiagram).toContain('text-anchor="middle">0–3 optional</text>');
     expect(teamDiagram).toContain("const counselSlots = [46, 144, 242] as const;");
     expect(teamDiagram).toContain("{`Counsel ${index + 1}`}");
     expect(teamDiagram).toContain("│ [1] x [2] x [3]      │");
     expect(teamDiagram).toContain("│ Counsel (0–3)        │");
-    expect(teamDiagram).toContain('text-anchor="middle">5 tiered · 1×–5×</text>');
-    expect(teamDiagram).toContain(">Plus Image Designer (0–1)</text>");
-    expect(teamDiagram).toContain("│ 5 tiered (1x–5x) │");
-    expect(teamDiagram).toContain("│ Leads (0–5)      │");
-    expect(teamDiagram).toMatch(/5 tiered roles \(Worker, Frontend\s+Designer, Architect \/ Advisor, Reviewer, and Tester\)/);
+    expect(teamDiagram).toContain('text-anchor="middle">6 tiered · 1×–5×</text>');
+    expect(teamDiagram).toContain("Worker · Frontend · Architect · Reviewer · Tester · Image Designer");
+    expect(teamDiagram).toContain("│ Team roles — 6 tiered (1x–5x per tier)   │");
+    expect(teamDiagram).not.toMatch(/\bleads?\b/i);
     // The ASCII mirror stays a drawing: every row of a tier of boxes is as wide as the tier's top edge.
     const ascii = teamDiagram.slice(teamDiagram.indexOf("const ascii = `") + "const ascii = `".length, teamDiagram.indexOf("`;\n---"));
     const lines = ascii.split("\n");
     expect(new Set(lines.slice(6, 11).map((line) => line.length)).size).toBe(1);
-    expect(new Set(lines.slice(15, 21).map((line) => line.length)).size).toBe(1);
+    expect(new Set(lines.slice(14, 20).map((line) => line.length)).size).toBe(1);
   });
 
-  it("keeps every retired role and count off the page, its demos and its diagram", () => {
-    const retired = /own hands|\bresearcher|\bintegrator|\b(?:6|six|8|eight) (?:task )?roles\b|\barchitect, advisor\b|\bfrontend, architect\b/i;
-    for (const source of [homePage, teamDemo, layoutDemo, boardDemo, remoteDiagram, teamDiagram, readText("src/core/workspace-demos.ts"), readText("src/components/Relay.astro")]) {
+  it("keeps every retired role and count off the page, its demos and its diagrams", () => {
+    const retired = /own hands|\bresearcher|\bintegrator|\b(?:7|seven|8|eight) (?:task )?roles\b|\b5 tiered\b|\bfive tiered\b|\barchitect, advisor\b|\bfrontend, architect\b|\blead[s0-9]?\b|@lead/i;
+    for (const source of [
+      homePage.replace(/kept-lead/g, ""),
+      teamDemo,
+      layoutDemo,
+      boardDemo,
+      remoteDiagram,
+      specsMemoryDiagram,
+      teamDiagram,
+      readText("src/core/workspace-demos.ts"),
+      readText("src/components/Relay.astro"),
+    ]) {
       expect(source).not.toMatch(retired);
     }
   });

@@ -33,13 +33,13 @@ export const TEAM_GOAL = "Show which pantry items expire soon";
 /** What a project adds to its Chief: each a switch, with its position at rest. */
 export const TEAM_SWITCHES = [
   { key: "counsel", label: "Private Counsel", hint: "1–3 independent read-only advisors", on: false },
-  { key: "team", label: "Team", hint: "Leads and the other task roles", on: true },
+  { key: "team", label: "Team", hint: "Task roles that build, review, and test", on: true },
 ] as const;
 
 const CHIEF_WORKS = { who: "The Chief", how: "Directly in its own terminal, start to finish." } as const;
 const TEAM_WORKS = {
   who: "The Team",
-  how: "Leads and the other task roles, each in its own terminal, on tasks the Chief delegates.",
+  how: "Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, and Image Designer roles, each in its own terminal, on tasks the Chief delegates.",
 } as const;
 
 export const TEAM_SETUPS = [
@@ -84,8 +84,8 @@ export const TEAM_SETUPS = [
     },
     screen: {
       slot: "config-03-chief-team",
-      alt: "The same project with a Team and no Counsel: the Chief of Staff reports both delegated phases built and checked, beside a six-column Board with rows for two Leads, a Worker, a Frontend Designer, and an Architect / Advisor, their task cards in Finished.",
-      summary: "Chief + Team: the Chief of Staff beside a six-column Board with rows for Leads, a Worker, a Frontend Designer, and an Architect / Advisor.",
+      alt: "The same project with a Team and no Counsel: the Chief of Staff reports both delegated phases built and checked, beside a six-column Board with rows for a Worker, a Frontend Designer, and an Architect / Advisor, their task cards in Finished.",
+      summary: "Chief + Team: the Chief of Staff beside a six-column Board with rows for a Worker, a Frontend Designer, and an Architect / Advisor.",
     },
   },
   {
@@ -100,7 +100,7 @@ export const TEAM_SETUPS = [
     },
     screen: {
       slot: "config-04-full-team",
-      alt: "The same project with three private Counsel panes, the Chief of Staff, and a compact Board that groups the Team by role: two Leads, a Worker, a Frontend Designer, and an Architect / Advisor, with task cards queued, working, and done.",
+      alt: "The same project with three private Counsel panes, the Chief of Staff, and a compact Board that groups the Team by role: a Worker, a Frontend Designer, and an Architect / Advisor, with task cards queued, working, and done.",
       summary: "Chief + Private Counsel + Team: three Counsel panes, the Chief of Staff, and a compact Board that groups the Team by role.",
     },
   },
@@ -137,7 +137,7 @@ export const LAYOUT_CONTROLS = [
     text: "Hover the folded Board rail to peek at task progress. Like Projects, the Board floats over the workspace, so your terminals never shift or reflow.",
     screen: {
       slot: "pane-peek-board",
-      alt: "The six-column Board floating out of its folded rail, over the Chief and part of the Counsel panes, with rows for Leads, Workers, Frontend Designers, and Architects / Advisors; the panes under it keep their place.",
+      alt: "The six-column Board floating out of its folded rail, over the Chief and part of the Counsel panes, with rows for Workers, Frontend Designers, and Architects / Advisors; the panes under it keep their place.",
       summary: "The six-column Board floating out of its folded rail, over the Chief and part of the Counsel panes.",
     },
   },
@@ -170,8 +170,8 @@ export const LAYOUT_CONTROLS = [
     text: "Open the Terminals column beside the Board to inspect or steer active roles, then tuck it back when done.",
     screen: {
       slot: "pane-terminals-column",
-      alt: "The Terminals column open to the right of the compact Board, showing the terminals of @lead1 and @lead2, with Projects and Counsel folded to rails and the Chief of Staff on the left.",
-      summary: "The Terminals column open beside the compact Board, with the terminals of two Leads.",
+      alt: "The Terminals column open to the right of the compact Board, showing live member terminals, with Projects and Counsel folded to rails and the Chief of Staff on the left.",
+      summary: "The Terminals column open beside the compact Board, with live member terminals.",
     },
   },
 ] as const satisfies readonly { key: string; label: string; title: string; text: string; screen: DemoScreen }[];

@@ -134,22 +134,22 @@ describe("markdown twins", () => {
     // before it commits, so the expected dates must not depend on which release is pinned.
     const release = { ...parseRelease(releaseJson), pubDate: "2026-12-10T14:51:33Z" };
     const compare = parseCompare(compareJson);
-    expect(sitemapDates({ ...release, pubDate: "2026-12-19T09:00:00Z" }, compare)).toEqual({
-      "/": "2026-12-19",
-      "/compare/": "2026-12-18",
+    expect(sitemapDates({ ...release, pubDate: "2026-12-21T09:00:00Z" }, compare)).toEqual({
+      "/": "2026-12-21",
+      "/compare/": "2026-12-20",
       "/ai-coding-agents/": "2026-12-18",
       "/claude-code-codex/": "2026-12-18",
       "/ai-code-review/": "2026-12-18",
       "/benchmarks/": "2026-12-18",
       "/compare/orca/": "2026-12-18",
       "/compare/t3-code/": "2026-12-18",
-      "/privacy/": "2026-12-19",
-      "/code-signing/": "2026-12-19",
+      "/privacy/": "2026-12-21",
+      "/code-signing/": "2026-12-21",
     });
     const dates = sitemapDates(release, compare);
     expect(dates).toEqual({
-      "/": "2026-12-18",
-      "/compare/": "2026-12-18",
+      "/": "2026-12-20",
+      "/compare/": "2026-12-20",
       "/ai-coding-agents/": "2026-12-18",
       "/claude-code-codex/": "2026-12-18",
       "/ai-code-review/": "2026-12-18",
@@ -160,8 +160,8 @@ describe("markdown twins", () => {
       "/code-signing/": "2026-12-10",
     });
     const xml = sitemapXml(dates);
-    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/</loc>\n    <lastmod>2026-12-18</lastmod>");
-    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/compare/</loc>\n    <lastmod>2026-12-18</lastmod>");
+    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/</loc>\n    <lastmod>2026-12-20</lastmod>");
+    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/compare/</loc>\n    <lastmod>2026-12-20</lastmod>");
     expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/privacy/</loc>\n    <lastmod>2026-12-10</lastmod>");
     expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/code-signing/</loc>\n    <lastmod>2026-12-10</lastmod>");
   });

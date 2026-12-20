@@ -29,21 +29,19 @@ const ascii = `                              ┌──────────�
 │ Counsel (0–3)        │  draft    │   Approval   │   sent     │ Chief (always 1)     │
 │ Read-only advisors   ├──────────►│     gate     ├───────────►│ Single coordinator   │
 │ [1] x [2] x [3]      │  (wait)   │  your review │            │ Works or delegates   │
-└──────────────────────┘           └──────────────┘            └────┬─────────┬─────┬─┘
-                                                                    │         │     │
-                                                  Assigns features  │  Direct │     │
-                                                  ┌─────────────────┘  tasks  │     │
-                                                  ▼                           ▼     │
-┌──────────────────────┐           ┌──────────────────┐        ┌──────────────────┐ │
-│ Built-in boundaries  │           │ Leads (0–5)      │◄──────►│ Team roles       │ │
-│ - Counsels (x) stay  │           │ Feature          │        │ 5 tiered (1x–5x) │ │
-│   isolated           │           │ coordinators     │        │ + Image Designer │ │
-│ - Leads & roles go   │           └────────┬─────────┘        │   (0–1)          │ │
-│   through Chief      │                    │                  └────────┬─────────┘ │
-└──────────────────────┘                    │                           │           │
-                                            ┆                           ┆           ┆
-┌───────────────────────────────────────────┴───────────────────────────┴───────────┴─┐
-│ Shared board — tasks · dependencies · questions · transcripts                       │
+└──────────────────────┘           └──────────────┘            └───────────┬────────┬─┘
+                                                                           │        │
+                                                           Delegates tasks │        │
+                                                                           ▼        │
+┌─────────────────────────┐          ┌──────────────────────────────────────────┐   │
+│ Built-in boundaries     │          │ Team roles — 6 tiered (1x–5x per tier)   │   │
+│ - Counsels (x) stay     │          │ Worker · Frontend · Architect / Advisor  │   │
+│   isolated              │          │ Reviewer · Tester · Image Designer       │   │
+│ - Team roles report via │          │ Report to Chief across 4 tiers           │   │
+│   Chief, not you        │          └────────────────────┬─────────────────────┘   │
+└─────────────────────────┘                               ┆                         ┆
+┌─────────────────────────────────────────────────────────┴─────────────────────────┴─┐
+│ Shared board — tasks · specs · memory · dependencies · questions · transcripts      │
 └─────────────────────────────────────────────────────────────────────────────────────┘`;
 ---
 
@@ -70,11 +68,10 @@ const ascii = `                              ┌──────────�
         optional Counsels: independent, read-only advisors who stay isolated from one another. Each Counsel drafts
         separately, and any draft for the Chief stops at an approval gate until you review and approve it. You speak
         directly with 1 Chief coordinator, who can work directly on a goal or delegate tasks to the team. The Chief
-        exchanges tasks with 0 to 5 feature Leads and directly with Team roles: 5 tiered roles (Worker, Frontend
-        Designer, Architect / Advisor, Reviewer, and Tester), 1 to 5 active per role and tier, plus an optional Image
-        Designer (0 to 1). Leads communicate only with their assigned Team roles and report through the Chief rather
-        than contacting you directly. A shared board tracks tasks, dependencies, questions, and transcripts beneath
-        the Chief, Leads, and Team roles.
+        exchanges tasks directly with 6 tiered Team roles (Worker, Frontend Designer, Architect / Advisor, Reviewer,
+        Tester, and Image Designer), 1 to 5 active per role across Light, Standard, Complex, and Critical tiers. Team
+        roles report through the Chief rather than contacting you directly. A shared board tracks tasks, specs,
+        project memory, dependencies, questions, and transcripts beneath the Chief and Team roles.
       </desc>
 
       <defs>
@@ -168,15 +165,7 @@ const ascii = `                              ┌──────────�
       />
       <text class="sch-edge-label-amber" x="591" y="181" text-anchor="middle">sent</text>
 
-      {/* Chief <-> Leads, Chief <-> Team roles, Leads <-> Team roles */}
-      <path
-        class="sch-edge-violet"
-        d="M 684 253 L 684 276 L 501 276 L 501 299"
-        marker-start={`url(#${arrowVioletStart})`}
-        marker-end={`url(#${arrowVioletEnd})`}
-      />
-      <text class="sch-edge-label" x="588" y="268" text-anchor="middle">Assigns features</text>
-
+      {/* Chief <-> Team roles */}
       <line
         class="sch-edge-violet"
         x1="770"
@@ -186,21 +175,10 @@ const ascii = `                              ┌──────────�
         marker-start={`url(#${arrowVioletStart})`}
         marker-end={`url(#${arrowVioletEnd})`}
       />
-      <text class="sch-edge-label" x="782" y="280">Direct tasks</text>
-
-      <line
-        class="sch-edge"
-        x1="603"
-        y1="344"
-        x2="641"
-        y2="344"
-        marker-start={`url(#${arrowStart})`}
-        marker-end={`url(#${arrowEnd})`}
-      />
+      <text class="sch-edge-label" x="782" y="280">Delegates tasks</text>
 
       {/* Background shared-board links (non-crossing right rail from Chief) */}
-      <line class="sch-board-link" x1="501" y1="386" x2="501" y2="417" />
-      <line class="sch-board-link" x1="770" y1="386" x2="770" y2="417" />
+      <line class="sch-board-link" x1="644" y1="386" x2="644" y2="417" />
       <line class="sch-board-link" x1="916" y1="250" x2="916" y2="417" />
 
       {/* Node: You */}
@@ -260,32 +238,22 @@ const ascii = `                              ┌──────────�
 
       {/* Boundary legend */}
       <g>
-        <rect class="sch-note-box" x="28" y="302" width="308" height="84" rx="10" />
+        <rect class="sch-note-box" x="28" y="302" width="328" height="84" rx="10" />
         <text class="sch-note-title" x="46" y="326">Built-in boundaries</text>
         <circle class="sch-dot-muted" cx="50" cy="347" r="2.2" />
         <text class="sch-note-text" x="60" y="351">Counsels never see each other</text>
         <circle class="sch-dot-muted" cx="50" cy="367" r="2.2" />
-        <text class="sch-note-text" x="60" y="371">Leads and roles report via Chief, not you</text>
-      </g>
-
-      {/* Node: Leads */}
-      <g>
-        <rect class="sch-node" x="402" y="302" width="198" height="84" rx="10" />
-        <text class="sch-node-title" x="418" y="328">Leads</text>
-        <rect class="sch-tag" x="546" y="313" width="38" height="21" rx="10.5" />
-        <text class="sch-tag-text" x="565" y="327" text-anchor="middle">0–5</text>
-        <text class="sch-node-sub" x="418" y="352">Feature coordinators</text>
-        <text class="sch-node-sub" x="418" y="370">Manage assigned roles</text>
+        <text class="sch-note-text" x="60" y="371">Team roles report via Chief, not you</text>
       </g>
 
       {/* Node: Team roles */}
       <g>
-        <rect class="sch-node" x="644" y="302" width="252" height="84" rx="10" />
-        <text class="sch-node-title" x="660" y="328">Team roles</text>
-        <rect class="sch-tag" x="760" y="313" width="120" height="21" rx="10.5" />
-        <text class="sch-tag-text" x="820" y="327" text-anchor="middle">5 tiered · 1×–5×</text>
-        <text class="sch-node-sub" x="660" y="352">Plus Image Designer (0–1)</text>
-        <text class="sch-node-sub" x="660" y="370">Report to Chief or their Lead</text>
+        <rect class="sch-node" x="392" y="302" width="504" height="84" rx="10" />
+        <text class="sch-node-title" x="410" y="328">Team roles</text>
+        <rect class="sch-tag" x="742" y="313" width="136" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="810" y="327" text-anchor="middle">6 tiered · 1×–5×</text>
+        <text class="sch-node-sub" x="410" y="352">Worker · Frontend · Architect · Reviewer · Tester · Image Designer</text>
+        <text class="sch-node-sub" x="410" y="370">Light, Standard, Complex &amp; Critical tiers · Report to Chief</text>
       </g>
 
       {/* Foundation bar: Shared board */}
@@ -294,7 +262,7 @@ const ascii = `                              ┌──────────�
         <circle class="sch-dot-ok" cx="48" cy="442" r="4" />
         <text class="sch-board-title" x="60" y="446">Shared board</text>
         <text class="sch-board-meta" x="912" y="446" text-anchor="end">
-          Tasks · dependencies · questions · transcripts
+          Tasks · specs · memory · dependencies · questions · transcripts
         </text>
       </g>
     </svg>
