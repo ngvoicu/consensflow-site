@@ -1,4 +1,4 @@
-<!-- Pinned from https://github.com/ngvoicu/consensflow-4/blob/v4.0.0-alpha.46/docs/PRIVACY.md by scripts/pin-release.ts. Do not edit by hand. -->
+<!-- Pinned from https://github.com/ngvoicu/consensflow-4/blob/v4.0.0-alpha.47/docs/PRIVACY.md by scripts/pin-release.ts. Do not edit by hand. -->
 
 # Privacy Policy
 
