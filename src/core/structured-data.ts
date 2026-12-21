@@ -3,7 +3,16 @@
 // and the owner as author. SPEC §2: no rating, review, offer, award, founder or interaction counts, ever
 // (FORBIDDEN_JSON_LD_KEYS; `forbiddenKeys` finds any). Adapted from providers.dev/site/src/core/structured-data.ts.
 import screensJson from "../data/screens.json" with { type: "json" };
-import { canonicalUrl, PRODUCT_NAME, RELEASES_URL, REPOSITORY_URL, SITE_ORIGIN, type PagePath } from "./product-agents.ts";
+import {
+  canonicalUrl,
+  GUIDE_DATES,
+  PRODUCT_NAME,
+  RELEASES_URL,
+  REPOSITORY_URL,
+  SITE_ORIGIN,
+  type GuidePath,
+  type PagePath,
+} from "./product-agents.ts";
 
 export type JsonLd = Record<string, unknown>;
 
@@ -45,7 +54,7 @@ export const APP: JsonLd = {
   "@id": APP_ID,
   name: PRODUCT_NAME,
   description:
-    "Open-source desktop app that lets you start with one agent or scale to a team in unmodified CLI terminals around a shared task board.",
+    "Open-source desktop app for coordinating an AI engineering team around a shared task board in unmodified CLI terminals, with native specs, project memory, clean task sessions, browser and desktop verification, and quota recovery.",
   url: `${SITE_ORIGIN}/`,
   image: `${SITE_ORIGIN}/mark.png`,
   screenshot: HERO_SCREENSHOT_URL,
@@ -94,26 +103,41 @@ export function breadcrumbId(path: PagePath): string {
   return `${canonicalUrl(path)}#breadcrumb`;
 }
 
-/** BreadcrumbList node for subpages (`Home → <Page>`), or null on `/`. */
+/** BreadcrumbList node for subpages (`Home → <Page>`, or `Home → Compare → <Page>`), or null on `/`. */
 export function breadcrumbNode(page: PageInfo): JsonLd | null {
   if (page.path === "/") return null;
   const url = canonicalUrl(page.path);
-  const suffix = ` \u2014 ${PRODUCT_NAME}`;
-  const label = (page.title.endsWith(suffix) ? page.title.slice(0, -suffix.length) : page.title).trim() || page.path.slice(1, -1);
+  let label = page.title;
+  for (const suffix of [` \u2014 ${PRODUCT_NAME}`, ` | ${PRODUCT_NAME}`]) {
+    if (label.endsWith(suffix)) {
+      label = label.slice(0, -suffix.length);
+      break;
+    }
+  }
+  label = label.trim() || page.path.slice(1, -1);
+  const items: JsonLd[] = [{ "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") }];
+  if (page.path.startsWith("/compare/") && page.path !== "/compare/") {
+    items.push({ "@type": "ListItem", position: 2, name: "Compare", item: canonicalUrl("/compare/") });
+    items.push({ "@type": "ListItem", position: 3, name: label, item: url });
+  } else {
+    items.push({ "@type": "ListItem", position: 2, name: label, item: url });
+  }
   return {
     "@type": "BreadcrumbList",
     "@id": breadcrumbId(page.path),
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: canonicalUrl("/") },
-      { "@type": "ListItem", position: 2, name: label, item: url },
-    ],
+    itemListElement: items,
   };
+}
+
+function guideModifiedDate(path: PagePath): string | undefined {
+  return path in GUIDE_DATES ? GUIDE_DATES[path as GuidePath] : undefined;
 }
 
 /** A page of the site: part of the website, about the application. */
 export function webPageNode(page: PageInfo): JsonLd {
   const url = canonicalUrl(page.path);
   const ogUrl = new URL(page.ogImage ?? PAGE_OG_IMAGE[page.path] ?? "/og/default.png", SITE_ORIGIN).toString();
+  const dateModified = guideModifiedDate(page.path);
   return {
     "@type": "WebPage",
     "@id": url,
@@ -123,6 +147,7 @@ export function webPageNode(page: PageInfo): JsonLd {
     inLanguage: "en",
     isPartOf: { "@id": WEBSITE_ID },
     about: { "@id": APP_ID },
+    ...(dateModified ? { dateModified } : {}),
     ...(page.path === "/" ? { mainEntity: { "@id": APP_ID } } : { breadcrumb: { "@id": breadcrumbId(page.path) } }),
     primaryImageOfPage: {
       "@type": "ImageObject",

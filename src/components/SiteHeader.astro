@@ -8,6 +8,7 @@ export interface Props {
 const { currentPath } = Astro.props;
 
 const navItems: readonly { label: string; href: PagePath }[] = [
+  { label: "Guides", href: "/ai-coding-agents/" },
   { label: "Compare", href: "/compare/" },
   { label: "Code signing", href: "/code-signing/" },
   { label: "Privacy", href: "/privacy/" },

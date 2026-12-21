@@ -15,9 +15,9 @@ const arrowVioletEnd = `${idPrefix}-arrow-violet-end`;
 const arrowVioletStart = `${idPrefix}-arrow-violet-start`;
 
 const ascii = `┌──────────────────────────────────────┐   linked   ┌──────────────────────────────────────┐
-│ Native Specs (structured)            │◄──────────►│ Project Memory (project-scoped)      │
-│ - Objective, milestones & criteria   │            │ - Decisions, findings & constraints  │
-│ - Pause/resume holds unstarted tasks │            │ - Search by topic, kind, or task     │
+│ Native Specs (structured)            │◄──────────►│ Project Memory (per project)         │
+│ - Objective, milestones & criteria   │            │ - Isolated even in a shared folder   │
+│ - Pause/resume holds unstarted tasks │            │ - Decisions, findings & constraints  │
 │ - Criteria stay open until verified  │            │ - Supersede/withdraw; history stays  │
 │ - Mermaid diagrams · Markdown export │            │ - Shared across every harness        │
 └──────────┬───────────────────────┬───┘            └───┬───────────────────────┬──────────┘
@@ -25,9 +25,9 @@ const ascii = `┌────────────────────�
            ▼                       ▼                    ▼                       x
 ┌───────────────────────┐   ┌───────────────────────────┐   ┌──────────────────────────────┐
 │ Chief & Counsel       │   │ Regular task runs         │   │ Blind review tasks           │
-│                       │   │ (auto-attached)           │   │ (isolated)                   │
-│ - Chief links tasks   │   │ - Receive linked spec     │   │ - Spec links & memory        │
-│   & accepts criteria  │   │   and memory on start     │   │   withheld at host boundary  │
+│ (standing threads)    │   │ (fresh + auto-attached)   │   │ (fresh + isolated)           │
+│ - Chief links tasks   │   │ - Clean session per task  │   │ - Clean session; spec links  │
+│   & accepts criteria  │   │ - Linked spec & memory    │   │   & memory withheld by host  │
 │ - Counsel reads       │   │ - Search memory first     │   │ - Independent check          │
 │   read-only           │   │ - Save findings on finish │   │   without prior bias         │
 └──────────┬────────────┘   └─────────────┬─────────────┘   └──────────────┬───────────────┘
@@ -59,12 +59,13 @@ const ascii = `┌────────────────────�
         Data flow for built-in Specs and Project Memory stored on the local SQLite project board. Native Specs hold
         objectives, milestones, verifiable acceptance criteria, offline Mermaid diagrams, and portable Markdown export;
         pausing a spec holds its unstarted tasks, and criteria stay open until verified. Project Memory stores
-        project-scoped decisions, verified findings, constraints, and failed attempts across harnesses, searchable by
-        topic, kind, or task, with auditable supersede and withdraw history. Native Specs and Project Memory link to
-        each other. The Chief updates specs, links tasks and memory, and accepts criteria after verification, while
-        Private Counsel reads both read-only. Regular task runs automatically receive linked spec outlines and memory
-        context at start, search memory before exploring, and save new verified findings when finished. Blind review
-        tasks have spec links and Project Memory withheld at the host boundary so reviews stay independent.
+        project-scoped decisions, verified findings, constraints, and failed attempts across harnesses, isolated per
+        project even when several projects share a folder, with auditable supersede and withdraw history. Native Specs
+        and Project Memory link to each other. The Chief and Counsel keep standing threads on the project: Chief links
+        tasks and accepts verified criteria, while Counsel reads both read-only. Regular task runs start in a clean,
+        fresh harness session with linked spec outlines and relevant memory attached automatically, search memory before
+        exploring, and save verified findings when finished. Blind review tasks always start fresh with spec links and
+        Project Memory withheld at the host boundary so reviews stay independent.
       </desc>
 
       <defs>
@@ -175,13 +176,13 @@ const ascii = `┌────────────────────�
       <g>
         <rect class="sch-node" x="508" y="24" width="424" height="140" rx="12" />
         <text class="sch-node-title" x="526" y="52">Project Memory</text>
-        <rect class="sch-tag" x="798" y="36" width="118" height="21" rx="10.5" />
-        <text class="sch-tag-text" x="857" y="50" text-anchor="middle">project-scoped</text>
+        <rect class="sch-tag" x="812" y="36" width="104" height="21" rx="10.5" />
+        <text class="sch-tag-text" x="864" y="50" text-anchor="middle">per project</text>
 
         <circle class="sch-dot-muted" cx="530" cy="78" r="2.2" />
-        <text class="sch-node-sub" x="540" y="82">Decisions, verified findings, constraints &amp; failures</text>
+        <text class="sch-node-sub" x="540" y="82">Isolated per project, even in a shared folder</text>
         <circle class="sch-dot-muted" cx="530" cy="100" r="2.2" />
-        <text class="sch-node-sub" x="540" y="104">Search by topic, kind, or task across sessions</text>
+        <text class="sch-node-sub" x="540" y="104">Decisions, verified findings, constraints &amp; failures</text>
         <circle class="sch-dot-muted" cx="530" cy="122" r="2.2" />
         <text class="sch-node-sub" x="540" y="126">Supersede or withdraw stale notes; history stays</text>
         <text class="sch-subnode-meta" x="526" y="149">Shared across Claude Code, Codex, Pi, Devin, Muse &amp; agy</text>
@@ -191,8 +192,8 @@ const ascii = `┌────────────────────�
       <g>
         <rect class="sch-node" x="28" y="230" width="282" height="122" rx="10" />
         <text class="sch-node-title" x="46" y="258">Chief &amp; Counsel</text>
-        <text class="sch-node-sub" x="46" y="284">Chief links tasks &amp; memory</text>
-        <text class="sch-node-sub" x="46" y="304">Accepts criteria after review</text>
+        <text class="sch-node-sub" x="46" y="284">Standing threads on the project</text>
+        <text class="sch-node-sub" x="46" y="304">Chief links specs &amp; accepts work</text>
         <text class="sch-node-sub" x="46" y="328">Counsel reads both read-only</text>
       </g>
 
@@ -201,9 +202,9 @@ const ascii = `┌────────────────────�
         <rect class="sch-node-featured" x="338" y="230" width="284" height="122" rx="10" />
         <text class="sch-node-title" x="356" y="258">Regular task runs</text>
         <rect class="sch-tag-violet" x="502" y="242" width="104" height="21" rx="10.5" />
-        <text class="sch-tag-violet-text" x="554" y="256" text-anchor="middle">auto-attached</text>
-        <text class="sch-node-sub-violet" x="356" y="284">Start with linked spec &amp; memory</text>
-        <text class="sch-node-sub-violet" x="356" y="304">Search memory before exploring</text>
+        <text class="sch-tag-violet-text" x="554" y="256" text-anchor="middle">fresh + linked</text>
+        <text class="sch-node-sub-violet" x="356" y="284">Clean harness session per task</text>
+        <text class="sch-node-sub-violet" x="356" y="304">Linked specs &amp; memory attached</text>
         <text class="sch-mono-violet" x="356" y="330">Save verified findings on finish</text>
       </g>
 
@@ -213,8 +214,8 @@ const ascii = `┌────────────────────�
         <text class="sch-gate-title" x="668" y="258">Blind review tasks</text>
         <rect class="sch-tag" x="846" y="242" width="70" height="21" rx="10.5" />
         <text class="sch-tag-text" x="881" y="256" text-anchor="middle">isolated</text>
-        <text class="sch-gate-sub" x="668" y="284">Spec links &amp; memory withheld</text>
-        <text class="sch-gate-sub" x="668" y="304">at the host boundary</text>
+        <text class="sch-gate-sub" x="668" y="284">Clean session; spec links &amp; memory</text>
+        <text class="sch-gate-sub" x="668" y="304">withheld at the host boundary</text>
         <text class="sch-gate-sub" x="668" y="328">Independent check without bias</text>
       </g>
 

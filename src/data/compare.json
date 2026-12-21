@@ -64,9 +64,9 @@
       "label": "Primary model",
       "cells": {
         "cf4": {
-          "value": "Start with one Chief or scale to a coordinated team of coding agents on a shared task board",
+          "value": "AI engineering team on a shared task board with native specs, project memory, clean task sessions, and isolated reviews",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md",
-          "checked": "2026-12-16"
+          "checked": "2026-12-21"
         },
         "orca": {
           "value": "Agent IDE with parallel worktree workspaces, a coordinator agent, and bots",
@@ -157,9 +157,9 @@
       "label": "Unmodified CLI & native harness setup",
       "cells": {
         "cf4": {
-          "value": "Yes — unmodified CLIs, zero writes to your harness configs; connectors, MCP servers, plugins, extensions, skills, hooks, slash commands, and each harness's own browser and computer use work in every role",
-          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
-          "checked": "2026-12-11"
+          "value": "Yes — unmodified CLIs, zero writes to your harness configs; keep every harness's connectors, MCP servers, plugins, extensions, skills, hooks, slash commands, and native browser or computer use, or switch Browser Use and Computer Use per host to ConsensFlow",
+          "source": "https://github.com/ngvoicu/consensflow-4/blob/main/apps/ui/src/app/dialogs/CapabilitiesSection.tsx",
+          "checked": "2026-12-21"
         },
         "orca": {
           "value": "Yes — run your own agent as its raw CLI, or in Orca's chat UI; Orca adds its own plugins, a built-in browser, and a CLI that lets agents drive desktop apps",
@@ -188,9 +188,9 @@
       "label": "Task board & roles",
       "cells": {
         "cf4": {
-          "value": "Yes — a Chief, up to 3 optional private Counsels, and 6 tiered task roles (Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, Image Designer) share one board with built-in Specs and Project Memory",
+          "value": "Yes — a Chief, up to 3 optional private Counsels, and 6 tiered task roles (Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, Image Designer) with fresh task sessions, built-in Specs, project-scoped Memory, and automatic quota recovery",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#workspace--team-model",
-          "checked": "2026-12-20"
+          "checked": "2026-12-21"
         },
         "orca": {
           "value": "Coordinators assign tasks with dependencies, supervise workers and resolve blocking questions through decision gates",
@@ -219,9 +219,9 @@
       "label": "Project folder & worktrees",
       "cells": {
         "cf4": {
-          "value": "One shared project folder that works even without Git and can hold several independent projects, each with its own team, board, tasks, and history; ConsensFlow runs no git commands and never forces worktrees, orders overlapping edits with task dependencies, and lets agents decide when to branch or use a worktree",
+          "value": "One shared project folder that works even without Git and can hold several independent projects, each with its own team, board, tasks, specs, memory, and history; ConsensFlow runs no git commands and never forces worktrees, orders overlapping edits with task dependencies, and lets agents decide when to branch or use a worktree",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
-          "checked": "2026-12-16"
+          "checked": "2026-12-21"
         },
         "orca": {
           "value": "Workers can use the current Git worktree or start in a new child worktree",

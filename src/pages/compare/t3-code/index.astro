@@ -1,28 +1,41 @@
 ---
 import Guide from "../../../layouts/Guide.astro";
 ---
-<Guide path="/compare/t3-code/" title="ConsensFlow 4 vs T3 Code for coding teams"
-  heading="ConsensFlow vs T3 Code"
-  description="See how T3 Code’s delegated threads and ConsensFlow’s task board handle the same bug, from a worker’s question to the final review decision.">
-  <p>Both tools let you delegate across coding providers. T3 Code keeps that work in linked conversations.
-    ConsensFlow puts the team’s tasks on a board beside the original terminals.</p>
-  <h2>When a worker needs an answer</h2>
-  <p>Suppose a worker fixes the display of sold-out items but asks whether a missing count should also show zero.
-    You want to answer quickly and later check that the fix followed your decision.</p>
-  <h2>With T3 Code</h2>
-  <p>Delegate from a parent conversation to an interactive child thread. You can choose a different provider or model
-    and run the work on a linked machine. Open the child thread to answer the question, or follow approval requests
-    from the parent to the child thread.</p>
-  <p>These delegated threads are different from a provider’s own subagents, whose activity you follow in the timeline.
-    Choose T3 Code if you prefer a conversation you can follow into the details, review changed lines and commit in the same window.</p>
-  <h2>With ConsensFlow</h2>
-  <p>The Chief assigns the stock fix on the board. The worker can pause for an answer, resume and report the change.
-    A report moves the task to Done. The Chief can check that zero stays visible and a missing count still shows “unknown”
-    before marking it Finished.</p>
-  <p>Choose ConsensFlow if you want to scan outstanding decisions across several tasks, watch the actual terminals
-    and ask a private Counsel for an independent read before accepting a change.</p>
-  <h2>Check the details</h2>
+<Guide path="/compare/t3-code/" title="ConsensFlow 4 vs T3 Code for AI Engineering Teams"
+  heading="ConsensFlow 4 vs T3 Code"
+  description="Compare ConsensFlow 4 and T3 Code on real terminals vs thread UI, project memory, clean task sessions, blind reviews, browser tools and governance.">
+  <p>Both tools delegate across coding providers and machines. T3 Code unifies agents inside a fast thread interface
+    with inline diffs and phone approvals. ConsensFlow 4 coordinates an AI engineering team in unmodified CLI terminals
+    around a shared task board with built-in Specs and Project Memory.</p>
+
+  <h2>When a worker hits an edge case</h2>
+  <p>Suppose a worker fixes the display of sold-out items and asks whether a missing count should also print zero.
+    You want a fast answer now and a verifiable audit trail later.</p>
+
+  <h2>Where T3 Code shines</h2>
+  <ul>
+    <li><strong>Unified thread UI &amp; quick switching:</strong> drive multiple providers and ACP agents from one clean
+      conversation interface, swap models mid-thread, inspect inline diffs, and commit from the same window.</li>
+    <li><strong>Built-in preview &amp; phone approvals:</strong> preview changes beside a thread, delegate to interactive
+      child threads across machines, and approve steps from Linux, web, or a phone app.</li>
+  </ul>
+  <p>Choose T3 Code for fast solo iteration, unified chat ergonomics, inline diff review, and phone-friendly approvals.</p>
+
+  <h2>Where ConsensFlow 4 shines</h2>
+  <ul>
+    <li><strong>Real, unmodified CLI terminals:</strong> every role runs its native CLI with zero writes to your harness
+      config folders, keeping all slash commands, MCP servers, hooks, skills, and extensions intact.</li>
+    <li><strong>Fresh per-task sessions with Specs &amp; Project Memory:</strong> instead of accumulating long chat threads,
+      task roles start clean per job with linked Native Specs and per-project Memory attached, while Chief and Counsel hold standing threads.</li>
+    <li><strong>Accountability &amp; host controls:</strong> separate Done from verified Finished, isolate blind reviews at
+      the host boundary, plan in parallel with up to 3 read-only Private Counsels, choose Native or ConsensFlow per host
+      for Browser Use and Computer Use, and recover automatically when subscription quotas hit limits.</li>
+  </ul>
+  <p>Choose ConsensFlow 4 when projects outgrow a single thread and you want structured Specs, auditable Project Memory,
+    independent verification, and unmodified terminals.</p>
+
+  <h2>Check the primary sources</h2>
   <p>Read <a href="https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md">T3 Code’s delegation guide</a>,
-    the <a href="https://github.com/pingdotgg/t3code">T3 Code overview</a> and the <a href="https://github.com/ngvoicu/consensflow-4#workspace--team-model">ConsensFlow team model</a>.</p>
-  <p><a href="/ai-code-review/">Run the stock review</a> or <a href="/compare/">see the full comparison with sources</a>.</p>
+    the <a href="https://github.com/pingdotgg/t3code">T3 Code repository</a>, and the <a href="https://github.com/ngvoicu/consensflow-4#workspace--team-model">ConsensFlow 4 team model</a>.</p>
+  <p><a href="/ai-code-review/">Try the stock review example</a> or <a href="/compare/">see the full five-tool comparison with sources</a>.</p>
 </Guide>

@@ -19,12 +19,12 @@ export const LLMS_PATH = "/llms.txt";
 
 /** Long-form pages. Keep the date of the last substantive edit, independent of installer updates. */
 export const GUIDE_DATES = {
-  "/ai-coding-agents/": "2026-12-18",
-  "/claude-code-codex/": "2026-12-18",
-  "/ai-code-review/": "2026-12-18",
-  "/benchmarks/": "2026-12-18",
-  "/compare/orca/": "2026-12-18",
-  "/compare/t3-code/": "2026-12-18",
+  "/ai-coding-agents/": "2026-12-21",
+  "/claude-code-codex/": "2026-12-21",
+  "/ai-code-review/": "2026-12-21",
+  "/benchmarks/": "2026-12-21",
+  "/compare/orca/": "2026-12-21",
+  "/compare/t3-code/": "2026-12-21",
 } as const;
 export type GuidePath = keyof typeof GUIDE_DATES;
 export const GUIDE_PATHS = Object.keys(GUIDE_DATES) as GuidePath[];
@@ -39,7 +39,7 @@ export const OPTIONAL_PAGE_PATHS: readonly PagePath[] = ["/privacy/", "/code-sig
 
 /** Crisp 1-line product definition used as the /llms.txt blockquote. */
 export const LLMS_SUMMARY =
-  "Open-source desktop app that lets you start with one Chief or scale to a team of AI coding agents in real, unmodified Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity CLI terminals around a shared task board.";
+  "Open-source desktop app for coordinating an AI engineering team around a shared task board in unmodified Claude Code, Codex, Pi, Devin, Muse Code, and Antigravity CLI terminals, with built-in specs, project memory, clean task sessions, selectable browser and desktop verification, and quota recovery.";
 
 /** Whether a path is one of the site's indexable pages, exactly as canonical (`/compare/`, not `/compare`). */
 export function isPagePath(path: string): path is PagePath {

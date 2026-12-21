@@ -18,9 +18,9 @@ import storeJson from "../data/store.json";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/home.css";
 
-const title = `${PRODUCT_NAME} | One task board for AI coding agents`;
+const title = `${PRODUCT_NAME} | AI Engineering Team for Coding Agents`;
 const description =
-  "Coordinate Claude Code, Codex and other AI coding agents on a shared task board. Run each in its original terminal with this open-source desktop app.";
+  "Coordinate Claude Code, Codex and other AI coding agents in real terminals with built-in specs, project memory, blind reviews and quota recovery.";
 
 /** The example of the "one folder, several projects" capability: three projects that share one folder. */
 const folderProjects = ["Development", "Independent Review", "Release Preparation"] as const;
@@ -36,13 +36,12 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <div class="hero-header">
         <h1 class="display hero-title" id="hero-heading">
-          <span class="hero-title-line">Your AI coding agents.</span>{" "}
-          <span class="hero-title-line hero-title-turn">One shared task board.</span>
+          <span class="hero-title-line">An AI engineering team</span>{" "}
+          <span class="hero-title-line hero-title-turn">that remembers, builds and verifies.</span>
         </h1>
         <p class="lede">
-          Give your main agent, the Chief, a goal. It can work alone or delegate to a team.
-          Follow the changes, see what the team tested and ask for another review.
-          Each agent keeps its own terminal, tools and logins.
+          Plan features, coordinate coding agents, preserve project knowledge and verify results across real terminals,
+          browsers and desktop applications.
         </p>
 
         <div class="hero-actions" data-md-skip>
@@ -143,13 +142,52 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <h2 class="section-title" id="relay-heading">When “done” still needs a review</h2>
       <p class="section-intro">
-        In this example, a store shows “unknown” when an item sells out. Follow the task from the first report
-        to the Chief’s decision, then test the fix yourself.
+        Follow a real stock-display bug from report to verified acceptance, then test the fix yourself.
       </p>
       <Relay />
       <p class="contrast-more">
         <a href="/ai-code-review/#example">Test the fix with five stock values</a>
       </p>
+    </div>
+  </section>
+
+  {/* Built-in Specs and Project Memory */}
+  <section class="band band-ruled" id="specs-memory" aria-labelledby="specs-memory-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="specs-memory-heading">Built-in Specs and Project Memory</h2>
+      <p class="section-intro">
+        Every task starts in a clean harness session, while your project keeps what the team learned in local SQLite —
+        isolated per project even in a shared folder, portable as Markdown, and withheld from blind reviews.
+      </p>
+
+      <ul class="contrast-row">
+        <li class="contrast-col contrast-col-featured">
+          <h3 class="item-title">Native Specs</h3>
+          <p>
+            Track objectives, milestones, and verifiable acceptance criteria with offline Mermaid diagrams and Markdown
+            export. Pausing a spec holds unstarted tasks, and finishing a task never auto-accepts criteria.
+          </p>
+        </li>
+        <li class="contrast-col">
+          <h3 class="item-title">Project Memory</h3>
+          <p>
+            Save decisions, verified findings, constraints, and failed attempts per project — never trapped in a single
+            chat thread. Every harness searches the same memory and supersedes stale entries with full audit history.
+          </p>
+        </li>
+        <li class="contrast-col">
+          <h3 class="item-title">Auto-attached, blind-safe</h3>
+          <p>
+            Task roles start each job in a fresh harness session with linked specs and relevant memory attached,
+            preventing context bloat while Chief and Counsel keep standing threads. Blind reviews always run fresh with
+            spec links and memory withheld at the host boundary.
+          </p>
+        </li>
+      </ul>
+
+      <SpecsAndMemory
+        caption="Native Specs track scope and verified criteria while per-project Memory carries decisions and findings across harnesses. Task roles start fresh with linked context attached automatically; blind reviews stay isolated at the host boundary."
+      />
     </div>
   </section>
 
@@ -162,7 +200,7 @@ const storeLive = storeRecord.status === "live";
             Plan in parallel with Private Counsel
           </h2>
           <p class="feature-intro">
-            While your team fixes the stock display, you can plan two features and a launch in three separate conversations.
+            While your team builds the current task, plan two features and a launch in three separate read-only threads.
           </p>
           <ul class="fact-list">
             <li><strong>Counsel 1</strong> · Plan back-in-stock alerts. Who gets notified first?</li>
@@ -170,7 +208,8 @@ const storeLive = storeRecord.status === "live";
             <li><strong>Counsel 3</strong> · Plan the marketing campaign. Which customers should hear about the launch?</li>
           </ul>
           <p class="feature-intro">
-            Each advisor is read-only. Their conversations stay separate, and only drafts you approve reach the Chief.
+            Each advisor inspects code, specs, memory, and board discussions without editing files. Their threads stay
+            isolated, and only drafts you approve reach the Chief.
           </p>
           <p class="contrast-more">
             <a href="/ai-coding-agents/#planning">Try three planning prompts</a> or <a href="/ai-code-review/#second-opinion">get a second opinion on a fix</a>.
@@ -183,6 +222,37 @@ const storeLive = storeRecord.status === "live";
             alt="ConsensFlow 4 workspace with two private Counsel panes, @counsel on Codex and @counsel2 on Claude Code, each giving a read-only second opinion beside the Chief of Staff and a compact Board that lists team members by role."
             summary="Two private Counsel panes, the Chief of Staff, and the compact Board side by side: read-only second opinions on the work in progress."
           />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Host Verification & Quota Controls */}
+  <section class="band band-ruled" id="verification-quotas" aria-labelledby="controls-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="controls-heading">Verify real apps and keep quotas moving</h2>
+      <p class="section-intro">
+        Choose how agents interact with browsers and desktops on each host, and protect team throughput across AI
+        subscriptions.
+      </p>
+
+      <div class="control-grid">
+        <div class="control-item">
+          <h3 class="item-title">Browser Use &amp; Computer Use: Native or ConsensFlow</h3>
+          <p>
+            Choose per host whether each harness keeps its own native browser and desktop tools or switches to
+            ConsensFlow&rsquo;s runtime wherever native tools can be turned off. Agents can verify live web apps in a
+            browser and, on interactive macOS desktops, control native desktop applications end to end.
+          </p>
+        </div>
+
+        <div class="control-item">
+          <h3 class="item-title">Quota visibility &amp; automatic recovery</h3>
+          <p>
+            Monitor live usage across supported subscriptions and set per-source thresholds to reserve capacity. When a
+            tier hits a limit, automatic quota recovery shifts unstarted tasks to the closest available tier in the same
+            role and schedules retries once reset times are known, while started work stays safely with its member.
+          </p>
         </div>
       </div>
     </div>
@@ -270,7 +340,7 @@ const storeLive = storeRecord.status === "live";
           <li>Hooks</li>
           <li>Slash commands</li>
           <li>Custom settings</li>
-          <li class="kept-item-wide">Any browser-use or computer-use you have enabled on a harness</li>
+          <li class="kept-item-wide">Native browser and desktop tools (or switch per host to ConsensFlow)</li>
         </ul>
       </div>
 
@@ -347,46 +417,6 @@ const storeLive = storeRecord.status === "live";
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  {/* Band 6: Built-in Specs and Project Memory */}
-  <section class="band band-ruled" id="specs-memory" aria-labelledby="specs-memory-heading">
-    <div class="site-wrap">
-      <h2 class="section-title" id="specs-memory-heading">Built-in Specs and Project Memory</h2>
-      <p class="section-intro">
-        Keep scope, acceptance criteria, and reusable project knowledge right beside the task board in local SQLite —
-        shared across every harness, portable as Markdown, and automatically withheld from blind reviews.
-      </p>
-
-      <ul class="contrast-row">
-        <li class="contrast-col contrast-col-featured">
-          <h3 class="item-title">Native Specs</h3>
-          <p>
-            Track objectives, milestones, and acceptance criteria with offline Mermaid diagrams and portable Markdown
-            export. Pausing a spec holds its unstarted tasks, and criteria stay open until verified — finishing a task
-            never auto-accepts them.
-          </p>
-        </li>
-        <li class="contrast-col">
-          <h3 class="item-title">Project Memory</h3>
-          <p>
-            Save decisions, verified findings, constraints, and failed attempts once. Every harness searches the same
-            project memory across fresh sessions and supersedes stale entries while keeping full audit history.
-          </p>
-        </li>
-        <li class="contrast-col">
-          <h3 class="item-title">Auto-attached, blind-safe</h3>
-          <p>
-            Regular tasks start with linked spec outlines and relevant memory attached so agents skip cold starts and
-            write back what they verify. Blind review tasks have spec links and memory withheld at the host boundary.
-          </p>
-        </li>
-      </ul>
-
-      <SpecsAndMemory
-        caption="Native Specs track scope and verified criteria while Project Memory carries decisions and findings across harnesses. Regular tasks receive linked context automatically; blind reviews stay isolated at the host boundary."
-      />
     </div>
   </section>
 
@@ -494,7 +524,8 @@ const storeLive = storeRecord.status === "live";
       </dl>
 
       <p class="roles-routing">
-        The Chief routes tasks by role and tier; the board picks the first free member regardless of harness. When a
+        Chief and Counsel keep standing threads on the project, while the 6 tiered roles start each task in a fresh
+        harness session with linked specs and project memory (or continue a prior task when explicitly routed). When a
         tier hits a usage limit, automatic quota recovery shifts unstarted work to the closest available tier and
         retries blocked members once a reset time is known.
       </p>

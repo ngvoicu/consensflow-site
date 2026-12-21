@@ -134,34 +134,34 @@ describe("markdown twins", () => {
     // before it commits, so the expected dates must not depend on which release is pinned.
     const release = { ...parseRelease(releaseJson), pubDate: "2026-12-10T14:51:33Z" };
     const compare = parseCompare(compareJson);
-    expect(sitemapDates({ ...release, pubDate: "2026-12-21T09:00:00Z" }, compare)).toEqual({
-      "/": "2026-12-21",
-      "/compare/": "2026-12-20",
-      "/ai-coding-agents/": "2026-12-18",
-      "/claude-code-codex/": "2026-12-18",
-      "/ai-code-review/": "2026-12-18",
-      "/benchmarks/": "2026-12-18",
-      "/compare/orca/": "2026-12-18",
-      "/compare/t3-code/": "2026-12-18",
-      "/privacy/": "2026-12-21",
-      "/code-signing/": "2026-12-21",
+    expect(sitemapDates({ ...release, pubDate: "2026-12-22T09:00:00Z" }, compare)).toEqual({
+      "/": "2026-12-22",
+      "/compare/": "2026-12-21",
+      "/ai-coding-agents/": "2026-12-21",
+      "/claude-code-codex/": "2026-12-21",
+      "/ai-code-review/": "2026-12-21",
+      "/benchmarks/": "2026-12-21",
+      "/compare/orca/": "2026-12-21",
+      "/compare/t3-code/": "2026-12-21",
+      "/privacy/": "2026-12-22",
+      "/code-signing/": "2026-12-22",
     });
     const dates = sitemapDates(release, compare);
     expect(dates).toEqual({
-      "/": "2026-12-20",
-      "/compare/": "2026-12-20",
-      "/ai-coding-agents/": "2026-12-18",
-      "/claude-code-codex/": "2026-12-18",
-      "/ai-code-review/": "2026-12-18",
-      "/benchmarks/": "2026-12-18",
-      "/compare/orca/": "2026-12-18",
-      "/compare/t3-code/": "2026-12-18",
+      "/": "2026-12-21",
+      "/compare/": "2026-12-21",
+      "/ai-coding-agents/": "2026-12-21",
+      "/claude-code-codex/": "2026-12-21",
+      "/ai-code-review/": "2026-12-21",
+      "/benchmarks/": "2026-12-21",
+      "/compare/orca/": "2026-12-21",
+      "/compare/t3-code/": "2026-12-21",
       "/privacy/": "2026-12-10",
       "/code-signing/": "2026-12-10",
     });
     const xml = sitemapXml(dates);
-    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/</loc>\n    <lastmod>2026-12-20</lastmod>");
-    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/compare/</loc>\n    <lastmod>2026-12-20</lastmod>");
+    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/</loc>\n    <lastmod>2026-12-21</lastmod>");
+    expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/compare/</loc>\n    <lastmod>2026-12-21</lastmod>");
     expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/privacy/</loc>\n    <lastmod>2026-12-10</lastmod>");
     expect(xml).toContain("<loc>https://consensflow.ngvoicu.dev/code-signing/</loc>\n    <lastmod>2026-12-10</lastmod>");
   });
@@ -218,6 +218,18 @@ describe("structured data", () => {
       primaryImageOfPage: { "@type": "ImageObject", url: `${SITE_ORIGIN}/og/default.png`, width: 1200, height: 630 },
     });
     expect(homeGraph.find((node) => node["@type"] === "BreadcrumbList")).toBeUndefined();
+
+    const orcaGraph = pageGraph({ path: "/compare/orca/", title: "ConsensFlow 4 vs Orca | ConsensFlow 4", description: "Compare." });
+    expect(orcaGraph.find((node) => node["@type"] === "BreadcrumbList")).toEqual({
+      "@type": "BreadcrumbList",
+      "@id": "https://consensflow.ngvoicu.dev/compare/orca/#breadcrumb",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
+        { "@type": "ListItem", position: 2, name: "Compare", item: `${SITE_ORIGIN}/compare/` },
+        { "@type": "ListItem", position: 3, name: "ConsensFlow 4 vs Orca", item: `${SITE_ORIGIN}/compare/orca/` },
+      ],
+    });
+    expect(orcaGraph.at(-1)).toMatchObject({ dateModified: "2026-12-21" });
 
     for (const path of PAGE_PATHS) {
       const g = pageGraph({ path, title: `Title ${path} — ConsensFlow 4`, description: "Desc." });

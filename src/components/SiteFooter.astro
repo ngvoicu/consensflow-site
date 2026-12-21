@@ -1,12 +1,21 @@
 ---
 import { PRODUCT_NAME, RELEASES_URL, REPOSITORY_URL } from "../core/product-agents.ts";
 
+const guideLinks: readonly { label: string; href: string }[] = [
+  { label: "Team sizing", href: "/ai-coding-agents/" },
+  { label: "Claude Code & Codex", href: "/claude-code-codex/" },
+  { label: "AI code review", href: "/ai-code-review/" },
+  { label: "Benchmarks", href: "/benchmarks/" },
+  { label: "vs Orca", href: "/compare/orca/" },
+  { label: "vs T3 Code", href: "/compare/t3-code/" },
+];
+
 const footerLinks: readonly { label: string; href: string }[] = [
-  { label: "GitHub", href: REPOSITORY_URL },
-  { label: "Releases", href: RELEASES_URL },
   { label: "Compare", href: "/compare/" },
   { label: "Code signing", href: "/code-signing/" },
   { label: "Privacy", href: "/privacy/" },
+  { label: "GitHub", href: REPOSITORY_URL },
+  { label: "Releases", href: RELEASES_URL },
 ];
 ---
 
@@ -20,7 +29,7 @@ const footerLinks: readonly { label: string; href: string }[] = [
         </p>
       </div>
 
-      <nav aria-label="Footer">
+      <nav class="site-footer-nav" aria-label="Footer">
         <ul class="site-footer-links">
           {
             footerLinks.map((item) => (
@@ -32,6 +41,19 @@ const footerLinks: readonly { label: string; href: string }[] = [
         </ul>
       </nav>
     </div>
+
+    <nav class="site-footer-guides" aria-label="Engineering guides">
+      <span class="site-footer-label">Guides</span>
+      <ul class="site-footer-links">
+        {
+          guideLinks.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
 
     <p class="site-footer-legal">
       Third-party product names, logos, and icons belong to their respective owners and are used for identification only.

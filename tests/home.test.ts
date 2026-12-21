@@ -241,21 +241,32 @@ describe("home page", () => {
     expect(homePage).toMatch(/Built-in\s+Specs, Project Memory, and cross-harness History stay a click away\./);
   });
 
-  it("explains built-in Specs and Project Memory with an accessible schematic and aligned ASCII mirror", () => {
-    const capAt = homePage.indexOf('id="capabilities"');
+  it("explains built-in Specs and Project Memory early on the page with an accessible schematic and aligned ASCII mirror", () => {
+    const relayAt = homePage.indexOf('id="how-it-works"');
     const smAt = homePage.indexOf('id="specs-memory"');
-    const switchAt = homePage.indexOf('id="switch-heading"');
-    expect(capAt).toBeGreaterThan(-1);
-    expect(smAt).toBeGreaterThan(capAt);
-    expect(switchAt).toBeGreaterThan(smAt);
+    const counselAt = homePage.indexOf('id="counsel"');
+    const controlsAt = homePage.indexOf('id="verification-quotas"');
+    const workspaceAt = homePage.indexOf('id="workspace"');
+    expect(relayAt).toBeGreaterThan(-1);
+    expect(smAt).toBeGreaterThan(relayAt);
+    expect(counselAt).toBeGreaterThan(smAt);
+    expect(controlsAt).toBeGreaterThan(counselAt);
+    expect(workspaceAt).toBeGreaterThan(controlsAt);
 
-    const smBand = homePage.slice(smAt, switchAt);
+    const smBand = homePage.slice(smAt, counselAt);
     expect(smBand).toContain('aria-labelledby="specs-memory-heading"');
     expect(smBand).toContain("Built-in Specs and Project Memory");
     expect(smBand).toContain("Native Specs");
     expect(smBand).toContain("Project Memory");
     expect(smBand).toContain("Auto-attached, blind-safe");
+    expect(smBand).toContain("clean harness session");
+    expect(smBand).toContain("isolated per project");
     expect(smBand).toContain("<SpecsAndMemory");
+
+    const controlsBand = homePage.slice(controlsAt, workspaceAt);
+    expect(controlsBand).toContain('aria-labelledby="controls-heading"');
+    expect(controlsBand).toContain("Browser Use &amp; Computer Use: Native or ConsensFlow");
+    expect(controlsBand).toContain("Quota visibility &amp; automatic recovery");
 
     expect(specsMemoryDiagram).toContain('role="img"');
     expect(specsMemoryDiagram).toContain("aria-labelledby={`${titleId} ${descId}`}");

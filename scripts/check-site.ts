@@ -104,11 +104,11 @@ export const UNSHIPPED_DENIED: readonly RegExp[] = [
 ];
 
 /**
- * Claims of what ConsensFlow 4 does not ship (SPEC §2) that a sentence may still make when it credits them to the
- * harness: ConsensFlow 4 runs each harness CLI unmodified, so whatever browser or computer use that harness has stays
- * available (D-11, Band 3 of /, and /compare/'s `unmodified-cli-setup` row).
+ * Claims of what ConsensFlow 4 does not ship (SPEC §2) that a sentence may still make when it credits them to another
+ * tool or harness. Host-level Browser Use and Computer Use are shipped as selectable Native or ConsensFlow options;
+ * ConsensFlow 4 still ships no embedded in-app browser pane.
  */
-export const UNSHIPPED_UNLESS_HARNESS: readonly RegExp[] = [/\bembedded browser\b/i, /\bcomputer[- ]use\b/i];
+export const UNSHIPPED_UNLESS_HARNESS: readonly RegExp[] = [/\bembedded browser\b/i];
 
 /**
  * What credits a capability to the harness, read within one sentence (or one table cell or list item): "each
@@ -121,8 +121,8 @@ export const HARNESS_ATTRIBUTION: readonly RegExp[] = [
   /\b(?:each|every)\s+harness['’]s\b/i,
 ];
 
-/** On / only: ConsensFlow 4 itself ships no browser, whoever the sentence credits. */
-export const HOME_UNSHIPPED_DENIED: readonly RegExp[] = [/\bbuilt-in browser\b/i, /\bships?\b[^.;\n]{0,80}\bbrowser\b/i];
+/** On / only: ConsensFlow 4 ships no embedded or built-in preview browser pane. */
+export const HOME_UNSHIPPED_DENIED: readonly RegExp[] = [/\bbuilt-in browser\b/i, /\bembedded browser\b/i];
 
 export const COMPANION_SENTENCE =
   "None of these are required — every harness works directly with its own login or API key, and ConsensFlow 4 never proxies model traffic.";

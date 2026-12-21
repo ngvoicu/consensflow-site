@@ -1,14 +1,15 @@
 ---
 import Guide from "../../layouts/Guide.astro";
 ---
-<Guide path="/ai-coding-agents/" title="How to work with AI coding agents | ConsensFlow 4"
+<Guide path="/ai-coding-agents/" title="Coordinate AI Coding Agents as a Team | ConsensFlow 4"
   heading="How many AI coding agents do you need?"
-  description="Plan two features and a marketing campaign with Private Counsel, then decide what to share with the Chief and when to add a worker.">
-  <p>Start with one Chief. Add a worker when you can name a separate piece of work and say how you will know it is finished.
-    If you’re still deciding what to build, open a private conversation with Counsel.</p>
+  description="Plan features with Private Counsel, run tasks in clean harness sessions with Specs and Project Memory, and scale AI coding agents without bloat.">
+  <p>Start with one Chief. Add a worker when you can name a separate piece of work and how to verify it.
+    If you are still deciding what to build, open a private conversation with Counsel.</p>
+
   <h2 id="planning">Plan two features and a launch in parallel</h2>
-  <p>Imagine your store keeps selling out. You can explore each idea with a different Counsel while the Chief
-    continues the current task. Try one of these prompts in each conversation.</p>
+  <p>Imagine your store keeps selling out. You can explore three directions with separate Counsels while the Chief
+    keeps shipping the current task. Each Counsel is read-only and isolated from the others:</p>
   <ol>
     <li><strong>Back-in-stock alerts.</strong> “We have 20 items coming in and 100 people waiting.
       Compare notifying everyone at once with inviting customers in batches. What would be fair?”</li>
@@ -17,24 +18,35 @@ import Guide from "../../layouts/Guide.astro";
     <li><strong>Marketing.</strong> “Plan a launch for returning customers. Draft an email about stock alerts
       that makes it clear an alert doesn’t reserve an item.”</li>
   </ol>
-  <p>Suppose you choose alerts and put preorders on hold. Ask the first Counsel to draft a brief for the Chief.
-    Approve that draft when you’re ready. The preorder discussion and the marketing copy stay private.
-    You can also <a href="/ai-code-review/#second-opinion">ask for an independent review</a> once the team has a change to show.</p>
-  <h2>One small change</h2>
-  <p>A label is wrong in the checkout. Ask the Chief to correct it, show where the text appears and run the relevant checks.
-    You can review that change in one terminal without opening a task for another agent.</p>
-  <h2>Two pieces of work</h2>
-  <p>Now imagine checkout lets a customer buy the last item twice. Someone needs to reproduce two simultaneous orders.
-    Someone else needs to change how the store reserves stock. A useful brief gives each agent a clear boundary.</p>
+  <p>When you pick alerts and pause preorders, ask the first Counsel to draft a brief for the Chief.
+    Approve that draft when ready; the other discussions stay private.
+    Once the team reports a change, you can <a href="/ai-code-review/#second-opinion">ask for an independent review</a>.</p>
+
+  <h2>Clean task sessions backed by Specs and Project Memory</h2>
+  <p>Long single-agent chats accumulate unrelated history until accuracy drops. In ConsensFlow 4, Chief and Counsel
+    keep standing threads on the project, while task roles (Worker, Tester, Reviewer, Architect, Designer) start each
+    task in a <strong>fresh, clean harness session</strong>.</p>
+  <p>Agents do not start blind: regular tasks automatically receive the brief, linked <strong>Native Specs</strong>,
+    and relevant <strong>Project Memory</strong>, and save verified decisions or failed attempts when they finish.
+    Memory is isolated per project even when several projects share one folder, and every harness searches the same record.</p>
+
+  <h2>One small change vs. parallel work</h2>
+  <p><strong>One small change:</strong> if a checkout label is wrong, ask the Chief to fix it directly and run the checks
+    in one terminal without delegating.</p>
+  <p><strong>Two pieces of work:</strong> if checkout lets a customer buy the last item twice, split by clear boundaries:</p>
   <ol>
-    <li><strong>Worker one</strong> writes a failing test in the checkout test folder and reports how to reproduce it.</li>
-    <li><strong>Worker two</strong> waits for that test, then changes the reservation logic and shows the result.</li>
-    <li><strong>The Chief</strong> reviews both changes together and checks that a failed payment releases the reservation.</li>
+    <li><strong>Worker 1</strong> writes a failing test reproducing two simultaneous orders.</li>
+    <li><strong>Worker 2</strong> waits on that task, fixes the stock reservation logic, and reports test output.</li>
+    <li><strong>Reviewer or Tester</strong> verifies the patch and confirms a failed payment releases the hold.</li>
+    <li><strong>Chief</strong> inspects the evidence and accepts the task against the spec criteria.</li>
   </ol>
-  <p>The team normally shares a folder. If two workers need to edit the same file, queue one behind the other or ask
-    the agents to use separate Git worktrees, which give each change its own working copy.</p>
-  <h2>A second opinion without a second editor</h2>
-  <p>Ask a private Counsel what happens if payment succeeds but the connection drops. It can inspect the code,
-    project board and discussions without changing files. You can send its draft to the Chief if the concern is worth pursuing.</p>
-  <p>Try <a href="/claude-code-codex/">pairing Claude Code with Codex</a> or <a href="/benchmarks/">measure whether another agent helps</a> before adding more workers.</p>
+  <p>The team works in one shared folder by default, even without Git. If two workers must edit the same files,
+    sequence them with task dependencies or ask the agents to use separate Git worktrees.</p>
+
+  <h2>Keep teams moving across usage limits</h2>
+  <p>As teams grow across subscriptions, monitor live usage in the app and set per-source thresholds to reserve capacity.
+    When a tier hits a limit, automatic quota recovery shifts unstarted tasks to the closest available tier in the same
+    role and schedules retries once limits reset.</p>
+
+  <p>Next: <a href="/claude-code-codex/">pair Claude Code with Codex</a> or <a href="/benchmarks/">benchmark solo vs. team runs</a>.</p>
 </Guide>

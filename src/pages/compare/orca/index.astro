@@ -1,29 +1,41 @@
 ---
 import Guide from "../../../layouts/Guide.astro";
 ---
-<Guide path="/compare/orca/" title="ConsensFlow 4 vs Orca for coding teams"
-  heading="ConsensFlow vs Orca"
-  description="Compare Orca and ConsensFlow on a stock display bug. See how each coordinates workers, separates edits and handles a decision during review.">
-  <p>Both tools can coordinate workers and handle questions that block a task. The choice comes down to how you want
-    to separate edits and where you want to review the result.</p>
-  <h2>One task, two ways to handle it</h2>
-  <p>Imagine a worker fixes a stock label that displays “unknown” for zero. Another worker is already changing checkout.
-    Can they work independently, and who decides what a missing count means?</p>
-  <h2>With Orca</h2>
-  <p>An Orca coordinator can give a worker the current Git working copy or create a separate one for the task.
-    Work can depend on earlier tasks. A worker can stop for a decision, such as whether a missing count should disable checkout,
-    and the coordinator resolves it.</p>
-  <p>Choose Orca if you want to keep parallel changes in separate working copies and put review comments directly on changed lines.
-    That is handy when the two patches touch the same component.</p>
-  <h2>With ConsensFlow</h2>
-  <p>The Chief can sequence the tasks on a shared board. Agents normally work in the same project folder,
-    even without Git. If they need separate working copies, ask the agents to create them.</p>
-  <p>When the worker reports success, you can privately ask a read-only Counsel to check the supplier’s data contract.
-    You decide which concerns to pass to the Chief before it accepts the task. Review the changed lines in your usual editor.</p>
-  <p>Choose ConsensFlow if you want a shared project folder, the original coding terminals and a private second opinion
-    alongside the task history.</p>
-  <h2>Check the details</h2>
+<Guide path="/compare/orca/" title="ConsensFlow 4 vs Orca for AI Engineering Teams"
+  heading="ConsensFlow 4 vs Orca"
+  description="Compare ConsensFlow 4 and Orca on task coordination, specs and project memory, clean task sessions, browser verification, Git worktrees and review.">
+  <p>Both ConsensFlow 4 and Orca coordinate multiple coding agents, sequence dependent work, and surface blocking
+    questions. The real difference is how they manage project knowledge, working copies, verification tools, and review boundaries.</p>
+
+  <h2>How they handle a parallel engineering task</h2>
+  <p>Suppose one worker fixes a stock label that prints “unknown” for zero while another updates checkout.
+    Both need clear boundaries, shared decisions, and an independent check before acceptance.</p>
+
+  <h2>Where Orca shines</h2>
+  <ul>
+    <li><strong>Per-task Git worktrees &amp; inline diff review:</strong> Orca coordinators can give each worker its own Git
+      worktree and let you leave review comments directly on changed lines inside the app.</li>
+    <li><strong>In-app preview browser &amp; broader surfaces:</strong> Orca ships a built-in browser with Design Mode,
+      desktop builds for Linux as well as macOS and Windows, phone alerts, and chat bots for Slack, Linear, and GitHub.</li>
+  </ul>
+  <p>Choose Orca if you want managed Git worktrees per worker, inline diff comments, a built-in preview browser, and
+    desktop builds for Linux or phone companion alerts.</p>
+
+  <h2>Where ConsensFlow 4 shines</h2>
+  <ul>
+    <li><strong>Structured Specs &amp; per-project Memory:</strong> keep objectives, verifiable criteria, decisions, and
+      failed attempts in local SQLite per project — isolated even when multiple projects share one folder, with no forced Git worktrees.</li>
+    <li><strong>Clean task sessions &amp; host-isolated blind reviews:</strong> task roles start each job in a fresh, unmodified
+      terminal session with linked specs and memory attached, while blind reviews withhold spec links and memory at the host boundary.</li>
+    <li><strong>Private Counsel &amp; operational controls:</strong> consult up to 3 read-only advisors in parallel (every draft
+      waits for your approval), choose Native or ConsensFlow per host for Browser Use and Computer Use, and rely on quota
+      thresholds and automatic recovery across subscriptions.</li>
+  </ul>
+  <p>Choose ConsensFlow 4 if you want unmodified CLI terminals, clean per-task sessions backed by structured Specs and
+    Project Memory, Private Counsel, and strict separation between execution and verified acceptance.</p>
+
+  <h2>Check the primary sources</h2>
   <p>Read <a href="https://orca.dev/docs/cli/orchestration">Orca’s orchestration guide</a>,
-    the <a href="https://github.com/stablyai/orca">Orca overview</a> and the <a href="https://github.com/ngvoicu/consensflow-4#workspace--team-model">ConsensFlow team model</a>.</p>
-  <p><a href="/ai-code-review/">Try the stock review</a> or <a href="/compare/">see the full comparison with sources</a>.</p>
+    the <a href="https://github.com/stablyai/orca">Orca repository</a>, and the <a href="https://github.com/ngvoicu/consensflow-4#workspace--team-model">ConsensFlow 4 team model</a>.</p>
+  <p><a href="/ai-code-review/">Try the stock review example</a> or <a href="/compare/">see the full five-tool comparison with sources</a>.</p>
 </Guide>

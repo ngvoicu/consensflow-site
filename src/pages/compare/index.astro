@@ -13,7 +13,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const title = "Compare ConsensFlow 4 vs Orca, T3 Code, bb & cmux";
 const description =
-  "How ConsensFlow 4 compares with Orca, T3 Code, bb, and cmux on terminals, task boards, worktrees, remote machines, and platforms, with sources.";
+  "Compare ConsensFlow 4 with Orca, T3 Code, bb and cmux on terminals, specs, project memory, browser verification, quotas and remote SSH hosts.";
 
 const compare = parseCompare(compareJson);
 const release = parseRelease(releaseJson);
@@ -57,9 +57,9 @@ const cf4Class = (key: CompareToolKey): string | undefined => (key === "cf4" ? "
       <header class="stack">
         <h1 class="page-title">ConsensFlow 4 vs Orca, T3 Code, bb, and cmux</h1>
         <p class="lede">
-          ConsensFlow 4 lets you start with a single Chief or scale to a coordinated team of coding agents, each in its
-          own real terminal, around a shared task board. Here is how it compares with four other open-source
-          coding-agent orchestrators and terminal workspaces, including where they go further.
+          ConsensFlow 4 coordinates an AI engineering team in unmodified CLI terminals with native specs, per-project
+          memory, clean task sessions, selectable browser and desktop verification, and quota recovery. Here is how it
+          compares with four other open-source coding-agent tools, including where they go further.
         </p>
         <p>For a closer look, compare ConsensFlow with <a href="/compare/orca/">Orca</a> or <a href="/compare/t3-code/">T3 Code</a> on the same engineering task.</p>
       </header>
@@ -118,13 +118,13 @@ const cf4Class = (key: CompareToolKey): string | undefined => (key === "cf4" ? "
       <section class="stack" aria-labelledby="choose-cf4">
         <h2 class="section-title" id="choose-cf4">When to choose ConsensFlow 4</h2>
         <p class="section-intro">
-          Choose ConsensFlow 4 if you want to start with a single Chief or scale to a coordinated team across several
-          harnesses: up to 3 optional private Counsels and 6 tiered task roles (Worker, Frontend Designer, Architect /
-          Advisor, Reviewer, Tester, and Image Designer) sharing one task board with built-in Specs and Project Memory,
-          each in its own unmodified terminal UI with the logins, MCP servers, and slash commands you already set up. One shared project
-          folder can hold multiple independent projects, such as development, an independent review, and release
-          preparation, each with its own team, board, tasks, and history, with no forced git worktrees. It runs on macOS
-          and Windows and reaches agents on a remote machine over SSH.
+          Choose ConsensFlow 4 when you want an AI engineering team with clear governance across unmodified terminals:
+          one Chief, up to 3 optional private Counsels, and 6 tiered task roles (Worker, Frontend Designer, Architect /
+          Advisor, Reviewer, Tester, and Image Designer) sharing one task board with built-in Specs and project-scoped
+          Memory. Task roles start each job in a clean harness session with linked specs and memory attached, while
+          blind reviews stay isolated at the host boundary. Choose Native or ConsensFlow per host for Browser Use and
+          Computer Use, track quotas with automatic tier recovery, run multiple independent projects in one folder
+          without forced Git worktrees, and connect over SSH to remote machines.
         </p>
         <p><a href="/#install">Install ConsensFlow 4</a></p>
       </section>

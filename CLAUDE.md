@@ -52,8 +52,10 @@ the policy pages). `scripts/check-site.ts` (WEB-10) enforces this denylist case-
 - Changelog: `changelog`, `what's new`, `New in 4`, `release notes`, and any `4.x.y` version outside `[data-release]`.
 - Site-wide: `.msix` in any `href` or in `release.json`; `Consulting`; `partner` / `partnership`; JSON-LD keys
   `founder`, `offers`, `aggregateRating`, `review`, `award`, `interactionStatistic`.
-- Unshipped claims: embedded browser, computer use, a Linux desktop/GUI/app, mobile/iOS/Android apps, a diff viewer,
-  a pull-request UI. On `/compare/` the ConsensFlow 4 cell for these reads `No`.
+- Unshipped claims: embedded browser (in-app preview browser), a Linux desktop/GUI/app, mobile/iOS/Android apps,
+  a diff viewer, a pull-request UI. On `/compare/` the ConsensFlow 4 cell for these reads `No`. (Host-level Browser
+  Use and Computer Use are shipped as selectable Native or ConsensFlow modes; desktop Computer Use in the pinned
+  release covers interactive macOS sessions.)
 - Migration promises: `~/.consensflow` without `4`, `migrate`, `import from ConsensFlow 3`.
 - Private strings: runtime `PII_DENY_PATTERNS` only, never committed.
 

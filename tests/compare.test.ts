@@ -58,17 +58,17 @@ describe("compare.json", () => {
     expect(readText("src/data/compare.json")).not.toMatch(retired);
     expect(comparePage).not.toMatch(retired);
     expect(row(compare, "primary-model").cells.cf4.value).toBe(
-      "Start with one Chief or scale to a coordinated team of coding agents on a shared task board",
+      "AI engineering team on a shared task board with native specs, project memory, clean task sessions, and isolated reviews",
     );
     const taskBoard = row(compare, "task-board").cells.cf4;
     expect(taskBoard.value).toBe(
-      "Yes — a Chief, up to 3 optional private Counsels, and 6 tiered task roles (Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, Image Designer) share one board with built-in Specs and Project Memory",
+      "Yes — a Chief, up to 3 optional private Counsels, and 6 tiered task roles (Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, Image Designer) with fresh task sessions, built-in Specs, project-scoped Memory, and automatic quota recovery",
     );
-    expect(taskBoard.checked).toBe("2026-12-20");
+    expect(taskBoard.checked).toBe("2026-12-21");
     expect(comparePage).toMatch(
-      /up to 3 optional private Counsels and 6 tiered task roles \(Worker, Frontend Designer, Architect \/\s+Advisor, Reviewer, Tester, and Image Designer\) sharing one task board with built-in Specs and Project Memory/,
+      /up to 3 optional private Counsels, and 6 tiered task roles \(Worker, Frontend Designer, Architect \/\s+Advisor, Reviewer, Tester, and Image Designer\) sharing one task board with built-in Specs and project-scoped\s+Memory/,
     );
-    expect(lastChecked(compare)).toBe("2026-12-20");
+    expect(lastChecked(compare)).toBe("2026-12-21");
   });
 
   it("gives every cell a non-empty value, an https:// source and a YYYY-MM-DD checked date", () => {
@@ -108,44 +108,40 @@ describe("compare.json", () => {
   it("states the shared project folder without Git, independent projects in it, worktrees left to the agents", () => {
     const cell = row(compare, "worktrees").cells.cf4;
     expect(cell.value).toMatch(
-      /^One shared project folder that works even without Git and can hold several independent projects, each with its own team, board, tasks, and history; /,
+      /^One shared project folder that works even without Git and can hold several independent projects, each with its own team, board, tasks, specs, memory, and history; /,
     );
     expect(cell.value).toContain("runs no git commands and never forces worktrees");
     expect(cell.value).toContain("task dependencies");
     expect(cell.value).toContain("lets agents decide when to branch or use a worktree");
     expect(cell.source).toBe("https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics");
-    expect(cell.checked).toBe("2026-12-16");
+    expect(cell.checked).toBe("2026-12-21");
   });
 
   describe("the unmodified CLI & native harness setup row", () => {
     const setup = row(compare, "unmodified-cli-setup");
 
-    it("sits right after the terminal row, checked 2026-12-11 against each project's own docs", () => {
+    it("sits right after the terminal row, with verified sources against each project's own docs", () => {
       expect(setup.label).toBe("Unmodified CLI & native harness setup");
       const ids = compare.rows.map((entry) => entry.id);
       expect(ids.indexOf("unmodified-cli-setup")).toBe(ids.indexOf("real-terminals") + 1);
       expect(Object.fromEntries(COMPARE_TOOL_KEYS.map((key) => [key, setup.cells[key].source]))).toEqual({
-        cf4: "https://github.com/ngvoicu/consensflow-4/blob/main/README.md#key-characteristics",
+        cf4: "https://github.com/ngvoicu/consensflow-4/blob/main/apps/ui/src/app/dialogs/CapabilitiesSection.tsx",
         orca: "https://github.com/stablyai/orca/blob/main/README.md",
         t3code: "https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-acp.md",
         bb: "https://github.com/get-bb/bb/blob/main/packages/bb-app/README.md#provider-credentials",
         cmux: "https://github.com/manaflow-ai/cmux/blob/main/README.md",
       });
-      for (const key of COMPARE_TOOL_KEYS) expect(setup.cells[key].checked, key).toBe("2026-12-11");
+      expect(setup.cells.cf4.checked).toBe("2026-12-21");
+      for (const key of COMPARE_TOOL_KEYS.filter((tool) => tool !== "cf4")) expect(setup.cells[key].checked, key).toBe("2026-12-11");
     });
 
-    it("credits browser and computer use to each harness, not to ConsensFlow 4", () => {
+    it("states unmodified CLI preservation plus selectable Native or ConsensFlow Browser Use and Computer Use", () => {
       const cf4 = setup.cells.cf4.value;
       expect(cf4).toMatch(/^Yes — unmodified CLIs, zero writes to your harness configs; /);
       for (const kept of ["connectors", "MCP servers", "plugins", "extensions", "skills", "hooks", "slash commands"]) {
         expect(cf4).toContain(kept);
       }
-      expect(cf4).toContain("each harness's own browser and computer use work in every role");
-      // The row's exemption covers only that attribution: the term appears once, credited to the harness, and in no
-      // other tool's cell.
-      expect(cf4.match(/computer use/gi)).toEqual(["computer use"]);
-      expect(cf4.replace("each harness's own browser and computer use", "")).not.toMatch(/computer use/i);
-      for (const key of COMPARE_TOOL_KEYS.filter((tool) => tool !== "cf4")) expect(setup.cells[key].value, key).not.toMatch(/computer use/i);
+      expect(cf4).toContain("switch Browser Use and Computer Use per host to ConsensFlow");
     });
 
     it("keeps Orca and cmux as CLI terminals and T3 Code and bb as thread UIs that also run ACP agents", () => {
@@ -250,9 +246,9 @@ describe("compare.json", () => {
       expect(() => parseCompare(data)).toThrow(/denied term/);
     });
 
-    it.each(["primary-model", "embedded-browser", "real-terminals"])("computer use outside the native-setup row (%s)", (id) => {
+    it.each(["primary-model", "unmodified-cli-setup", "real-terminals"])("embedded browser in any cell (%s)", (id) => {
       const data = dataset();
-      row(data, id).cells.orca.value = "Yes — built-in computer use";
+      row(data, id).cells.orca.value = "Yes — an embedded browser";
       expect(() => parseCompare(data)).toThrow(/denied term/);
     });
 

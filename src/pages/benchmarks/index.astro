@@ -1,25 +1,33 @@
 ---
 import Guide from "../../layouts/Guide.astro";
 ---
-<Guide path="/benchmarks/" title="Benchmark solo and team coding agents | ConsensFlow 4"
+<Guide path="/benchmarks/" title="Benchmark Solo vs Team Coding Agents | ConsensFlow 4"
   heading="Is a second agent worth it?"
-  description="Compare one coding agent with a team on the same task. Track missed requirements, review time, intervention and cost with a repeatable test.">
-  <p>A second agent earns its place when it catches a mistake or saves you work worth more than the extra time and cost.
-    This is a test you can run on your project. We have no measured agent scores to report here yet.</p>
+  description="Compare a single coding agent against an AI engineering team with specs, project memory and clean task sessions using a repeatable scorecard.">
+  <p>A multi-agent team earns its cost when clean task sessions, structured specs, and independent review catch bugs or
+    cut your supervision time by more than the extra tokens. Below is a repeatable test you can run on your own codebase.
+    We publish no invented scores here.</p>
+
   <h2>Pick a change with a hidden risk</h2>
-  <p>Start with a bug you have already fixed. Save the original requirements and a copy of the project from before the fix.
-    Set aside the final patch and a test that would catch a tempting shortcut. Use clean copies without the Git history, later patches or secrets.</p>
-  <p>For a practice run, use the <a href="/ai-code-review/#example">stock display example</a>.
-    Give both runs just the original function and this brief. Keep the four checks for your own review.</p>
+  <p>Start with a real bug you have already fixed. Save the requirements and a clean copy of the project from before the
+    fix, without Git history, later patches, or secrets. Keep the final patch and a hidden regression test aside for scoring.</p>
+  <p>For a quick practice run, use the <a href="/ai-code-review/#example">stock display example</a> with just the original
+    function and this brief:</p>
   <blockquote><p>Show zero when an item is sold out. A missing or null count must still display “unknown”.
     Show the change and the tests you ran. Explain any assumptions about the input.</p></blockquote>
+
   <h2>Run the same task twice</h2>
   <ol>
-    <li><strong>Solo.</strong> Give one Chief the brief in a fresh project. Ask it to implement and review the change itself.</li>
-    <li><strong>Team.</strong> Start from an identical clean copy in a separate project. Have the Chief delegate the change to a worker and check the report before accepting it.</li>
-    <li><strong>Control the differences.</strong> Use the same model, tools, permissions and total time limit. Record any help you give. Try a different model or a private advisor in a separate experiment.</li>
-    <li><strong>Check both patches.</strong> Hide which run produced each patch, run your reserved tests and read the changed lines. Count a timeout as an unfinished run.</li>
+    <li><strong>Solo.</strong> Give one Chief the brief in a fresh project. Ask it to implement and check the fix itself.</li>
+    <li><strong>Team.</strong> Start from an identical clean copy in a separate project (remembering each project has isolated
+      Specs and Project Memory even in one folder). Have the Chief delegate implementation to a Worker in a clean session
+      and verify the patch with a blind Reviewer or Tester before accepting.</li>
+    <li><strong>Control variables.</strong> Keep the same model, tools, permissions, and time budget. Test mixed harnesses
+      or Private Counsel in a separate trial so you know what drove the difference.</li>
+    <li><strong>Score blind.</strong> Hide which run produced each patch, run your reserved tests, and inspect the diff.
+      Count a timeout as an unfinished run.</li>
   </ol>
+
   <h2>Keep a scorecard for each run</h2>
   <pre><code>{`Task and starting revision
 Solo or team / model and settings
@@ -29,11 +37,12 @@ Minutes to an acceptable patch
 Your minutes spent intervening
 Total usage across all terminals
 Reason to accept or return`}</code></pre>
-  <p>Record unknown usage as unknown. If you pay a subscription, compare usage against your limits where available.
-    A second terminal can use more of the same allowance.</p>
+  <p>Record unknown usage as unknown. Watch subscription usage directly when supported; running parallel terminals
+    draws from the same account unless you mix harnesses or plans.</p>
+
   <h2>Make the decision</h2>
-  <p>Reject a patch that fails a required case, however fast it arrived. If both pass, compare your review time and total usage.
-    Alternate which setup goes first across several real tasks and keep failed runs in the record.
-    A four-case exercise can teach the method. It cannot tell you which setup wins across a whole codebase.</p>
-  <p><a href="/ai-coding-agents/">Choose a team size for the next task</a>.</p>
+  <p>Reject any patch that fails a required case, however fast it finished. If both pass, weigh your review time against
+    total usage across several real tasks and keep failed runs in the record. A four-case exercise teaches the method;
+    your own repository tells you where a team pays off.</p>
+  <p><a href="/ai-coding-agents/">Choose a team size for your next task</a> or <a href="/compare/">compare ConsensFlow with other orchestrators</a>.</p>
 </Guide>
