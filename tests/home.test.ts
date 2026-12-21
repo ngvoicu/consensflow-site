@@ -266,7 +266,9 @@ describe("home page", () => {
     const controlsBand = homePage.slice(controlsAt, workspaceAt);
     expect(controlsBand).toContain('aria-labelledby="controls-heading"');
     expect(controlsBand).toContain("Browser Use &amp; Computer Use: Native or ConsensFlow");
+    expect(controlsBand).toContain('slot="host-capabilities"');
     expect(controlsBand).toContain("Quota visibility &amp; automatic recovery");
+    expect(controlsBand).toContain('slot="quota-management"');
 
     expect(specsMemoryDiagram).toContain('role="img"');
     expect(specsMemoryDiagram).toContain("aria-labelledby={`${titleId} ${descId}`}");
@@ -348,9 +350,17 @@ describe("home page", () => {
       ...LAYOUT_CONTROLS.map((entry) => entry.screen.slot),
     ];
     const imported = Object.keys(screensJson.screens).sort();
-    expect(imported).toHaveLength(15);
+    expect(imported).toHaveLength(17);
     expect([...new Set(wired)].sort()).toEqual(imported);
-    expect(slotsIn(homePage)).toEqual(["hero-team", "counsel-workspace", "remote-machines", "switch-harness", "team-setup"]);
+    expect(slotsIn(homePage)).toEqual([
+      "hero-team",
+      "counsel-workspace",
+      "host-capabilities",
+      "quota-management",
+      "remote-machines",
+      "switch-harness",
+      "team-setup",
+    ]);
     expect(homePage).toMatch(/slot="hero-team"\s+ratio="9\/5"\s+priority=\{true\}/);
   });
 

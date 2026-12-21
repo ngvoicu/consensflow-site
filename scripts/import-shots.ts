@@ -34,6 +34,8 @@ export const SLOTS = [
   "config-03-chief-team",
   "config-04-full-team",
   "counsel-workspace",
+  "host-capabilities",
+  "quota-management",
   "pane-folded-rails",
   "pane-peek-projects",
   "pane-peek-board",
@@ -46,9 +48,9 @@ export const SLOTS = [
 ] as const;
 export type Slot = (typeof SLOTS)[number];
 
-/** Owner Gate 1, as m-5075 records it. Fixed values, so a re-import writes the same manifest. */
-export const APPROVED_BY = "owner (approved 2026-12-17, m-5075)";
-export const APPROVED_DATE = "2026-12-17";
+/** Owner Gate 1 approval record. Fixed values, so a re-import writes the same manifest. */
+export const APPROVED_BY = "owner (approved 2026-12-21)";
+export const APPROVED_DATE = "2026-12-21";
 
 /** One encoded variant: its width, starting quality, legibility floor and soft byte budget. */
 interface Variant {

@@ -236,24 +236,48 @@ const storeLive = storeRecord.status === "live";
         subscriptions.
       </p>
 
-      <div class="control-grid">
-        <div class="control-item">
-          <h3 class="item-title">Browser Use &amp; Computer Use: Native or ConsensFlow</h3>
-          <p>
-            Choose per host whether each harness keeps its own native browser and desktop tools or switches to
-            ConsensFlow&rsquo;s runtime wherever native tools can be turned off. Agents can verify live web apps in a
-            browser and, on interactive macOS desktops, control native desktop applications end to end.
-          </p>
-        </div>
+      <div class="capability-list controls-list">
+        <article class="capability-row" aria-labelledby="host-capabilities-heading">
+          <div class="capability-copy">
+            <h3 class="item-title" id="host-capabilities-heading">
+              Browser Use &amp; Computer Use: Native or ConsensFlow
+            </h3>
+            <p>
+              Choose per host whether each harness keeps its own native browser and desktop tools or switches to
+              ConsensFlow&rsquo;s runtime wherever native tools can be turned off. Agents can verify live web apps in a
+              browser and, on interactive macOS desktops, control native desktop applications end to end.
+            </p>
+          </div>
+          <div class="capability-media">
+            <Screen
+              slot="host-capabilities"
+              ratio="16/10"
+              alt="Host Settings open on the Capabilities tab for Local: Browser Use and Computer Use each offer a Native or ConsensFlow switch, both set to ConsensFlow with the browser runtime marked Ready beside Open CF4 browser, followed by a per-harness table showing Claude Code, Codex, Pi, Devin, Antigravity, and Muse Code receiving ConsensFlow for Browser and Computer, plus Details and Run checks."
+              summary="Host Settings Capabilities tab: Native or ConsensFlow switches for Browser Use and Computer Use, Ready browser runtime status, and per-harness assignments."
+              caption="Host Settings → Capabilities: pick Native or ConsensFlow for Browser Use and Computer Use and inspect what each harness receives."
+            />
+          </div>
+        </article>
 
-        <div class="control-item">
-          <h3 class="item-title">Quota visibility &amp; automatic recovery</h3>
-          <p>
-            Monitor live usage across supported subscriptions and set per-source thresholds to reserve capacity. When a
-            tier hits a limit, automatic quota recovery shifts unstarted tasks to the closest available tier in the same
-            role and schedules retries once reset times are known, while started work stays safely with its member.
-          </p>
-        </div>
+        <article class="capability-row capability-row-reverse" aria-labelledby="quota-management-heading">
+          <div class="capability-copy">
+            <h3 class="item-title" id="quota-management-heading">Quota visibility &amp; automatic recovery</h3>
+            <p>
+              Monitor live usage across supported subscriptions and set per-source thresholds to reserve capacity. When a
+              tier hits a limit, automatic quota recovery shifts unstarted tasks to the closest available tier in the same
+              role and schedules retries once reset times are known, while started work stays safely with its member.
+            </p>
+          </div>
+          <div class="capability-media">
+            <Screen
+              slot="quota-management"
+              ratio="16/10"
+              alt="Host Settings open on the Quota tab for Local with the vertical quota usage rings visible on the left rail: Codex (Team) at 62% used with an 85% threshold enabled, Claude Code at 88% used and marked Paused at limit against an 85% reserve threshold, and Antigravity Gemini at 31% used with an 80% threshold, each showing live reset windows, Refresh or Check usage controls, and Save."
+              summary="Host Settings Quota tab: live usage percentages, reset times, per-source reserve thresholds, and Paused at limit protection across supported subscriptions."
+              caption="Host Settings → Quota: monitor live usage windows and reserve capacity with per-source thresholds while active tasks finish safely."
+            />
+          </div>
+        </article>
       </div>
     </div>
   </section>

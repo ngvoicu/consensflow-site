@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "approvedBy": "owner (approved 2026-12-17, m-5075)",
-  "approvedDate": "2026-12-17",
+  "approvedBy": "owner (approved 2026-12-21)",
+  "approvedDate": "2026-12-21",
   "screens": {
     "config-01-chief-only": {
       "avifSrcSet": "/screens/config-01-chief-only-1200.74b353a7.avif 1200w, /screens/config-01-chief-only-2400.37e71b71.avif 2400w",
@@ -81,6 +81,19 @@
         "webp1200": 68008
       }
     },
+    "host-capabilities": {
+      "avifSrcSet": "/screens/host-capabilities-1200.c81b2f15.avif 1200w, /screens/host-capabilities-2400.e9986f1b.avif 2400w",
+      "webpSrc": "/screens/host-capabilities-1200.66f256d8.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 2400,
+      "sourceHeight": 1500,
+      "bytes": {
+        "avif1200": 31084,
+        "avif2400": 61458,
+        "webp1200": 33074
+      }
+    },
     "pane-counsel-collapse": {
       "avifSrcSet": "/screens/pane-counsel-collapse-1200.4374ba79.avif 1200w, /screens/pane-counsel-collapse-2400.927ad1c9.avif 2400w",
       "webpSrc": "/screens/pane-counsel-collapse-1200.1705988a.webp",
@@ -157,6 +170,19 @@
         "avif1200": 78993,
         "avif2400": 183287,
         "webp1200": 100048
+      }
+    },
+    "quota-management": {
+      "avifSrcSet": "/screens/quota-management-1200.75be8e20.avif 1200w, /screens/quota-management-2400.f21d16e2.avif 2400w",
+      "webpSrc": "/screens/quota-management-1200.b6de2c04.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 2400,
+      "sourceHeight": 1500,
+      "bytes": {
+        "avif1200": 32763,
+        "avif2400": 72180,
+        "webp1200": 34042
       }
     },
     "remote-machines": {
