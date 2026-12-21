@@ -25,6 +25,31 @@ const description =
 /** The example of the "one folder, several projects" capability: three projects that share one folder. */
 const folderProjects = ["Development", "Independent Review", "Release Preparation"] as const;
 
+/** Illustrative Private Counsel threads beside the workspace capture: each seat can run any supported harness and LLM. */
+const counselExamples = [
+  {
+    seat: "Counsel 1",
+    harness: "Codex",
+    icon: "/harness-icons/codex.png",
+    tile: true,
+    prompt: "Plan back-in-stock alerts. Who gets notified first?",
+  },
+  {
+    seat: "Counsel 2",
+    harness: "Claude Code",
+    icon: "/harness-icons/claude-code.svg",
+    tile: false,
+    prompt: "Design preorders. When should customers pay?",
+  },
+  {
+    seat: "Counsel 3",
+    harness: "Pi",
+    icon: "/harness-icons/pi.svg",
+    tile: false,
+    prompt: "Plan the marketing campaign. Which customers should hear about the launch?",
+  },
+] as const;
+
 const release = parseRelease(releaseJson);
 const storeRecord: { status: string; url?: string } = storeJson;
 const storeLive = storeRecord.status === "live";
@@ -202,10 +227,31 @@ const storeLive = storeRecord.status === "live";
           <p class="feature-intro">
             While your team builds the current task, plan two features and a launch in three separate read-only threads.
           </p>
-          <ul class="fact-list">
-            <li><strong>Counsel 1</strong> · Plan back-in-stock alerts. Who gets notified first?</li>
-            <li><strong>Counsel 2</strong> · Design preorders. When should customers pay?</li>
-            <li><strong>Counsel 3</strong> · Plan the marketing campaign. Which customers should hear about the launch?</li>
+          <ul class="fact-list counsel-list">
+            {
+              counselExamples.map((example) => (
+                <li class="counsel-item">
+                  <div class="counsel-item-head">
+                    <strong>{example.seat}</strong>
+                    <span class="pill counsel-harness">
+                      <img
+                        class:list={["counsel-harness-icon", example.tile && "harness-icon-tile"]}
+                        src={example.icon}
+                        alt=""
+                        width="16"
+                        height="16"
+                        decoding="async"
+                      />
+                      <span class="counsel-harness-label">
+                        <span class="counsel-harness-eg"><span class="sr-only">(</span>e.g.</span>{" "}
+                        {example.harness}<span class="sr-only">)</span>
+                      </span>
+                    </span>
+                  </div>
+                  <p class="counsel-item-prompt">{example.prompt}</p>
+                </li>
+              ))
+            }
           </ul>
           <p class="feature-intro">
             Each advisor can run a different LLM in a different native harness, inspecting code, specs, memory, and

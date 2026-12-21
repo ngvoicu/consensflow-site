@@ -265,6 +265,15 @@ describe("home page", () => {
     expect(smBand).toContain("isolated per project");
     expect(smBand).toContain("<SpecsAndMemory");
 
+    const counselBand = homePage.slice(counselAt, controlsAt);
+    expect(counselBand).toContain('class="fact-list counsel-list"');
+    expect(counselBand).toContain("counselExamples.map");
+    expect(homePage).toContain('icon: "/harness-icons/codex.png"');
+    expect(homePage).toContain('icon: "/harness-icons/claude-code.svg"');
+    expect(homePage).toContain('icon: "/harness-icons/pi.svg"');
+    expect(counselBand).toContain('<span class="counsel-harness-eg"><span class="sr-only">(</span>e.g.</span>');
+    expect(counselBand).toContain('alt=""');
+
     const controlsBand = homePage.slice(controlsAt, standardsAt);
     expect(controlsBand).toContain('aria-labelledby="controls-heading"');
     expect(controlsBand).toContain("Browser Use &amp; Computer Use: Native or ConsensFlow");
