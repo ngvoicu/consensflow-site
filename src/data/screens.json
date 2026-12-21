@@ -68,6 +68,32 @@
         "webp1200": 113648
       }
     },
+    "global-rules-builtin": {
+      "avifSrcSet": "/screens/global-rules-builtin-1200.64c08ef8.avif 1200w, /screens/global-rules-builtin-2400.9efbf4a1.avif 2400w",
+      "webpSrc": "/screens/global-rules-builtin-1200.2aefe066.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 2400,
+      "sourceHeight": 1500,
+      "bytes": {
+        "avif1200": 44051,
+        "avif2400": 93264,
+        "webp1200": 49066
+      }
+    },
+    "global-rules-standards": {
+      "avifSrcSet": "/screens/global-rules-standards-1200.dff66a08.avif 1200w, /screens/global-rules-standards-2400.79e83eb7.avif 2400w",
+      "webpSrc": "/screens/global-rules-standards-1200.1a82a62b.webp",
+      "width": 2400,
+      "height": 1500,
+      "sourceWidth": 2400,
+      "sourceHeight": 1500,
+      "bytes": {
+        "avif1200": 49948,
+        "avif2400": 105112,
+        "webp1200": 58272
+      }
+    },
     "hero-team": {
       "avifSrcSet": "/screens/hero-team-1200.e323a685.avif 1200w, /screens/hero-team-2400.682b2c19.avif 2400w",
       "webpSrc": "/screens/hero-team-1200.8a4e8719.webp",

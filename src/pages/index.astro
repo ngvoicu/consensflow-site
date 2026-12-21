@@ -282,6 +282,67 @@ const storeLive = storeRecord.status === "live";
     </div>
   </section>
 
+  {/* Engineering Standards & Built-in Role Prompts */}
+  <section class="band band-ruled" id="engineering-standards" aria-labelledby="standards-heading">
+    <div class="site-wrap">
+      <h2 class="section-title" id="standards-heading">Engineering standards and transparent role prompts</h2>
+      <p class="section-intro">
+        Define shared coding standards and role-specific rules once per host across every harness, start from curated
+        Software Engineering Best Practices, and inspect ConsensFlow&rsquo;s own read-only prompts beside your rules.
+      </p>
+
+      <div class="capability-list controls-list">
+        <article class="capability-row" aria-labelledby="global-rules-heading">
+          <div class="capability-copy">
+            <h3 class="item-title" id="global-rules-heading">
+              Software Engineering Best Practices &amp; custom rules per role
+            </h3>
+            <p>
+              Set standing rules once per host across nine blocks &mdash; one shared block for <strong>All roles</strong>{" "}
+              plus dedicated blocks for Chief, Counsel, Worker, Frontend Designer, Architect / Advisor, Reviewer,
+              Tester, and Image Designer &mdash; without touching harness config folders. Load curated{" "}
+              <strong>Software Engineering Best Practices</strong> as editable drafts in one click; saving notifies
+              running Chief and Counsel seats to re-read their brief while active task terminals finish cleanly with the
+              rules they started with.
+            </p>
+          </div>
+          <div class="capability-media">
+            <Screen
+              slot="global-rules-standards"
+              ratio="16/10"
+              alt="Host Settings open on the Global rules tab for Local: Software Engineering Best Practices sits at the top with a Use recommended rules button; the left rail lists nine rule blocks (All roles, Chief, Counsel, Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, and Image Designer) with UTF-8 byte counts out of 2,500; the right editor shows standing engineering principles for All roles below a folded Built-in instructions toggle."
+              summary="Host Settings Global rules tab: Software Engineering Best Practices starter button, nine per-role blocks with byte limits, and standing engineering rules for All roles."
+              caption="Host Settings → Global rules: set shared engineering standards and per-role rules once per host, or load Software Engineering Best Practices as editable drafts."
+            />
+          </div>
+        </article>
+
+        <article class="capability-row capability-row-reverse" aria-labelledby="builtin-prompts-heading">
+          <div class="capability-copy">
+            <h3 class="item-title" id="builtin-prompts-heading">
+              Inspect every built-in role prompt, with zero black box
+            </h3>
+            <p>
+              Every block includes an expandable, read-only <strong>Built-in instructions</strong> panel showing the
+              exact coordination, role-boundary, and facts-and-evidence instructions ConsensFlow gives each role before
+              your own rules apply. Built-in prompts never count against your per-block byte budget, so engineering
+              teams can audit what agents receive across every harness without guesswork.
+            </p>
+          </div>
+          <div class="capability-media">
+            <Screen
+              slot="global-rules-builtin"
+              ratio="16/10"
+              alt="Host Settings open on the Global rules tab with Reviewer selected: the Built-in instructions panel is expanded and marked Read-only, showing ConsensFlow's built-in Reviewer prompt ahead of the custom Reviewer rules editor below it, noted as not counted in the 2,500-byte block limit."
+              summary="Host Settings Global rules tab on Reviewer with Built-in instructions expanded read-only above the custom Reviewer rules editor."
+              caption="Host Settings → Global rules (Reviewer): expand Built-in instructions on any role to audit ConsensFlow's read-only prompt directly above your custom rules."
+            />
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   {/* Band 2: Team size, two pure-CSS switches */}
   <section class="band band-ruled" id="workspace" aria-labelledby="workspace-heading">
     <div class="site-wrap">
@@ -557,6 +618,10 @@ const storeLive = storeRecord.status === "live";
       <WhoTalksToWhom
         caption="You talk directly to the Chief and privately to each of up to 3 Counsels. Each Counsel drafts separately, and every draft waits at your approval gate before reaching the Chief."
       />
+
+      <p class="contrast-more">
+        <a href="#engineering-standards">Customize per-role engineering rules and inspect built-in prompts</a>
+      </p>
     </div>
   </section>
 

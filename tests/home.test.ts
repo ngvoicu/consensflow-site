@@ -246,12 +246,14 @@ describe("home page", () => {
     const smAt = homePage.indexOf('id="specs-memory"');
     const counselAt = homePage.indexOf('id="counsel"');
     const controlsAt = homePage.indexOf('id="verification-quotas"');
+    const standardsAt = homePage.indexOf('id="engineering-standards"');
     const workspaceAt = homePage.indexOf('id="workspace"');
     expect(relayAt).toBeGreaterThan(-1);
     expect(smAt).toBeGreaterThan(relayAt);
     expect(counselAt).toBeGreaterThan(smAt);
     expect(controlsAt).toBeGreaterThan(counselAt);
-    expect(workspaceAt).toBeGreaterThan(controlsAt);
+    expect(standardsAt).toBeGreaterThan(controlsAt);
+    expect(workspaceAt).toBeGreaterThan(standardsAt);
 
     const smBand = homePage.slice(smAt, counselAt);
     expect(smBand).toContain('aria-labelledby="specs-memory-heading"');
@@ -263,12 +265,20 @@ describe("home page", () => {
     expect(smBand).toContain("isolated per project");
     expect(smBand).toContain("<SpecsAndMemory");
 
-    const controlsBand = homePage.slice(controlsAt, workspaceAt);
+    const controlsBand = homePage.slice(controlsAt, standardsAt);
     expect(controlsBand).toContain('aria-labelledby="controls-heading"');
     expect(controlsBand).toContain("Browser Use &amp; Computer Use: Native or ConsensFlow");
     expect(controlsBand).toContain('slot="host-capabilities"');
     expect(controlsBand).toContain("Quota visibility &amp; automatic recovery");
     expect(controlsBand).toContain('slot="quota-management"');
+
+    const standardsBand = homePage.slice(standardsAt, workspaceAt);
+    expect(standardsBand).toContain('aria-labelledby="standards-heading"');
+    expect(standardsBand).toContain("Engineering standards and transparent role prompts");
+    expect(standardsBand).toContain("Software Engineering Best Practices &amp; custom rules per role");
+    expect(standardsBand).toContain('slot="global-rules-standards"');
+    expect(standardsBand).toContain("Inspect every built-in role prompt, with zero black box");
+    expect(standardsBand).toContain('slot="global-rules-builtin"');
 
     expect(specsMemoryDiagram).toContain('role="img"');
     expect(specsMemoryDiagram).toContain("aria-labelledby={`${titleId} ${descId}`}");
@@ -350,13 +360,15 @@ describe("home page", () => {
       ...LAYOUT_CONTROLS.map((entry) => entry.screen.slot),
     ];
     const imported = Object.keys(screensJson.screens).sort();
-    expect(imported).toHaveLength(17);
+    expect(imported).toHaveLength(19);
     expect([...new Set(wired)].sort()).toEqual(imported);
     expect(slotsIn(homePage)).toEqual([
       "hero-team",
       "counsel-workspace",
       "host-capabilities",
       "quota-management",
+      "global-rules-standards",
+      "global-rules-builtin",
       "remote-machines",
       "switch-harness",
       "team-setup",

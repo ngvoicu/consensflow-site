@@ -52,7 +52,8 @@ for (const [n, expected] of cases) {
   <h2 id="second-opinion">Two independent ways to check a patch</h2>
   <p><strong>Blind review tasks:</strong> assign a Reviewer in blind mode. The host enforces a fresh, clean harness session
     and withholds spec links and Project Memory at the host boundary so the reviewer judges the actual code and neutral
-    criteria without inheriting the implementer’s assumptions.</p>
+    criteria without inheriting the implementer’s assumptions. You can inspect ConsensFlow’s read-only built-in Reviewer
+    prompt and layer custom review standards in <a href="/#engineering-standards">Host Settings &rarr; Global rules</a>.</p>
   <p><strong>Private Counsel:</strong> ask a read-only advisor a focused question alongside the board:</p>
   <blockquote><p>Read the stock data contract. Can the supplier send an empty string? Find one input these checks miss and tell me whether it matters. Leave the files alone.</p></blockquote>
   <p>Try an empty string as the fifth input above. The new code displays a blank where the original showed “unknown”.

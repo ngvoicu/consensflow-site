@@ -36,6 +36,8 @@ export const SLOTS = [
   "counsel-workspace",
   "host-capabilities",
   "quota-management",
+  "global-rules-standards",
+  "global-rules-builtin",
   "pane-folded-rails",
   "pane-peek-projects",
   "pane-peek-board",
