@@ -95,9 +95,9 @@
       "label": "Supported agents",
       "cells": {
         "cf4": {
-          "value": "Claude Code, Codex, Pi, Devin, Muse Code, Antigravity",
+          "value": "Claude Code, Codex, Pi, Devin, Muse Code, Antigravity — any seat (Chief, each Counsel, and up to 5 members across 4 tiers per role) can independently run a different LLM in its own real native harness",
           "source": "https://github.com/ngvoicu/consensflow-4/blob/main/README.md",
-          "checked": "2026-12-10"
+          "checked": "2026-12-21"
         },
         "orca": {
           "value": "Any CLI agent; 30+ listed, including Claude Code, Codex, and Pi",

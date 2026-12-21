@@ -410,6 +410,11 @@ describe("home page", () => {
     expect(roles).toMatch(
       /up to 3 independent, private, read-only advisors\. Counsels stay isolated from each other, and\s+each one&rsquo;s drafts for the Chief wait for your approval\./,
     );
+    expect(roles).toContain("up to 5 members per tier, per role");
+    expect(roles).toMatch(/different LLM inside a\s+different real native harness/);
+    expect(roles).toMatch(/same role and tier can each run a different LLM in a different native harness/);
+    expect(homePage).toContain("preserving each harness&rsquo;s own strengths and capabilities");
+    expect(homePage).toMatch(/Every single seat &mdash; the Chief, each\s+Counsel, and each individual team member &mdash; can run a\s+different LLM in a different native harness/);
   });
 
   it("draws that team: three isolated Counsels, one Chief, and 6 tiered task roles with no Leads", () => {

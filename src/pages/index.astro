@@ -40,8 +40,8 @@ const storeLive = storeRecord.status === "live";
           <span class="hero-title-line hero-title-turn">that remembers, builds and verifies.</span>
         </h1>
         <p class="lede">
-          Plan features, coordinate coding agents, preserve project knowledge and verify results across real terminals,
-          browsers and desktop applications.
+          Plan features, coordinate coding agents across any mix of native harnesses and LLMs, preserve project
+          knowledge and verify results across real terminals, browsers and desktop applications.
         </p>
 
         <div class="hero-actions" data-md-skip>
@@ -208,8 +208,9 @@ const storeLive = storeRecord.status === "live";
             <li><strong>Counsel 3</strong> · Plan the marketing campaign. Which customers should hear about the launch?</li>
           </ul>
           <p class="feature-intro">
-            Each advisor inspects code, specs, memory, and board discussions without editing files. Their threads stay
-            isolated, and only drafts you approve reach the Chief.
+            Each advisor can run a different LLM in a different native harness, inspecting code, specs, memory, and
+            board discussions without editing files. Their threads stay isolated, and only drafts you approve reach the
+            Chief.
           </p>
           <p class="contrast-more">
             <a href="/ai-coding-agents/#planning">Try three planning prompts</a> or <a href="/ai-code-review/#second-opinion">get a second opinion on a fix</a>.
@@ -348,8 +349,8 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <h2 class="section-title" id="workspace-heading">Give each project exactly the team it needs</h2>
       <p class="section-intro">
-        Every project starts with a Chief. Add up to 3 private Counsels, a Team, or both: the same project, four ways
-        to run it.
+        Every project starts with a Chief. Add up to 3 private Counsels, a Team, or both — assigning any native harness
+        and LLM to each seat: the same project, four ways to run it.
       </p>
       <WorkspaceToggle />
       <p class="contrast-more">
@@ -407,14 +408,16 @@ const storeLive = storeRecord.status === "live";
     <div class="site-wrap">
       <h2 class="section-title" id="real-terminals-heading">Keep every harness&rsquo;s real terminal</h2>
       <p class="section-intro">
-        Every agent runs as the original CLI, <strong>completely unmodified</strong>, in a real interactive terminal.
-        Coordination happens on a board beside it, with <strong>zero writes to your harness config folders</strong>.
+        Every agent runs in its real, native CLI harness, <strong>completely unmodified</strong>, inside an interactive
+        terminal — preserving each harness&rsquo;s own strengths and capabilities, with{" "}
+        <strong>zero writes to your harness config folders</strong>.
       </p>
 
       <div class="kept">
         <p class="kept-lead">
-          Because nothing replaces the CLI behind a chat wrapper, everything you already configured and everything each
-          harness provides natively <strong>stays available to every role</strong>.
+          Different harnesses excel at different workflows. Because nothing wraps or replaces the CLI behind a chat UI,
+          every seat keeps the full native advantages of whichever harness it runs — everything you already configured
+          and everything that harness provides natively <strong>stays available to every role</strong>.
         </p>
         <ul class="kept-list">
           <li>Connectors</li>
@@ -447,8 +450,8 @@ const storeLive = storeRecord.status === "live";
         <li class="contrast-col contrast-col-featured">
           <h3 class="item-title">{PRODUCT_NAME}</h3>
           <p>
-            A coordinated team <strong>and</strong> each harness&rsquo;s own terminal UI — slash commands, settings,
-            extensions, and logins work the way their authors shipped them.
+            Mix any native harness and LLM per seat <strong>and</strong> keep each harness&rsquo;s own real terminal UI
+            — slash commands, settings, extensions, plugins, skills, and logins work the way their authors shipped them.
           </p>
         </li>
       </ul>
@@ -536,8 +539,11 @@ const storeLive = storeRecord.status === "live";
             <h2 class="capability-title" id="team-setup-heading">Set up each project&rsquo;s team in one place</h2>
             <p>
               Project settings holds the whole team: the mandatory Chief of Staff, up to 3 optional Counsels, and all 6
-              tiered task roles at 1×–5× per tier. It also names the other projects that share the folder. Built-in
-              Specs, Project Memory, and cross-harness History stay a click away.
+              tiered task roles with up to 5 members across each of 4 tiers (Light, Standard, Complex, Critical) per
+              role. Every single seat &mdash; the Chief, each Counsel, and each individual team member &mdash; can run a
+              different LLM in a different native harness, keeping that harness&rsquo;s own strengths. It also names the
+              other projects that share the folder.
+              Built-in Specs, Project Memory, and cross-harness History stay a click away.
             </p>
           </div>
           <div class="capability-media">
@@ -577,15 +583,18 @@ const storeLive = storeRecord.status === "live";
       <h2 class="section-title" id="roles-heading">Roles with plain boundaries</h2>
       <p class="section-intro">
         One Chief, up to 3 optional Counsels, and 6 tiered task roles across four tiers (Light, Standard, Complex,
-        Critical). Mix harnesses and models across the team so each role does one clear job without talking past you or
-        each other.
+        Critical) &mdash; up to 5 members per tier, per role. Every individual seat can run a different LLM inside a
+        different real native harness, combining each harness&rsquo;s native strengths on one shared board.
       </p>
 
       <dl class="role-list">
         <div class="role-row">
           <dt class="role-name">Chief</dt>
           <dd class="role-count">Always 1</dd>
-          <dd>Your main thread. Works directly on your goal or delegates to the team, then reviews and replies to you.</dd>
+          <dd>
+            Your main thread, on any supported native harness and LLM. Works directly on your goal or delegates to the
+            team, then reviews and replies to you.
+          </dd>
         </div>
 
         <div class="role-row">
@@ -593,8 +602,9 @@ const storeLive = storeRecord.status === "live";
           <dd class="role-count">0–3</dd>
           <dd>
             Optional: up to 3 independent, private, read-only advisors. Counsels stay isolated from each other, and
-            each one&rsquo;s drafts for the Chief wait for your approval. Each can read the code, specs, memory, board
-            and team discussions to help you plan or review work. They can’t edit files or take tasks.
+            each one&rsquo;s drafts for the Chief wait for your approval. Each Counsel can run its own native harness
+            and LLM, reading the code, specs, memory, board and team discussions to help you plan or review work. They
+            can’t edit files or take tasks.
           </dd>
         </div>
 
@@ -602,8 +612,10 @@ const storeLive = storeRecord.status === "live";
           <dt class="role-name">6 tiered roles</dt>
           <dd class="role-count tabular">1×–5× per tier</dd>
           <dd>
-            Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, and Image Designer — each configurable
-            across Light, Standard, Complex, and Critical tiers with any supported harness and model.
+            Worker, Frontend Designer, Architect / Advisor, Reviewer, Tester, and Image Designer — up to 5 members
+            across each of 4 tiers (Light, Standard, Complex, and Critical) per role. Even individual members inside the
+            same role and tier can each run a different LLM in a different native harness, with all of that
+            harness&rsquo;s own capabilities intact.
           </dd>
         </div>
       </dl>
