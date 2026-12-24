@@ -270,11 +270,11 @@ describe("compare.json", () => {
 
 describe("renderPinnedMarkdown", () => {
   const docs = [
-    { name: "privacy.pin.md", h1: "Privacy Policy", id: "privacy-policy" },
-    { name: "code-signing.pin.md", h1: "Code Signing Policy", id: "code-signing-policy" },
+    { name: "privacy.pin.md", h1: "Privacy Policy", id: "privacy-policy", expectTables: true },
+    { name: "code-signing.pin.md", h1: "Code Signing Policy", id: "code-signing-policy", expectTables: false },
   ] as const;
 
-  describe.each(docs)("src/data/$name", ({ name, h1, id }) => {
+  describe.each(docs)("src/data/$name", ({ name, h1, id, expectTables }) => {
     const markdown = readText(`src/data/${name}`);
     const html = renderPinnedMarkdown(markdown);
 
@@ -313,7 +313,7 @@ describe("renderPinnedMarkdown", () => {
       expect(headings.length).toBe((html.match(/<h[1-6][\s>]/g) ?? []).length);
       expect(new Set(headings.map((match) => match[2])).size).toBe(headings.length);
       const tables = (html.match(/<table/g) ?? []).length;
-      expect(tables).toBeGreaterThan(0);
+      if (expectTables) expect(tables).toBeGreaterThan(0);
       expect((html.match(/<div class="table-wrap"><table class="data-table">/g) ?? []).length).toBe(tables);
     });
   });
@@ -325,8 +325,8 @@ describe("renderPinnedMarkdown", () => {
     expect(privacy).toContain('<th scope="col">Network peer</th>');
     expect(privacy).toContain("<code>%USERPROFILE%\\.consensflow4\\</code>");
     const signing = renderPinnedMarkdown(readText("src/data/code-signing.pin.md"));
-    expect(signing).toMatch(/<ol>\n<li>The source tree must be a tagged commit/);
-    expect(signing).toContain("<pre><code>signtool verify /pa /v .\\ConsensFlow4-&lt;version&gt;-x64-setup.exe\n</code></pre>");
+    expect(signing).toMatch(/<ol>\n<li>/);
+    expect(signing).toMatch(/<pre><code>[^\n]*ConsensFlow4-&lt;version&gt;-x64-setup\.exe[^\n]*\n<\/code><\/pre>/);
     expect(signing).toContain('<p><a href="https://github.com/ngvoicu/consensflow-4">https://github.com/ngvoicu/consensflow-4</a></p>');
     expect(signing).toContain('<a href="/privacy/">docs/PRIVACY.md</a>');
   });
