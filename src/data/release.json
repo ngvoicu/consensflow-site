@@ -1,45 +1,45 @@
 {
   "schema": 1,
   "channel": "alpha",
-  "version": "4.0.0-alpha.53",
-  "tag": "v4.0.0-alpha.53",
-  "pubDate": "2026-12-24T17:43:34Z",
+  "version": "4.0.0-alpha.54",
+  "tag": "v4.0.0-alpha.54",
+  "pubDate": "2026-12-25T05:58:01Z",
   "minimumSystem": {
     "macos": "11.0",
     "windows": "10.0.19041"
   },
   "windowsSigned": false,
-  "releaseUrl": "https://github.com/ngvoicu/consensflow-4/releases/tag/v4.0.0-alpha.53",
+  "releaseUrl": "https://github.com/ngvoicu/consensflow-4/releases/tag/v4.0.0-alpha.54",
   "downloads": {
     "macosArm64Dmg": {
-      "filename": "ConsensFlow4-4.0.0-alpha.53-macos-arm64.dmg",
-      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.53/ConsensFlow4-4.0.0-alpha.53-macos-arm64.dmg",
-      "sha256": "debf3b9e33f305fa3ba91c183f1dcea53a58a523dab5b32bd81f7b21608bd99d",
-      "size": 31125113
+      "filename": "ConsensFlow4-4.0.0-alpha.54-macos-arm64.dmg",
+      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.54/ConsensFlow4-4.0.0-alpha.54-macos-arm64.dmg",
+      "sha256": "66ac2cf594598586f1a185b673b8508902dfbd45d59787214350ab6820ee447c",
+      "size": 31224442
     },
     "macosX64Dmg": {
-      "filename": "ConsensFlow4-4.0.0-alpha.53-macos-x64.dmg",
-      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.53/ConsensFlow4-4.0.0-alpha.53-macos-x64.dmg",
-      "sha256": "c3de6f61f52e04362f4974995ffbfcbbc717a191006283b42e592544df688aa1",
-      "size": 33572996
+      "filename": "ConsensFlow4-4.0.0-alpha.54-macos-x64.dmg",
+      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.54/ConsensFlow4-4.0.0-alpha.54-macos-x64.dmg",
+      "sha256": "0544ad5fc1bec2c80ba422fe1d3041ac9c13de874292813ffa2252ee6516941b",
+      "size": 33664819
     },
     "windowsX64Setup": {
-      "filename": "ConsensFlow4-4.0.0-alpha.53-x64-setup.exe",
-      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.53/ConsensFlow4-4.0.0-alpha.53-x64-setup.exe",
-      "sha256": "b93d58db8c5bac5abd9383416b08fb7fb28343b76f152fe104daedc62cf777cf",
-      "size": 18616786
+      "filename": "ConsensFlow4-4.0.0-alpha.54-x64-setup.exe",
+      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.54/ConsensFlow4-4.0.0-alpha.54-x64-setup.exe",
+      "sha256": "5cc70e4df7938d27e58c2faa419fd70a456661cd3d017a249d2e065a9b8343c1",
+      "size": 18662265
     },
     "windowsX64PortableExe": {
-      "filename": "ConsensFlow4-4.0.0-alpha.53-x64-portable.exe",
-      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.53/ConsensFlow4-4.0.0-alpha.53-x64-portable.exe",
-      "sha256": "53cf4ab509316aee2f3a9d1327313fffcf88bb16cc5232a16de4a3b4bbeb7be3",
-      "size": 18466444
+      "filename": "ConsensFlow4-4.0.0-alpha.54-x64-portable.exe",
+      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.54/ConsensFlow4-4.0.0-alpha.54-x64-portable.exe",
+      "sha256": "93b6f2d9f76d0d7b341bf0d9c53dabc7e37ea78649abc96babb378f8b6a36835",
+      "size": 18520753
     },
     "windowsX64PortableZip": {
-      "filename": "ConsensFlow4-4.0.0-alpha.53-x64-portable.zip",
-      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.53/ConsensFlow4-4.0.0-alpha.53-x64-portable.zip",
-      "sha256": "ef2639a58b47e2dc32fbfd7b8e7f86536c9514e9e0b4947eed0bd9a7a5dfa498",
-      "size": 26456345
+      "filename": "ConsensFlow4-4.0.0-alpha.54-x64-portable.zip",
+      "url": "https://github.com/ngvoicu/consensflow-4/releases/download/v4.0.0-alpha.54/ConsensFlow4-4.0.0-alpha.54-x64-portable.zip",
+      "sha256": "eed825a172ee5f2f35c42a2d07cbfea8abd7b03df1c05b0d1a5d09b6a98f4692",
+      "size": 26532272
     }
   }
 }
